@@ -1,0 +1,9 @@
+file,crs,features,features_in_fct,geom_types,empty_or_null_geoms,invalid_geoms,fields,file_mb,area_km2_total,length_km_in_fct
+data/processed/boundaries/fct_adm1.geojson,EPSG:4326,1,1,Polygon,0,0,"shapeName,shapeISO,shapeID,shapeGroup,shapeType",0.01,7621.3,
+data/processed/boundaries/fct_buffer5km.geojson,EPSG:4326,1,1,Polygon,0,0,name,0.01,9657.0,
+data/processed/boundaries/fct_area_councils.geojson,EPSG:4326,6,6,Polygon,0,0,"shapeName,shapeISO,shapeID,shapeGroup,shapeType",0.05,7621.3,
+data/processed/boundaries/fct_wards.geojson,EPSG:4326,62,62,Polygon,0,0,"OBJECTID,country,iso3,state,statecode,lga,lga_alt_names,ward,ward_alt_names,ward_v1_grid3,ward_in_grid3_ward_list,multipart_count,source,date,area_sqkm,Shape__Area,Shape__Length",5.52,7466.5,
+data/interim/roads/osm_roads_fct.gpkg,EPSG:4326,79811,69309,LineString,0,0,"osm_id,osm_type,version,tags,changeset,timestamp",30.48,,17099.9
+data/interim/services/health_facilities_grid3_v4_fct.gpkg,EPSG:4326,682,676,Point,0,0,"unique_id,latitude,longitude,country,iso,state_standard,lga_standard,ward_standard,ward_bdry,ward_in_grid3_ward_list,facility_name,alt_name,settlement_name,facility_level,facility_type,facility_ownership,facility_ownership_type,functional,date_created,sett_ext_type,mgrs_code,input_data_record_ids,in",0.39,,
+data/interim/services/schools_grid3_fct.gpkg,EPSG:4326,1635,1236,Point,0,0,"globalid,uniq_id,timestamp,editor,wardname,wardcode,lganame,lgacode,statename,statecode,secondary_,student_ct,teacher_ct,poi_type,education,management,subtype,category,name,source",0.58,,
+data/interim/services/settlement_extents_grid3_v4_1_fct.gpkg,EPSG:4326,53786,44563,Polygon,0,0,"block_id,country,iso3,block_area_sqm,block_perimeter,block_neighbor_count,building_count,building_area_min,building_area_max,building_area_sum,building_area_median,building_area_stdev,building_area_percentage,extent_type,mgrs_code,ndvi_mean,evi_mean,gbuilding_max_height,gbuilding_mean_height,blocks_",46.76,1261.9,

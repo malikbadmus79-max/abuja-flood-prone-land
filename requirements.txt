@@ -1,0 +1,15 @@
+geopandas
+rasterio
+rioxarray
+xarray
+shapely
+pyproj
+numpy
+pandas
+matplotlib
+pystac-client
+planetary-computer
+odc-stac
+requests
+rapidfuzz
+pytest

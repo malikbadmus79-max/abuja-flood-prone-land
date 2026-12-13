@@ -1,0 +1,14 @@
+# raw downloads (never committed)
+data/raw/*
+!data/raw/.gitkeep
+# clipped intermediates: rebuilt by src/s0*_*.py ("**" so subfolders like data/interim/ghsl/ are covered)
+data/interim/*.tif
+data/interim/**/*.tif
+data/interim/**/*.gpkg
+# open-access PDFs: re-download from the URLs in docs/sources.md
+docs/literature/*.pdf
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
