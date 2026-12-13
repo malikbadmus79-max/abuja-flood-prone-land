@@ -1,0 +1,5 @@
+urban_built_fraction_min,urban_1km_cells,rural_veg_1km_cells,night_uhi_mean_C,night_uhi_min_C,night_uhi_max_C
+0.1,625,994,0.362,0.055,0.65
+0.2,347,577,0.609,0.37,0.81
+0.3,148,453,0.797,0.54,1.075
+0.4,49,248,0.926,0.71,1.245

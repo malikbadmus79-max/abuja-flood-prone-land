@@ -1,0 +1,11 @@
+item,value
+built-up cells (GHS-BUILT-S 2020 >= 10 %) share of FCT,0.0724
+sink depth >= 0.5 m share of FCT,0.0041
+extra share if single-cell pits were counted as sinks,0.0001
+"TWI threshold, top 5 % (low)",11.883
+"TWI threshold, top 10 % (central)",10.477
+"TWI threshold, top 20 % (high)",9.414
+100 m cells filled inside FCT (low),0.0
+100 m cells filled inside FCT (central),0.0
+100 m cells filled inside FCT (high),0.0
+1 km2 HAND<=5 m agreement (both DSM and FABDEM) share of FCT,0.1417

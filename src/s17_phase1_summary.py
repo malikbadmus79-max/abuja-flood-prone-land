@@ -181,17 +181,19 @@ def fig_heat_trend():
     fig, axes = plt.subplots(1, 2, figsize=(13, 6.4))
     lim = float(np.nanpercentile(np.abs(s[fct_mask(G100)]), 98))
     im = axes[0].imshow(s, extent=extent(G100), cmap=DIVERGING, norm=TwoSlopeNorm(0, -lim, lim), interpolation="nearest")
-    decorate(axes[0], G100, "Trend in relative surface heat, 2014–2026 (Theil–Sen)")
+    decorate(axes[0], G100, "Trend in relative surface heat, 2014–2026 (Theil–Sen): regional pattern")
     cb = fig.colorbar(im, ax=axes[0], shrink=0.6, pad=0.01, extend="both")
     cb.set_label("°C per year (relative to the FCT median)", color=INK2)
     axes[1].set_facecolor(LAND)
     axes[1].imshow(np.where(sig == 0, np.nan, sig), extent=extent(G100),
                    cmap=ListedColormap(["#338ced", "#ec4647"]), norm=BoundaryNorm([-1.5, 0, 1.5], 2), interpolation="nearest")
-    decorate(axes[1], G100, "Cells with a significant trend (Mann–Kendall p < 0.05)")
+    decorate(axes[1], G100, "p < 0.05 per cell; none significant after FDR")
     axes[1].legend(handles=[Patch(color="#ec4647", label="relative warming"), Patch(color="#338ced", label="relative cooling")],
                    loc="lower right", fontsize=7, framealpha=0.9)
+    fig.suptitle("Regional pattern, not significant after FDR (Benjamini–Hochberg, q = 0.05)", x=0.01, ha="left",
+                 fontsize=10, color=INK)
     source_note(fig, "Relative trend: change of a cell's surface heat versus the FCT median, not absolute warming. "
-                     "Uncorrected for multiple testing (see 01_hazards.md for FDR).")
+                     "Per-cell p-values uncorrected; no cell passes FDR. See 01_hazards.md §3.3.")
     save(fig, "heat_trend.png")
 
 

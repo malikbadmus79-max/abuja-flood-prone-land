@@ -155,10 +155,56 @@ Same product, licence and DOI as section 7 (Landsat 8–9 OLI/TIRS C2 L2, https:
 ### 11e. Software
 pysheds 0.5 (GPL-3.0; Bartos, M. (2020) pysheds: simple and fast watershed delineation in python, https://github.com/mdbartos/pysheds) for pit/depression filling, flow direction and accumulation. pypdf (BSD) for the NIHSA outlook text.
 
-### 11f. NIHSA Annual Flood Outlook 2026: not fetched
-nihsa.gov.ng's robots.txt disallows the ClaudeBot user agent, so the PDF was not downloaded. Put a manual download at `data/raw/nihsa/NIHSA_AFO_2026.pdf` and run `src/s15_nihsa_afo.py`. Licence: Nigeria Hydrological Services Agency publication; cite as NIHSA (2026) *2026 Annual Flood Outlook*, Abuja.
+### 11f. NIHSA Annual Flood Outlook 2026: official dataset not used
+The official NIHSA 2026 Annual Flood Outlook (AFO) dataset requires a NIHSA subscription. nihsa.gov.ng's robots.txt also
+disallows the ClaudeBot user agent. `src/s15_nihsa_afo.py` remains available for a manually obtained copy
+(`data/raw/nihsa/NIHSA_AFO_2026.pdf`). The secondary summary in 12a is used instead.
 
-## 12. Planned, not yet downloaded
+## 12. Phase 1b additions
+
+### 12a. 2026 Flood Guide for the FCT (SECONDARY source)
+| | |
+|---|---|
+| **Dataset** | "2026 Flood Guide for the Federal Capital Territory", 17-page PDF, PDF metadata author "HEDA RC", created 10 Jul 2026. A **secondary** summary of the NIHSA AFO 2026 for the FCT (risk periods, Hydrological Area II counts, 43 road sections at risk citing AFO Table 4.26). Its list of flood-prone places is stated as "based on historical records, not directly from the AFO". |
+| **URL** | https://ejsdprogram.hedang.org/wp-content/uploads/2026/07/2026-FLOOD-GUIDE-FOR-THE-FEDERAL-CAPITAL-TERRITORY.pdf (robots.txt allows `/wp-content/uploads/`; checked 13 Dec 2026) |
+| **Licence** | None stated; public download. Used for facts with page references only; the PDF is not redistributed (`data/raw/` is git-ignored). |
+| **Citation** | HEDA Resource Centre / EJSD programme (2026). *2026 Flood Guide for the Federal Capital Territory*. Based on: Nigeria Hydrological Services Agency (2026), *2026 Annual Flood Outlook*. Accessed 13 Dec 2026. |
+| **Label in outputs** | "secondary, based on NIHSA AFO 2026" |
+| **Script** | `src/s18_fct_flood_guide.py` → `data/processed/fct_flood_guide_2026.csv` (each row's quote is checked against the stated page) |
+
+### 12b. FABDEM V1-2 (bare-earth DEM)
+| | |
+|---|---|
+| **Dataset** | FABDEM V1-2: Copernicus DEM GLO-30 with buildings and forests removed, 1 arc-second, EPSG:4326, EGM2008. Tiles N08E006, N08E007, N09E006, N09E007. |
+| **URL** | https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/N00E000-N10E010_FABDEM_V1-2.zip (University of Bristol data repository; DOI https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn). Only the zip directory and the four tile members were fetched, by HTTP range requests spaced 30 s apart (the robots.txt Crawl-delay). |
+| **Licence** | **CC BY-NC-SA 4.0** (non-commercial; derivatives share-alike). FABDEM-derived layers (HAND v2, TWI, sink depth, flood v2 zones and scores) inherit these terms. |
+| **Citation** | Hawker, L., Uhe, P., Paulo, L., Sosa, J., Savage, J., Sampson, C., Neal, J. (2022). A 30 m global map of elevation with forests and buildings removed. *Environmental Research Letters* 17: 024016. https://doi.org/10.1088/1748-9326/ac4d4f |
+| **Script** | `src/s19_fabdem.py` → `data/interim/dem/fabdem_v1-2_fct.tif`; used by `src/s20_flood_v2.py` |
+
+### 12c. Trademore Estate location (sanity check)
+Manual point 8.9546788 N, 7.3719147 E: the GPS pin of a property listing inside the estate (naijahouses.com,
+https://www.naijahouses.com/property-details/trademore-estate-lugbe-abuja-abuja-fct, accessed 13 Dec 2026). This replaces the OSM
+polygon near Lokogoma, which contradicts press reports placing the estate on Airport Road, Lugbe. Approximate, non-official.
+
+### 12d. MODIS night land surface temperature (MOD11A2 / MYD11A2 C6.1)
+| | |
+|---|---|
+| **Dataset** | MODIS Terra and Aqua 8-day LST and emissivity, 1 km, Collection 6.1; bands `LST_Night_1km`, `QC_Night`; tile h18v08; dry seasons Nov 2013 – Mar 2026 |
+| **URL** | Planetary Computer STAC, collection `modis-11A2-061`: https://planetarycomputer.microsoft.com/api/stac/v1/collections/modis-11A2-061 (window reads, nothing kept but the 1 km composites) |
+| **Licence** | NASA EOSDIS data: no restrictions on use; cite the DOI |
+| **Citation** | Wan, Z., Hook, S., Hulley, G. (2021). MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061, https://doi.org/10.5067/MODIS/MOD11A2.061; and MODIS/Aqua ... V061, https://doi.org/10.5067/MODIS/MYD11A2.061. NASA EOSDIS LP DAAC. |
+| **Script** | `src/s22_modis_night.py` → `data/interim/heat/modis/night_lst_{year}.tif`, `data/processed/modis_night_seasons.csv` |
+
+### 12e. ESA WorldCover 2021 v200
+| | |
+|---|---|
+| **Dataset** | ESA WorldCover 10 m 2021 v200, read at 100 m (mode) to define the rural vegetated reference (tree cover, shrubland, grassland) |
+| **URL** | Planetary Computer STAC, collection `esa-worldcover`: https://planetarycomputer.microsoft.com/api/stac/v1/collections/esa-worldcover |
+| **Licence** | CC BY 4.0 |
+| **Citation** | Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221 |
+| **Script** | `src/s23_heat_v2.py` → `data/interim/heat/worldcover_2021_g100.tif` |
+
+## 13. Planned, not yet downloaded
 - News-coded flood events 2018–2026 (Phase 4).
 - 2026 FCT budget and Ecological Fund figures (context only).
 
@@ -180,6 +226,8 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | CCKP CMIP6 hd35 ssp585 2040-2059 p10 | 1 | 0.4 | 2026-12-13 | 23 Mar 2024 |
 | CCKP CMIP6 hd35 ssp585 2040-2059 p90 | 1 | 0.5 | 2026-12-13 | 23 Mar 2024 |
 | Copernicus DEM GLO-30 (Planetary Computer, window read) | 1 | 34.2 | 2026-12-13 | — |
+| FABDEM V1-2 (4 tiles from N00E000-N10E010 zip, range requests) | 1 | 25.1 | 2026-12-13 | 12 Dec 2022 |
+| FCT 2026 flood guide (secondary summary of NIHSA AFO 2026), EJSD programme | 1 | 0.2 | 2026-12-13 | 13 Jul 2026 |
 | GHSL GHS-BUILT-S R2023A (all epochs) | 12 | 172.9 | 2026-12-13 | 24 Sep 2024 |
 | GHSL GHS-POP R2023A (all epochs) | 12 | 356.0 | 2026-12-13 | 24 Sep 2024 |
 | GRID3 NGA Education Facilities (Nigeria_-_Schools.zip) | 1 | 7.8 | 2026-12-13 | 17 Aug 2023 |
@@ -196,5 +244,5 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | WorldPop Global2 R2025A NGA constrained 2025 | 1 | 157.0 | 2026-12-13 | 08 Aug 2025 |
 | geoBoundaries NGA ADM1 (NGA-ADM1-27671186) | 1 | 2.3 | 2026-12-13 | — |
 | geoBoundaries NGA ADM2 (NGA-ADM2-84004449) | 1 | 9.4 | 2026-12-13 | — |
-| **Total** | 80 | 986.3 | | |
+| **Total** | 82 | 1011.5 | | |
 <!-- FILES:END -->

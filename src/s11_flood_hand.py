@@ -52,7 +52,8 @@ def dem_to_grid():
     return OUT / "dem_g30.tif"
 
 
-def condition_and_route(dem_path):
+def route_full(dem_path):
+    """pysheds conditioning and D8 routing; returns every intermediate (pit-filled and depression-filled DEMs too)."""
     # pysheds 0.5 still calls np.in1d, removed in numpy >= 2.4; np.isin is the documented drop-in replacement.
     if not hasattr(np, "in1d"):
         np.in1d = np.isin
@@ -60,11 +61,17 @@ def condition_and_route(dem_path):
     grid = Grid.from_raster(str(dem_path))
     dem = grid.read_raster(str(dem_path))
     pit = grid.fill_pits(dem)
+    pit_copy = np.array(pit, dtype="float32", copy=True)  # fill_depressions modifies its input in place
     flooded = grid.fill_depressions(pit)
     inflated = grid.resolve_flats(flooded)
     fdir = grid.flowdir(inflated)
     acc = grid.accumulation(fdir)
-    return grid, dem, inflated, fdir, acc
+    return {"grid": grid, "dem": dem, "pit": pit_copy, "flooded": flooded, "inflated": inflated, "fdir": fdir, "acc": acc}
+
+
+def condition_and_route(dem_path):
+    r = route_full(dem_path)
+    return r["grid"], r["dem"], r["inflated"], r["fdir"], r["acc"]
 
 
 def osm_waterway_rasters():
@@ -78,11 +85,11 @@ def osm_waterway_rasters():
     return out
 
 
-def threshold_test(acc, fct):
+def threshold_test(acc, fct, thresholds=THRESHOLDS_KM2, out_csv=PROCESSED / "stream_threshold_test.csv"):
     osm = osm_waterway_rasters()
     near_osm = ndimage.binary_dilation(osm["river"] | osm["stream"], iterations=3)  # ~90 m
     rows = []
-    for km2 in THRESHOLDS_KM2:
+    for km2 in thresholds:
         s = (acc >= cells_for(km2)) & fct
         near_s = ndimage.binary_dilation(s, iterations=3)
         rows.append({
@@ -94,7 +101,7 @@ def threshold_test(acc, fct):
             "precision_vs_osm_all": round((s & near_osm).sum() / max(s.sum(), 1), 3),
         })
     df = pd.DataFrame(rows)
-    df.to_csv(PROCESSED / "stream_threshold_test.csv", index=False)
+    df.to_csv(out_csv, index=False)
     print(df.to_string(index=False))
     return df
 

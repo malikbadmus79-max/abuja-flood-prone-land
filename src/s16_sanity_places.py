@@ -39,12 +39,21 @@ PLACES = [
 ]
 
 LOCATION_NOTES = {
-    "Trademore": "CHECK: OSM 'Trademore Estate' polygon lies at ~7.49 E (near Lokogoma), but press reports place the estate on "
-                 "the Airport Road corridor in Lugbe (~7.37 E); location unreliable until geocoded by hand (Phase 4).",
+    "Trademore": "Manual point (Phase 1b). The OSM 'Trademore Estate' polygon (way 1382348626, 8.97572 N 7.48891 E, near "
+                 "Lokogoma) contradicts press reports that place the estate on Airport Road, Lugbe; replaced by a GPS pin from a "
+                 "property listing inside the estate. Approximate, non-official.",
     "Lugbe": "No OSM node for Lugbe district itself; fuzzy match to a named estate inside Lugbe (approximate).",
     "Lokogoma": "No OSM node for Lokogoma itself; fuzzy match to an estate in Lokogoma (approximate).",
     "Yangoji": "Ward centroid only (ward ~100+ km2); sits on high ground (large HAND), not at the flooded settlement.",
     "Jabi": "District node; the underbridge itself is not a named OSM place.",
+}
+
+# Manual coordinates where OSM is wrong or missing: query -> (lat, lon, matched name, source)
+MANUAL = {
+    "Trademore": (8.9546788, 7.3719147, "Trademore Estate, Lugbe (property listing GPS pin)",
+                  "naijahouses.com listing 'Newly built 3 bedroom bungalow for sale at Trademore, Lugbe, Abuja' "
+                  "(https://www.naijahouses.com/property-details/trademore-estate-lugbe-abuja-abuja-fct), accessed 13 Dec 2026; "
+                  "location consistent with press reports (Airport Road, Lugbe): Sahara Reporters 24 Jun 2024, ICIR, Leadership"),
 }
 
 
@@ -79,25 +88,24 @@ def fetch_osm_places():
     return gdf
 
 
-def main():
+def locate_places():
+    """One approximate point per sanity place (EPSG:32632), with method and source."""
     p = INTERIM / "places" / "osm_named_places_fct.gpkg"
     gdf = gpd.read_file(p) if p.exists() else fetch_osm_places()
-    zone = read(INTERIM / "flood" / "flood_zone_central_g30.tif")
-    inz = zone == 1
-    dist = ndimage.distance_transform_edt(~inz) * G30.res  # metres to nearest central-zone cell
-    yy, xx = np.mgrid[-17:18, -17:18]
-    k250 = (xx ** 2 + yy ** 2) * G30.res ** 2 <= 250 ** 2
-    k500 = (xx ** 2 + yy ** 2) * G30.res ** 2 <= 500 ** 2
-    rows = []
     gm = gdf.to_crs(G30.crs)
-    hand = read(INTERIM / "flood" / f"hand_{CHOSEN_KM2}km2.tif")
     wards = gpd.read_file(FCT_WARDS).to_crs(G30.crs)
+    rows = []
     for label, q, why in PLACES:
         low = gm["name"].str.strip().str.lower()
         exact = gm[low == q.lower()]
         prefix = gm[low.str.startswith(q.lower() + " ")]
         ward = wards[wards["ward"].str.strip().str.lower() == q.lower()]
-        if len(exact):
+        src = "OpenStreetMap via HOT Raw Data API, 13 Dec 2026"
+        if q in MANUAL:
+            lat, lon, name, src = MANUAL[q]
+            geom = gpd.GeoSeries.from_xy([lon], [lat], crs=4326).to_crs(G30.crs).iloc[0]
+            method, osm_type, osm_id = "manual (sourced pin)", None, None
+        elif len(exact):
             # prefer polygons (estate/district outlines), then place points
             r = exact.sort_values("osm_type", key=lambda t: t != "ways_poly").iloc[0]
             method, geom, name, osm_type, osm_id = "OSM exact name", r.geometry, r["name"], r.get("osm_type"), r.get("osm_id")
@@ -107,32 +115,54 @@ def main():
         elif len(ward):
             r = ward.iloc[0]
             method, geom, name, osm_type, osm_id = "GRID3 ward centroid (coarse)", r.geometry, r["ward"], "grid3_ward", None
+            src = "GRID3 NGA Operational Wards v4.0 (ward centroid)"
         else:
             m = process.extractOne(q, gdf["name"].tolist(), scorer=fuzz.WRatio, score_cutoff=90)
             if m is None:
-                rows.append({"place": label, "query": q, "method": "not found", "why_listed": why})
                 continue
             r = gm.iloc[m[2]]
             method, geom, name, osm_type, osm_id = f"OSM fuzzy ({m[1]:.0f})", r.geometry, r["name"], r.get("osm_type"), r.get("osm_id")
         pt = geom.representative_point()
-        c, rr = ~G30.transform * (pt.x, pt.y)
-        rr, c = int(rr), int(c)
         ll = gpd.GeoSeries([pt], crs=G30.crs).to_crs(4326).iloc[0]
-        win = lambda k: inz[rr - 17:rr + 18, c - 17:c + 18][k].mean()  # noqa: E731
-        rows.append({
-            "place": label, "query": q, "method": method, "matched_name": name, "osm_type": osm_type, "osm_id": osm_id,
-            "lat": round(ll.y, 5), "lon": round(ll.x, 5),
-            "in_central_zone_at_point": bool(inz[rr, c]),
-            "central_share_250m": round(float(win(k250)), 3), "central_share_500m": round(float(win(k500)), 3),
-            "dist_to_central_zone_m": round(float(dist[rr, c]), 0),
-            "hand_m_at_point": round(float(hand[rr, c]), 2),
-            "why_listed": why, "location_note": LOCATION_NOTES.get(q, ""),
-            "coord_source": "OpenStreetMap via HOT Raw Data API, 13 Dec 2026" if osm_type != "grid3_ward"
-            else "GRID3 NGA Operational Wards v4.0 (ward centroid)",
-        })
-    df = pd.DataFrame(rows)
+        rows.append({"place": label, "query": q, "method": method, "matched_name": name, "osm_type": osm_type,
+                     "osm_id": osm_id, "lat": round(ll.y, 5), "lon": round(ll.x, 5), "x": pt.x, "y": pt.y,
+                     "why_listed": why, "location_note": LOCATION_NOTES.get(q, ""), "coord_source": src})
+    return pd.DataFrame(rows)
+
+
+def evaluate(pts, zone, hand=None, prefix="central"):
+    """Zone membership at each point, zone share within 250/500 m, distance to the zone, HAND at the point."""
+    inz = zone == 1
+    dist = ndimage.distance_transform_edt(~inz) * G30.res
+    yy, xx = np.mgrid[-17:18, -17:18]
+    k250 = (xx ** 2 + yy ** 2) * G30.res ** 2 <= 250 ** 2
+    k500 = (xx ** 2 + yy ** 2) * G30.res ** 2 <= 500 ** 2
+    out = []
+    for _, p in pts.iterrows():
+        c, r = ~G30.transform * (p.x, p.y)
+        r, c = int(r), int(c)
+        w = inz[r - 17:r + 18, c - 17:c + 18]
+        d = {f"in_{prefix}_zone_at_point": bool(inz[r, c]),
+             f"{prefix}_share_250m": round(float(w[k250].mean()), 3),
+             f"{prefix}_share_500m": round(float(w[k500].mean()), 3),
+             f"dist_to_{prefix}_zone_m": round(float(dist[r, c]), 0)}
+        if hand is not None:
+            d[f"hand_m_at_point{'' if prefix == 'central' else '_' + prefix}"] = round(float(hand[r, c]), 2)
+        out.append(d)
+    return pd.DataFrame(out, index=pts.index)
+
+
+def main():
+    pts = locate_places()
+    zone = read(INTERIM / "flood" / "flood_zone_central_g30.tif")
+    hand = read(INTERIM / "flood" / f"hand_{CHOSEN_KM2}km2.tif")
+    ev = evaluate(pts, zone, hand)
+    df = pd.concat([pts.drop(columns=["x", "y"]), ev], axis=1)
+    cols = ["place", "query", "method", "matched_name", "osm_type", "osm_id", "lat", "lon"] + list(ev.columns) + \
+           ["why_listed", "location_note", "coord_source"]
+    df = df[cols]
     df.to_csv(PROCESSED / "sanity_check_places.csv", index=False)
-    print(df.drop(columns=["why_listed", "coord_source"]).to_string(index=False))
+    print(df.drop(columns=["why_listed", "coord_source", "location_note"]).to_string(index=False))
 
 
 if __name__ == "__main__":

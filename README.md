@@ -8,6 +8,7 @@
 - Data inventory: [docs/00_data_inventory.md](docs/00_data_inventory.md)
 - Literature notes: [docs/literature/notes.md](docs/literature/notes.md)
 - Hazard layers (Phase 1): [docs/01_hazards.md](docs/01_hazards.md)
+- Phase 1b revisions (bare-earth flood, pluvial, urban and night heat, FCT flood guide): [docs/01b_revisions.md](docs/01b_revisions.md)
 
 ## Reproduce Phase 0
 ```bash
@@ -40,6 +41,19 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Window
 ```
 Raw downloads go to `data/raw/` and clipped layers to `data/interim/`. Both are git-ignored. Every download is
 logged in `docs/download_log.csv`.
+
+## Reproduce Phase 1b (flood v2, heat v2)
+```bash
+.venv/Scripts/python -m src.s18_fct_flood_guide   # secondary FCT flood guide (NIHSA AFO 2026 summary) -> CSV with page refs
+.venv/Scripts/python -m src.s19_fabdem            # FABDEM V1-2 tiles (range requests, 30 s apart)
+.venv/Scripts/python -m src.s16_sanity_places     # sanity places (Trademore re-geocoded)
+.venv/Scripts/python -m src.s20_flood_v2          # FABDEM HAND + pluvial (TWI, sinks), flood score v2, comparisons
+.venv/Scripts/python -m src.s22_modis_night       # MODIS night LST, dry-season composites (resumable, per season)
+.venv/Scripts/python -m src.s23_heat_v2           # urban day heat, night heat, urban-rural contrasts, heat score v2
+.venv/Scripts/python -m src.s21_phase1b_figures   # figures/phase1b/
+.venv/Scripts/python -m pytest -q
+```
+FABDEM and everything derived from it are CC BY-NC-SA 4.0 (non-commercial).
 
 ## Framing
 The outputs form an exposure index, not a full risk index (see the plan). Eras are by decade, and no administration is scored.

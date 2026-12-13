@@ -79,7 +79,7 @@ Nominatim was not used because its robots.txt disallows `/search`. Output: `data
 
 | Place | Match method | Matched OSM/GRID3 name | Lat | Lon | In central zone at point | Central share ≤ 250 m | Central share ≤ 500 m | Distance to zone (m) | HAND at point (m) | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Trademore Estate (Lugbe) | OSM name + suffix | Trademore Estate | 8.97572 | 7.48891 | no | 0.0 | 0.029 | 362.0 | 12.94 | CHECK: OSM 'Trademore Estate' polygon lies at ~7.49 E (near Lokogoma), but press reports place the estate on the Airport Road corridor in Lugbe (~7.37 E); location unreliable until geocoded by hand (Phase 4). |
+| Trademore Estate (Lugbe) | manual (sourced pin) | Trademore Estate, Lugbe (property listing GPS pin) | 8.95468 | 7.37191 | no | 0.308 | 0.251 | 60.0 | 8.01 | Manual point (Phase 1b). The OSM 'Trademore Estate' polygon (way 1382348626, 8.97572 N 7.48891 E, near Lokogoma) contradicts press reports that place the estate on Airport Road, Lugbe; replaced by a GPS pin from a property listing inside the estate. Approximate, non-official. |
 | Lugbe | OSM fuzzy (90) | CBN Quaters Lugbe Phase 2 | 8.99104 | 7.35749 | no | 0.045 | 0.137 | 190.0 | 30.55 | No OSM node for Lugbe district itself; fuzzy match to a named estate inside Lugbe (approximate). |
 | Lokogoma | OSM fuzzy (90) | Basic Estate, Lokogoma | 8.96641 | 7.47327 | no | 0.0 | 0.0 | 503.0 | 24.63 | No OSM node for Lokogoma itself; fuzzy match to an estate in Lokogoma (approximate). |
 | Galadimawa | OSM exact name | Galadimawa | 8.98472 | 7.43056 | no | 0.032 | 0.171 | 210.0 | 16.44 |  |
@@ -87,11 +87,13 @@ Nominatim was not used because its robots.txt disallows `/search`. Output: `data
 | Kwali town | OSM exact name | Kwali | 8.82058 | 7.03717 | no | 0.213 | 0.31 | 150.0 | 11.7 |  |
 | Jabi (underbridge) | OSM name + suffix | Jabi District | 9.06462 | 7.42101 | **yes** | 0.389 | 0.238 | 0.0 | 4.25 | District node; the underbridge itself is not a named OSM place. |
 
-**Reading.** Only **Jabi** falls inside the central zone at the point (HAND 4.3 m). Galadimawa, Lugbe and Kwali town
+*Phase 1b update: Trademore was re-geocoded from the OSM polygon near Lokogoma to a sourced pin in Lugbe (see `docs/01b_revisions.md`); the row above is regenerated from the current `sanity_check_places.csv`.*
+
+**Reading.** Only **Jabi** falls inside the central zone at the point (HAND 4.3 m). Trademore (re-geocoded) is 60 m from it, and Galadimawa, Lugbe and Kwali town
 lie 150–210 m from it, with 14–31 % of the land within 500 m in the zone. Lokogoma and the Yangoji ward centroid are
 500–700 m away. This is a weak result, and it is expected for three reasons:
 - *The points are not the flood sites.* An estate polygon centroid or a ward centroid is not the street that floods.
-  Trademore's OSM location is itself doubtful: press reports put it in Lugbe, roughly 12–13 km west of the OSM polygon.
+  Trademore's OSM location was wrong: press reports put it in Lugbe, roughly 12–13 km west of the OSM polygon (fixed in Phase 1b).
   The Yangoji ward centroid sits on a ridge (HAND 187 m).
 - *The floods reported in these places are mostly pluvial and drainage-capacity floods.* Examples are blocked
   culverts, a small bridge taking water from upstream districts, and building on drainage channels. HAND
@@ -173,7 +175,7 @@ cropland and bare, burnt land heat up strongly. The more vegetated, hilly parts 
 city (AMAC) is near the FCT median, not a hotspot. Dry-season LST in this savanna landscape is driven more by
 bare soil and vegetation than by buildings, so "hotspot" here does not mean "urban heat island".
 
-**Trend 2014–2026** (`heat_trend_summary.csv`, `heat_trend_sensitivity.csv`):
+**Trend 2014–2026: regional pattern, not significant after FDR** (`heat_trend_summary.csv`, `heat_trend_sensitivity.csv`):
 
 | Series | Seasons | Significant relative warming (p < 0.05) | Significant relative cooling (p < 0.05) | After FDR (warming / cooling) |
 |---|---|---|---|---|
@@ -242,7 +244,7 @@ numbers to `data/processed/nihsa_afo_2026_fct.csv` (to be checked by hand). Pres
 - **Future heat:** coarse grid; percentiles across ensemble members of differing sizes; no bias correction was checked
   here beyond CCKP's own.
 - **Sanity check:** the place points are approximate (OSM names, fuzzy matches, a ward centroid). OSM coverage is
-  uneven, and Trademore's OSM location is doubtful.
+  uneven. Trademore's OSM location was wrong and has been replaced by a sourced pin (Phase 1b).
 - **Framing:** layers are hazards only. Exposure (population, Phase 3) and growth (Phase 2) come later. No area or
   administration is ranked.
 
