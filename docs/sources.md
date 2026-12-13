@@ -93,7 +93,7 @@ between pages.
 | **Dataset** | Landsat 4/5 TM, 7 ETM+, 8 OLI/TIRS, 9 OLI-2/TIRS-2, Collection 2 Level-2 surface reflectance and surface temperature |
 | **URL** | Planetary Computer STAC, collection `landsat-c2-l2`: https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2 |
 | **Licence** | Public domain (USGS). Credit: "Landsat imagery courtesy of the U.S. Geological Survey". |
-| **Citation** | U.S. Geological Survey (2020–). Landsat Collection 2 Level-2 Science Products. DOIs as recalled (**verify against USGS's DOI list before publication**): Landsat 4–5 TM 10.5066/P9IAXOVV; Landsat 7 ETM+ 10.5066/P9C7I13B; Landsat 8–9 OLI/TIRS 10.5066/P9OGBGM6. |
+| **Citation** | U.S. Geological Survey (2020–). Landsat Collection 2 Level-2 Science Products. DOIs (verified 13 Dec 2026 by resolving each through doi.org to the USGS EROS landing page): Landsat 4–5 TM C2 L2 https://doi.org/10.5066/P9IAXOVV; Landsat 7 ETM+ C2 L2 https://doi.org/10.5066/P9C7I13B; Landsat 8–9 OLI/TIRS C2 L2 https://doi.org/10.5066/P9OGBGM6. |
 | **Script** | `src/s06_landsat_inventory.py` → `data/processed/landsat_inventory_scenes.csv`, `landsat_inventory_summary.csv`, `landsat_dry_season_counts.csv` |
 
 ## 8. Roads: OpenStreetMap
@@ -121,9 +121,44 @@ Script: `src/s07_services.py`.
 | `Mahmoud_2016_RemoteSensing_8_220.pdf` | CC BY 4.0 | Mahmoud, M. I. et al. (2016). *Remote Sensing* 8(3):220. https://doi.org/10.3390/rs8030220 |
 | (not downloaded) | Open access | Mshelia, Y. S., Onywere, S. M., Letema, S. (2024). *Urbanization, Sustainability and Society* 1(1):115–132. https://doi.org/10.1108/USS-12-2023-0026 |
 
-## 11. Planned, not yet downloaded
-- NIHSA Annual Flood Outlook 2026 (context and validation).
-- World Bank CCKP or Copernicus CDS: future heat indicator (days > 35 °C by 2050). The cdsapi client reads its own config. Claude Code never opens `.cdsapirc`.
+## 11. Phase 1 additions
+
+### 11a. Surface water: JRC Global Surface Water v1.3
+| | |
+|---|---|
+| **Dataset** | JRC Global Surface Water, occurrence 1984–2020 (v1.3), 30 m. Planetary Computer item `0E_10Nv1_3_2020`. Cells with occurrence ≥ 75 % count as permanent water and are removed from the flood zones. |
+| **URL** | Planetary Computer STAC, collection `jrc-gsw`: https://planetarycomputer.microsoft.com/api/stac/v1/collections/jrc-gsw |
+| **Licence** | Free use with attribution (Copernicus/JRC data policy). "Source: EC JRC/Google". |
+| **Citation** | Pekel, J.-F., Cottam, A., Gorelick, N., Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature* 540: 418–422. https://doi.org/10.1038/nature20584 |
+| **Script** | `src/s11_flood_hand.py`: window read to the 30 m grid, in memory, no file kept |
+
+### 11b. Landsat 8/9 surface temperature (ST_B10), imagery used
+Same product, licence and DOI as section 7 (Landsat 8–9 OLI/TIRS C2 L2, https://doi.org/10.5066/P9OGBGM6). Bands `lwir11`, `blue` and `qa_pixel` were read by window from Planetary Computer onto the 100 m grid. The scene IDs used are in `data/processed/heat_scenes.csv`. Script: `src/s13_heat_lst.py`.
+
+### 11c. Future heat: World Bank Climate Change Knowledge Portal (CMIP6)
+| | |
+|---|---|
+| **Dataset** | CCKP CMIP6 0.25° ensemble, indicator `hd35` (number of days with Tmax > 35 °C), annual mean climatologies. Historical 1995–2014; SSP2-4.5 and SSP5-8.5, 2040–2059. Ensemble statistics: median, p10, p90. |
+| **URL** | `https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-{scenario}/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-{scenario}_climatology_{median,p10,p90}_{period}.nc` (public bucket behind https://climateknowledgeportal.worldbank.org) |
+| **Licence** | CC BY 4.0 (World Bank) |
+| **Citation** | World Bank Group (2026). Climate Change Knowledge Portal, CMIP6 0.25° downscaled collection. https://climateknowledgeportal.worldbank.org. Accessed 13 Dec 2026. |
+| **Script** | `src/s14_future_heat.py` → `data/processed/future_heat_hd35_fct.csv` |
+
+### 11d. OpenStreetMap waterways and named places
+| | |
+|---|---|
+| **Dataset** | OSM `waterway=*` lines (617 features) and named places (`place=*` points and polygons, `landuse=residential` polygons) in the FCT + 5 km polygon, snapshot 13 Dec 2026 |
+| **URL** | HOT OSM Raw Data API (as section 8). Nominatim was not used: its robots.txt disallows `/search`. |
+| **Licence** | ODbL 1.0, "© OpenStreetMap contributors" |
+| **Script** | `src/s08_roads.py waterways` → `data/interim/water/osm_waterways_fct.gpkg`; `src/s16_sanity_places.py` → `data/interim/places/osm_named_places_fct.gpkg` |
+
+### 11e. Software
+pysheds 0.5 (GPL-3.0; Bartos, M. (2020) pysheds: simple and fast watershed delineation in python, https://github.com/mdbartos/pysheds) for pit/depression filling, flow direction and accumulation. pypdf (BSD) for the NIHSA outlook text.
+
+### 11f. NIHSA Annual Flood Outlook 2026: not fetched
+nihsa.gov.ng's robots.txt disallows the ClaudeBot user agent, so the PDF was not downloaded. Put a manual download at `data/raw/nihsa/NIHSA_AFO_2026.pdf` and run `src/s15_nihsa_afo.py`. Licence: Nigeria Hydrological Services Agency publication; cite as NIHSA (2026) *2026 Annual Flood Outlook*, Abuja.
+
+## 12. Planned, not yet downloaded
 - News-coded flood events 2018–2026 (Phase 4).
 - 2026 FCT budget and Ecological Fund figures (context only).
 
@@ -135,6 +170,15 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 <!-- FILES:START -->
 | Dataset | Files | Total size (MB) | Downloaded (UTC) | Server Last-Modified |
 |---|---|---|---|---|
+| CCKP CMIP6 hd35 historical 1995-2014 median | 1 | 0.4 | 2026-12-13 | 22 Mar 2024 |
+| CCKP CMIP6 hd35 historical 1995-2014 p10 | 1 | 0.3 | 2026-12-13 | 22 Mar 2024 |
+| CCKP CMIP6 hd35 historical 1995-2014 p90 | 1 | 0.4 | 2026-12-13 | 22 Mar 2024 |
+| CCKP CMIP6 hd35 ssp245 2040-2059 median | 1 | 0.4 | 2026-12-13 | 23 Mar 2024 |
+| CCKP CMIP6 hd35 ssp245 2040-2059 p10 | 1 | 0.4 | 2026-12-13 | 23 Mar 2024 |
+| CCKP CMIP6 hd35 ssp245 2040-2059 p90 | 1 | 0.5 | 2026-12-13 | 23 Mar 2024 |
+| CCKP CMIP6 hd35 ssp585 2040-2059 median | 1 | 0.5 | 2026-12-13 | 23 Mar 2024 |
+| CCKP CMIP6 hd35 ssp585 2040-2059 p10 | 1 | 0.4 | 2026-12-13 | 23 Mar 2024 |
+| CCKP CMIP6 hd35 ssp585 2040-2059 p90 | 1 | 0.5 | 2026-12-13 | 23 Mar 2024 |
 | Copernicus DEM GLO-30 (Planetary Computer, window read) | 1 | 34.2 | 2026-12-13 | — |
 | GHSL GHS-BUILT-S R2023A (all epochs) | 12 | 172.9 | 2026-12-13 | 24 Sep 2024 |
 | GHSL GHS-POP R2023A (all epochs) | 12 | 356.0 | 2026-12-13 | 24 Sep 2024 |
@@ -144,11 +188,13 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | GRID3 NGA Settlement Extents v4.1 (feature service, FCT+5km envelope, paged) | 1 | 46.8 | 2026-12-13 | — |
 | Literature: Mahmoud et al. 2016 (CC BY 4.0) | 1 | 8.1 | 2026-12-13 | 11 Mar 2016 |
 | Literature: Zenodo 24742574 (CC BY 4.0) | 1 | 15.8 | 2026-12-13 | — |
+| OSM places via HOT Raw Data API (place=* points/polygons, landuse=residential polygons) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
 | OSM roads via HOT Raw Data API (highway=* lines, FCT+5km polygon) | 1 | 7.3 | 2026-12-13 | 13 Dec 2026 |
+| OSM waterways via HOT Raw Data API (waterway=* lines, FCT+5km polygon) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
 | WRI Aqueduct Floods v2 riverine (window read) | 33 | 0.1 | 2026-12-13 | — |
 | WorldPop Global2 R2025A NGA constrained 2020 | 1 | 152.7 | 2026-12-13 | 07 Aug 2025 |
 | WorldPop Global2 R2025A NGA constrained 2025 | 1 | 157.0 | 2026-12-13 | 08 Aug 2025 |
 | geoBoundaries NGA ADM1 (NGA-ADM1-27671186) | 1 | 2.3 | 2026-12-13 | — |
 | geoBoundaries NGA ADM2 (NGA-ADM2-84004449) | 1 | 9.4 | 2026-12-13 | — |
-| **Total** | 69 | 982.2 | | |
+| **Total** | 80 | 986.3 | | |
 <!-- FILES:END -->

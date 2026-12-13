@@ -1,0 +1,2 @@
+seasons,first,last,fct_cells,fct_cells_tested,gap_cells_filled_in_mean,share_sig_warming_p05,share_sig_cooling_p05,share_sig_warming_fdr05,share_sig_cooling_fdr05,median_slope_fct,hotspot_threshold_top10_C,hotspot_threshold_top20_C,hotspot_threshold_top30_C
+13,2014,2026,762069,761788,126,0.10476799319495712,0.13991162895713768,0.0,0.0,-0.027035493403673172,3.112959861755371,2.2913219928741455,1.6042957305908203

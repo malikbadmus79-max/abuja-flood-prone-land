@@ -1,12 +1,13 @@
 # Did Abuja Grow Into Risk?
 ### Urban Growth, Flood and Heat Exposure in the FCT, 1986–2026
 
-*Work in progress. Phase 0 (setup, data inventory, literature check) is done.*
+*Work in progress. Phase 0 (setup, data inventory, literature check) and Phase 1 (flood and heat hazard layers) are done.*
 
 - Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - Data sources, licences and citations: [docs/sources.md](docs/sources.md)
 - Data inventory: [docs/00_data_inventory.md](docs/00_data_inventory.md)
 - Literature notes: [docs/literature/notes.md](docs/literature/notes.md)
+- Hazard layers (Phase 1): [docs/01_hazards.md](docs/01_hazards.md)
 
 ## Reproduce Phase 0
 ```bash
@@ -22,6 +23,19 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Window
 .venv/Scripts/python -m src.s08_roads           # OSM roads (HOT Raw Data API)
 .venv/Scripts/python -m src.s09_inventory       # inventory CSVs + quick-look PNGs
 .venv/Scripts/python -m src.s10_sources_table   # refresh file table in docs/sources.md
+.venv/Scripts/python -m pytest -q
+```
+
+## Reproduce Phase 1
+```bash
+.venv/Scripts/python -m src.s08_roads waterways   # OSM waterways (stream-threshold check)
+.venv/Scripts/python -m src.s11_flood_hand        # DEM routing, HAND, flood zones (30 m)
+.venv/Scripts/python -m src.s12_flood_score       # Aqueduct overlays, 100 m flood scores
+.venv/Scripts/python -m src.s13_heat_lst          # Landsat surface heat, hotspots, trend (slow: ~1-2 h)
+.venv/Scripts/python -m src.s14_future_heat       # CCKP CMIP6 hot days > 35 C
+.venv/Scripts/python -m src.s15_nihsa_afo         # needs the manually downloaded NIHSA PDF
+.venv/Scripts/python -m src.s16_sanity_places     # sanity check of known flood places
+.venv/Scripts/python -m src.s17_phase1_summary    # shares table + figures/phase1/
 .venv/Scripts/python -m pytest -q
 ```
 Raw downloads go to `data/raw/` and clipped layers to `data/interim/`. Both are git-ignored. Every download is

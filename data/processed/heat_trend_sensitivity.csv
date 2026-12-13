@@ -1,0 +1,3 @@
+series,seasons,share_sig_warming_p05,share_sig_cooling_p05,corr_slope_with_main,corr_slope_with_mean_relheat
+"main (all kept scenes, 13 seasons)",13,0.1048,0.1399,1.0000,-0.3798
+"Nov/Dec scenes only (2015,2016,2017,2018,2019,2020,2021,2023,2024,2025,2026)",11,0.0633,0.1069,0.7548,-0.0479

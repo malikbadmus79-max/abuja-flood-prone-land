@@ -1,0 +1,10 @@
+scenario,period,statistic,hd35_days_fct_mean,cells_0p25deg,cell_min,cell_max,source_url,change_vs_1995_2014_median
+historical,1995-2014,median,90.6,19,34.6,146.8,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-historical/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc,0.0
+historical,1995-2014,p10,78.1,19,25.5,134.6,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-historical/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_p10_1995-2014.nc,-12.5
+historical,1995-2014,p90,101.0,19,41.0,158.0,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-historical/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_p90_1995-2014.nc,10.4
+ssp245,2040-2059,median,133.9,19,69.8,179.0,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp245/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc,43.3
+ssp245,2040-2059,p10,98.6,19,41.1,158.8,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp245/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_p10_2040-2059.nc,8.0
+ssp245,2040-2059,p90,158.9,19,97.1,196.8,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp245/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_p90_2040-2059.nc,68.3
+ssp585,2040-2059,median,145.7,19,82.0,188.2,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp585/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc,55.1
+ssp585,2040-2059,p10,77.7,19,31.2,130.0,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp585/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_p10_2040-2059.nc,-12.9
+ssp585,2040-2059,p90,168.6,19,116.5,205.1,https://wbg-cckp.s3.amazonaws.com/data/cmip6-x0.25/hd35/ensemble-all-ssp585/climatology-hd35-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_p90_2040-2059.nc,78.0

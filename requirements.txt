@@ -13,3 +13,6 @@ odc-stac
 requests
 rapidfuzz
 pytest
+pysheds
+pypdf
+scipy
