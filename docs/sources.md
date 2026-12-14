@@ -204,7 +204,24 @@ polygon near Lokogoma, which contradicts press reports placing the estate on Air
 | **Citation** | Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221 |
 | **Script** | `src/s23_heat_v2.py` → `data/interim/heat/worldcover_2021_g100.tif` |
 
-## 13. Planned, not yet downloaded
+## 13. Phase 2 additions
+
+### 13a. Landsat Collection 2 Level-2 surface reflectance (NDVI epochs)
+| | |
+|---|---|
+| **Dataset** | Landsat 4/5 TM, 7 ETM+ (pre-SLC-off only) and 8 OLI Collection 2 Level-2 surface reflectance, bands red, NIR and QA_PIXEL. Eight December scenes on path/row 189/054 (one main scene and one gap-fill scene per epoch, c.1986, c.2001, c.2014 and c.2024). The scene IDs are in `data/processed/ndvi_scenes.csv`. |
+| **URL** | Planetary Computer STAC, collection `landsat-c2-l2`: https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2 |
+| **Licence** | USGS public domain (same terms as section 7) |
+| **Citation** | Landsat Level-2 Surface Reflectance courtesy of the U.S. Geological Survey. |
+| **Script** | `src/s24_ndvi.py` → `data/interim/ndvi/ndvi_c{epoch}.tif`; `src/s26_green_cover.py` → `data/processed/green_cover_*.csv` |
+
+### 13b. GHSL BUILT-S and GHS-POP epochs, WorldPop 2020/2025
+These are the files already listed in the Phase 0 sections, now read for every epoch from 1985 to 2025. Their licences and citations are unchanged. `src/s25_growth.py` writes `data/processed/growth_*.csv`.
+
+### 13c. Cross-check literature
+Mahmoud et al. (2016) (see the literature table above). It is used only to compare FCC built-up shares in `growth_fcc_crosscheck.csv`. The FCC extent used here is defined in `docs/02_growth.md`.
+
+## 14. Planned, not yet downloaded
 - News-coded flood events 2018–2026 (Phase 4).
 - 2026 FCT budget and Ecological Fund figures (context only).
 

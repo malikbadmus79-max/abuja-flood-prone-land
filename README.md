@@ -1,7 +1,7 @@
 # Did Abuja Grow Into Risk?
 ### Urban Growth, Flood and Heat Exposure in the FCT, 1986–2026
 
-*Work in progress. Phase 0 (setup, data inventory, literature check) and Phase 1 (flood and heat hazard layers) are done.*
+*Work in progress. Phase 0 (setup, data inventory, literature check) Phase 1 and 1b (flood and heat hazard layers) and Phase 2 (urban growth by decade) are done.*
 
 - Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - Data sources, licences and citations: [docs/sources.md](docs/sources.md)
@@ -9,6 +9,7 @@
 - Literature notes: [docs/literature/notes.md](docs/literature/notes.md)
 - Hazard layers (Phase 1): [docs/01_hazards.md](docs/01_hazards.md)
 - Phase 1b revisions (bare-earth flood, pluvial, urban and night heat, FCT flood guide): [docs/01b_revisions.md](docs/01b_revisions.md)
+- Growth by decade and growth into flood zones (Phase 2): [docs/02_growth.md](docs/02_growth.md)
 
 ## Reproduce Phase 0
 ```bash
@@ -54,6 +55,16 @@ logged in `docs/download_log.csv`.
 .venv/Scripts/python -m pytest -q
 ```
 FABDEM and everything derived from it are CC BY-NC-SA 4.0 (non-commercial).
+
+## Reproduce Phase 2 (growth by decade)
+```bash
+.venv/Scripts/python -m src.s24_ndvi              # Landsat dry-season NDVI composites c.1986/2001/2014/2024 (resumable)
+.venv/Scripts/python -m src.s25_growth            # GHSL built-up by era, growth-into-risk ratios, population in flood zones, FCC cross-check
+.venv/Scripts/python -m src.s26_green_cover       # vegetation cover by epoch and change (approximate)
+.venv/Scripts/python -m src.s27_phase2_figures    # figures/phase2/ and timelapse frames
+.venv/Scripts/python -m pytest -q
+```
+The historical analysis uses flood v2 only. Heat is present-day exposure only and is not used for the past.
 
 ## Framing
 The outputs form an exposure index, not a full risk index (see the plan). Eras are by decade, and no administration is scored.

@@ -1,0 +1,29 @@
+unit,era,ratio_central,ratio_min,ratio_max,combos,combos_above_1,direction,robust
+FCT,c.1986–1995,0.985,0.775,1.118,9,3,mixed,False
+Abaji,c.1986–1995,0.824,0.511,1.0,9,0,below 1 (away from flood land),True
+Bwari,c.1986–1995,1.363,1.01,1.494,9,9,above 1 (into flood land),True
+Gwagwalada,c.1986–1995,1.177,1.051,1.368,9,9,above 1 (into flood land),True
+Kuje,c.1986–1995,1.005,0.315,1.342,9,4,mixed,False
+Kwali,c.1986–1995,1.557,1.237,1.589,9,9,above 1 (into flood land),True
+AMAC,c.1986–1995,1.016,0.721,1.134,9,5,mixed,False
+FCT,c.1995–2005,0.93,0.74,1.099,9,3,mixed,False
+Abaji,c.1995–2005,0.835,0.526,1.015,9,2,mixed,False
+Bwari,c.1995–2005,1.163,0.912,1.371,9,6,mixed,False
+Gwagwalada,c.1995–2005,1.039,1.031,1.135,9,9,above 1 (into flood land),True
+Kuje,c.1995–2005,0.965,0.818,1.233,9,3,mixed,False
+Kwali,c.1995–2005,1.692,1.379,1.868,9,9,above 1 (into flood land),True
+AMAC,c.1995–2005,0.983,0.779,1.115,9,3,mixed,False
+FCT,c.2005–2015,0.981,0.73,1.112,9,3,mixed,False
+Abaji,c.2005–2015,0.813,0.536,0.986,9,0,below 1 (away from flood land),True
+Bwari,c.2005–2015,1.215,0.9,1.336,9,8,mixed,False
+Gwagwalada,c.2005–2015,1.083,1.016,1.103,9,9,above 1 (into flood land),True
+Kuje,c.2005–2015,1.022,0.784,1.249,9,5,mixed,False
+Kwali,c.2005–2015,1.493,1.243,1.672,9,9,above 1 (into flood land),True
+AMAC,c.2005–2015,1.063,0.785,1.149,9,6,mixed,False
+FCT,c.2015–2025,0.996,0.781,1.06,9,3,mixed,False
+Abaji,c.2015–2025,0.895,0.697,1.016,9,1,mixed,False
+Bwari,c.2015–2025,1.265,0.936,1.265,9,8,mixed,False
+Gwagwalada,c.2015–2025,0.922,0.837,0.974,9,0,below 1 (away from flood land),True
+Kuje,c.2015–2025,1.209,1.208,1.348,9,9,above 1 (into flood land),True
+Kwali,c.2015–2025,1.199,0.754,1.294,9,8,mixed,False
+AMAC,c.2015–2025,1.072,0.915,1.125,9,7,mixed,False

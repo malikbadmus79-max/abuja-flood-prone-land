@@ -1,0 +1,9 @@
+extent,wards,area_km2,ghsl_epoch,built_surface_fraction,built_cells_share_5%,built_cells_share_10%,built_cells_share_20%
+FCC-A (4 wards),City Center 1; Garki 1; Wuse; Gwarinpa,334.2,1985,0.0329,0.1544,0.1075,0.0605
+FCC-A (4 wards),City Center 1; Garki 1; Wuse; Gwarinpa,334.2,1990,0.0399,0.1853,0.1325,0.0756
+FCC-A (4 wards),City Center 1; Garki 1; Wuse; Gwarinpa,334.2,2000,0.08,0.2985,0.2488,0.1798
+FCC-A (4 wards),City Center 1; Garki 1; Wuse; Gwarinpa,334.2,2015,0.1415,0.512,0.4364,0.3279
+FCC-B (A + Kabusa),City Center 1; Garki 1; Wuse; Gwarinpa; Kabusa,549.7,1985,0.0217,0.1017,0.0694,0.0386
+FCC-B (A + Kabusa),City Center 1; Garki 1; Wuse; Gwarinpa; Kabusa,549.7,1990,0.0265,0.1236,0.0865,0.0485
+FCC-B (A + Kabusa),City Center 1; Garki 1; Wuse; Gwarinpa; Kabusa,549.7,2000,0.0545,0.2049,0.1674,0.1191
+FCC-B (A + Kabusa),City Center 1; Garki 1; Wuse; Gwarinpa; Kabusa,549.7,2015,0.1183,0.4208,0.3546,0.2653
