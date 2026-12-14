@@ -1,0 +1,307 @@
+kind,name,type,level_or_category,ownership,council,ward,lat,lon,score_low,score_central,score_high,also_in_low_variant,also_in_high_variant,in_heat_hotspot_top20
+health,Angelic Care Hospital And Maternity Ltd,,Primary,Private,AMAC,City Center 1,9.031105,7.486787,1.0,1.0,1.0,True,True,False
+health,Apo Primary Health Center,Primary Health Center,Primary,Public,AMAC,Wuse,9.076698,7.477207,0.22,1.0,1.0,False,True,False
+health,Arewa Specialist Hospital,Specialist Hospital,Primary,Private,AMAC,Gwarinpa,9.07282,7.41579,0.12,0.7,1.0,False,True,False
+health,Asher Hospital And Maternity,Hospital,Primary,Private,AMAC,Gwarinpa,9.09935,7.47415,0.54,0.94,1.0,True,True,False
+health,Azony Maternity,Maternity Home,Primary,Public,AMAC,City Center 1,9.03361,7.48012,1.0,1.0,1.0,True,True,False
+health,Bepos Clinic And Maternity,Maternity Home,Secondary,Private,AMAC,City Center 1,9.02957,7.47528,0.69,1.0,1.0,True,True,False
+health,Bodi Primary Health Clinic,,,,AMAC,Gwarinpa,9.073914,7.43512,0.63,0.9,1.0,True,True,False
+health,Cedar Crest Hospital,Hospital,Primary,Private,AMAC,Garki 1,8.992882,7.487108,0.12,0.73,1.0,False,True,False
+health,Cornelian Jubilee Hospital ( Jikwoyi ),Hospital,Secondary,Private,AMAC,Karu,8.973189,7.574404,0.18,0.54,0.55,False,True,False
+health,Diff Hospital,Hospital,Primary,Private,AMAC,City Center 1,9.07697,7.506574,0.72,1.0,1.0,True,True,False
+health,Federal Road Safety Corps Medical Centre,Federal Medical Center,Secondary,Public,AMAC,Gwarinpa,9.10686,7.40514,0.17,0.56,1.0,False,True,False
+health,Garki Hospital Abuja,Hospital,Secondary,Private,AMAC,City Center 1,9.033691,7.485107,0.05,0.7,1.0,False,True,False
+health,Gbagarape Primary Health Care,Primary Health Center,Primary,Public,AMAC,Gwagwa,9.08671,7.31674,0.5,0.86,1.0,True,True,False
+health,Getwell Optimal Hospital ( Gwagwa ),Hospital,Secondary,Private,AMAC,Jiwa,9.04551,7.34945,0.73,1.0,1.0,True,True,False
+health,Gongolong Health Clinic,Clinic,Primary,Private,AMAC,Gwarinpa,9.106967,7.405518,0.17,0.56,1.0,False,True,False
+health,Gui Primary Health Centre,Primary Health Clinic,Primary,Public,AMAC,Gui,8.925538,7.221453,1.0,1.0,1.0,True,True,False
+health,Holy Trinity Hospital,Hospital,Primary,Private,AMAC,City Center 1,9.03195,7.50278,0.43,0.91,1.0,False,True,False
+health,Jahi 2 Primary Health Centre,Primary Health Center,Primary,Public,AMAC,Gwarinpa,9.106922,7.443668,0.0,0.53,1.0,False,True,False
+health,Karu Primary Health Centre,Primary Health Center,Primary,Public,AMAC,Karu,9.008942,7.578969,0.0,0.5,0.97,False,True,True
+health,Kelina Hospital Gwarinpa,Hospital,Primary,Private,AMAC,Gwarinpa,9.106862,7.404322,0.16,0.64,1.0,False,True,False
+health,King Clinic And Maternity,Maternity Home,Primary,Public,AMAC,Nyanya 1,9.02959,7.58217,0.33,0.6,0.63,False,True,True
+health,Kpeyegyi Primary Health Centre,Primary Health Center,Primary,Public,AMAC,Orozo,8.954673,7.547369,0.32,1.0,1.0,False,True,False
+health,Lamingo Primary Health Center,Primary Health Center,Primary,Public,AMAC,Gwarinpa,9.105567,7.410385,0.9,0.96,1.0,True,True,False
+health,Medical Missionaries Of Mary And Maternity (Aco-Airport Road) Clinic,Primary Health Center,Primary,Public,AMAC,Gui,8.935974,7.327039,0.64,1.0,1.0,True,True,False
+health,Our Lady Clinic And Maternity,Maternity Home,Primary,Private,AMAC,City Center 1,9.03026,7.48341,0.26,0.94,1.0,False,True,False
+health,Paafag Hospital,Hospital,Primary,Private,AMAC,Gui,8.99624,7.21322,0.45,0.75,1.0,False,True,False
+health,Pan-Raf Hospital,Hospital,Primary,Private,AMAC,Orozo,8.922941,7.564005,0.51,0.9,1.0,True,True,False
+health,Primus International Super Specialist Hospital,Specialist Hospital,Secondary,Private,AMAC,Karu,9.006531,7.566528,0.51,0.63,0.78,True,True,False
+health,Queens Specialist Hospital Ltd,Specialist Hospital,Tertiary,Private,AMAC,Kabusa,8.98945,7.42073,0.0,0.62,1.0,False,True,False
+health,Trust Charitos Hospital Ltd,Hospital,Primary,Private,AMAC,Gwarinpa,9.05994,7.41643,0.1,0.6,1.0,False,True,False
+health,Tungan Madaki Primary Health Centre,Primary Health Center,Primary,Public,AMAC,Gui,9.021888,7.247206,0.0,1.0,1.0,False,True,False
+health,Wassa Qatar Primary Health Centre,Primary Health Center,Primary,Public,AMAC,Kabusa,8.875216,7.477736,0.09,0.6,1.0,False,True,False
+health,Wumba Primary Health Center,Primary Health Center,Primary,Private,AMAC,Garki 1,8.958647,7.486484,0.46,1.0,1.0,False,True,False
+health,Zinta Clinic,Clinic,Primary,Private,AMAC,Gwarinpa,9.106904,7.442539,0.27,1.0,1.0,False,True,False
+health,Zuba College Education Clinic,Primary Health Center,Primary,Public,AMAC,Zuba,9.08344,7.213902,0.24,0.9,1.0,False,True,False
+health,Agyana Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Pandagi,8.515238,6.895724,0.4,0.88,1.0,False,True,True
+health,Bari Bari Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Gurdi,8.958768,6.896521,1.0,1.0,1.0,True,True,False
+health,Boku Sarki Primary Health Center,Primary Health Center,Primary,Public,Abaji,,9.249539,6.830353,1.0,1.0,1.0,True,True,False
+health,Gasakpa 1 Primary Health Center,Primary Health Center,Primary,Public,Abaji,Gawu,9.21435,6.844665,0.29,0.62,1.0,False,True,True
+health,Gaskpa Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Gawu,9.118081,6.865847,0.0,0.67,1.0,False,True,False
+health,Gigbe Primary Health Centre,Primary Health Center,Primary,Public,Abaji,,9.218473,6.795169,0.82,1.0,1.0,True,True,False
+health,Gulida Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Gurdi,8.881715,6.871535,1.0,1.0,1.0,True,True,False
+health,Gurdi Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Gurdi,8.767434,6.803305,1.0,1.0,1.0,True,True,False
+health,Kutara Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Gurdi,8.839413,6.845506,1.0,1.0,1.0,True,True,True
+health,Mawogi Primary Health Centre,Primary Health Center,Primary,Public,Abaji,Alu Mamagi,8.514455,6.826597,1.0,1.0,1.0,True,True,False
+health,Nima Clinic,Clinic,Primary,Private,Abaji,South East,8.46824,6.94065,1.0,1.0,1.0,True,True,False
+health,Pandagi Primary Health Center,Primary Health Center,Primary,Public,Abaji,Pandagi,8.5139,6.8549,0.2,0.68,1.0,False,True,False
+health,Pipeline Primary Health Centre,Primary Health Center,Primary,Public,Abaji,North East,8.472778,6.941029,0.33,0.63,0.73,False,True,False
+health,Rafin Daji Primary Health Center,Primary Health Center,Primary,Public,Abaji,Gurdi,8.953674,6.820496,0.79,1.0,1.0,True,True,False
+health,St Peters Catholic Hospital,Hospital,Secondary,Private,Abaji,North East,8.487915,6.93988,0.98,1.0,1.0,True,True,False
+health,Tufa Primary Health Center,Primary Health Center,Primary,Public,Abaji,,9.250746,6.937104,0.15,1.0,1.0,False,True,False
+health,Unity Primary Health Center Tufa,,,,Abaji,,9.248291,6.930725,0.0,1.0,1.0,False,True,False
+health,Walleco Clinic,Clinic,Primary,Private,Abaji,North East,8.473328,6.942322,0.5,0.68,0.8,True,True,True
+health,Apex Specialist Hospital,Specialist Hospital,Secondary,Private,Bwari,Usuma,9.15286,7.333431,0.0,0.64,1.0,False,True,False
+health,Daughters  Of Charity St Vincent Hospital,Hospital,Secondary,Private,Bwari,Usuma,9.16244,7.35766,0.0,0.82,1.0,False,True,False
+health,Divine Mercy Hospital,Hospital,Primary,Private,Bwari,Usuma,9.153503,7.349915,0.0,0.6,1.0,False,True,False
+health,Gbazango Primary Health Centre,Primary Health Center,Primary,Public,Bwari,Kubwa,9.144713,7.313437,0.82,1.0,1.0,True,True,True
+health,Jethrone Hospital ( Kubwa ),Hospital,Secondary,Private,Bwari,Kubwa,9.141664,7.31544,0.0,0.94,1.0,False,True,True
+health,Kings Care Hospital,Hospital,Secondary,Private,Bwari,Usuma,9.151489,7.341309,0.83,1.0,1.0,True,True,False
+health,Kubwa Muslim Community Hospital,Hospital,Secondary,Private,Bwari,Usuma,9.155273,7.345886,0.3,1.0,1.0,False,True,False
+health,Laura Hospital And Maternity,Hospital,Secondary,Private,Bwari,Bwari Central,9.25973,7.38474,0.19,0.82,1.0,False,True,False
+health,Madalla Hospital,,,,Bwari,,9.112671,7.2229,0.49,0.76,1.0,False,True,True
+health,Medford Hospital ( Kubwa ),Hospital,Secondary,Private,Bwari,Usuma,9.15372,7.33431,0.0,0.77,1.0,False,True,False
+health,Pison Hospital,Hospital,Secondary,Private,Bwari,Usuma,9.15423,7.33777,0.55,1.0,1.0,True,True,False
+health,Umuogerem Health Center,Health Center,Primary,Public,Bwari,Usuma,9.151333,7.345403,1.0,1.0,1.0,True,True,False
+health,Unity Clinic And Maternity,Maternity Home,Secondary,Private,Bwari,Usuma,9.154724,7.34729,1.0,1.0,1.0,True,True,False
+health,Zoputa Clinic And Maternity,Maternity Home,Primary,Private,Bwari,Usuma,9.15073,7.34931,0.96,1.0,1.0,True,True,False
+health,Anguwa Dodo Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Central-Gwa,8.940427,7.096895,1.0,1.0,1.0,True,True,True
+health,Bid Wagun Memorial Clinic,Clinic,Primary,Private,Gwagwalada,,9.244072,7.005785,1.0,1.0,1.0,True,True,False
+health,Chibuzor Clinic And Maternity Zuba,Maternity Home,Primary,Private,Gwagwalada,Ikwa,9.09334,7.21043,0.79,1.0,1.0,True,True,True
+health,Chitumu Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Ikwa,9.099401,7.122035,0.29,0.94,1.0,False,True,False
+health,Dagiri Comprehensive Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Central-Gwa,8.931627,7.084051,1.0,1.0,1.0,True,True,True
+health,Giri Clinic And Maternity,Maternity Home,Primary,Public,Gwagwalada,Gwako,9.0026,7.15412,0.88,1.0,1.0,True,True,False
+health,Giri Kpasere,,,,Gwagwalada,Gwako,9.005676,7.15509,0.47,1.0,1.0,False,True,False
+health,Gonita Hospital And Maternity,Hospital,Primary,Private,Gwagwalada,Central-Gwa,8.93168,7.08553,1.0,1.0,1.0,True,True,True
+health,Gurara Primary Health Care Center Izom,Primary Health Center,Primary,Private,Gwagwalada,,9.242543,7.014473,1.0,1.0,1.0,True,True,False
+health,Gurfata Primary Health Center,Primary Health Center,Primary,Public,Gwagwalada,Ibwa,9.127942,7.059384,0.3,0.73,1.0,False,True,False
+health,Ibwa 1 Primary Health Center,Primary Health Center,Primary,Public,Gwagwalada,Ibwa,9.063721,7.058472,0.09,0.98,1.0,False,True,False
+health,Ibwa Pada Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Ibwa,9.12792,7.059214,0.3,0.73,1.0,False,True,False
+health,Jamad Clinic,Clinic,Primary,Private,Gwagwalada,Central-Gwa,8.93053,7.08842,1.0,1.0,1.0,True,True,True
+health,Jorab Hospital,Hospital,Primary,Public,Gwagwalada,Kutunku,8.93298,7.07627,1.0,1.0,1.0,True,True,True
+health,Kaida Sabo Primary Health Center,Primary Health Center,Primary,Public,Gwagwalada,Dobi,9.057421,6.989096,0.55,1.0,1.0,True,True,False
+health,Kaida Tsoho Health Clinic,Primary Health Center,Primary,Public,Gwagwalada,Paiko,8.937497,7.019831,1.0,1.0,1.0,True,True,False
+health,Kutunku 2 Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Kutunku,8.929746,7.057207,0.0,0.54,1.0,False,True,True
+health,Ledi Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Dobi,9.092571,7.000003,0.03,0.94,1.0,False,True,False
+health,Lifeway Medical Center,Medical Center,Primary,Public,Gwagwalada,Ibwa,9.04923,7.04923,0.0,0.57,1.0,False,True,False
+health,Mumeen Hospital Ltd,Hospital,Primary,Private,Gwagwalada,Central-Gwa,8.94022,7.09232,1.0,1.0,1.0,True,True,True
+health,Ojochegbe Health Clinic,Clinic,Primary,Private,Gwagwalada,Gwako,9.00288,7.15421,0.88,1.0,1.0,True,True,False
+health,Paiko Primary Health Centre,Primary Health Center,Primary,Public,Gwagwalada,Paiko,8.995489,7.030031,0.38,1.0,1.0,False,True,False
+health,Salama Clinic,Clinic,Primary,Private,Gwagwalada,,9.243173,7.006801,1.0,1.0,1.0,True,True,False
+health,Township Clinic,Primary Health Center,Primary,Public,Gwagwalada,Kutunku,8.940636,7.08725,1.0,1.0,1.0,True,True,True
+health,Viprona Health Clinic,Clinic,Primary,Private,Gwagwalada,Gwako,9.0026,7.15412,0.88,1.0,1.0,True,True,False
+health,Wellcare Clinic And Maternity,Primary Health Clinic,Primary,Private,Gwagwalada,Kutunku,8.93475,7.08046,0.13,1.0,1.0,False,True,True
+health,Wumi Primary Health Center,Primary Health Center,Primary,Public,Gwagwalada,Dobi,9.13091,6.8929,0.15,0.85,0.94,False,True,False
+health,Zamwawasiyi Primary Health Care,Primary Health Center,Primary,Public,Gwagwalada,,9.2438,7.01512,1.0,1.0,1.0,True,True,False
+health,Huni Gade Primary Health Centre,Clinic,Primary,Public,Kuje,Gudunkarya,8.489581,7.242623,0.32,0.68,1.0,False,True,False
+health,Kiyi Comprehensive Health Centre,Primary Health Center,Primary,Public,Kuje,Chibiri,8.910922,7.141503,1.0,1.0,1.0,True,True,False
+health,Sabo Health Clinic,Clinic,Primary,Public,Kuje,Kwaku,8.68155,7.20997,0.0,0.68,1.0,False,True,False
+health,Tukpechi Primary Health Centre,Primary Health Center,Primary,Public,Kuje,Kuje,8.856231,7.234141,0.45,0.9,1.0,False,True,False
+health,Ukya Primary Health Centre,Primary Health Center,Primary,Public,Kuje,Rubochi,8.451288,7.02866,0.85,1.0,1.0,True,True,False
+health,White Dove Hospital Limited,Hospital,Secondary,Private,Kuje,Kuje,8.83122,7.23274,0.47,0.92,1.0,False,True,False
+health,Alheri Specialist Clinic,Clinic,Primary,Public,Kwali,Yangoji,8.788622,6.994332,0.0,0.82,1.0,False,True,True
+health,Bako Primary Health Centre,Clinic,Primary,Public,Kwali,Pai,8.909768,7.079709,1.0,1.0,1.0,True,True,True
+health,Chukuku Tsoho Primary Health Centre,Clinic,Primary,Public,Kwali,Kinlakwa,8.877584,7.126258,0.0,0.75,1.0,False,True,False
+health,Dabi / Bako Comprehensive Health Centre,Primary Health Center,Primary,Public,Kwali,Pai,8.911338,7.083081,0.0,0.85,1.0,False,True,True
+health,Dafa Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Dafa,8.795957,6.955176,0.0,0.88,1.0,False,True,False
+health,Damakusa Primary Health Centre,Clinic,Primary,Public,Kwali,Kundu 1,8.823045,6.946231,0.0,0.79,1.0,False,True,True
+health,Faith Clinic,,,,Kwali,Kinlakwa,8.839478,7.05188,0.02,0.58,0.73,False,True,True
+health,Fsp Health Center,Health Center,Primary,Public,Kwali,Yangoji,8.775432,6.989791,0.66,1.0,1.0,True,True,True
+health,Fuka Primary Health Center,Primary Health Center,Primary,Public,Kwali,Dafa,8.790909,6.819703,0.41,0.71,0.92,False,True,False
+health,Fuka Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Pai,8.911123,7.083317,0.0,0.85,1.0,False,True,True
+health,Hetti Hospital,Hospital,Secondary,Private,Kwali,Yangoji,8.782104,6.994324,0.18,1.0,1.0,False,True,True
+health,Kamadi Tsoho Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Ashara,8.661539,6.812506,1.0,1.0,1.0,True,True,False
+health,Kilankwa I Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Kinlakwa,8.86352,7.100888,0.0,0.96,1.0,False,True,False
+health,Kundu Clinic,Primary Health Center,Primary,Public,Kwali,Kundu 1,8.900845,6.926798,1.0,1.0,1.0,True,True,False
+health,Kwali Basic Health Center,Primary Health Clinic,Primary,Public,Kwali,Pai,8.9174,7.03242,1.0,1.0,1.0,True,True,False
+health,Kwali Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Kwali,8.817638,7.032325,0.0,0.57,1.0,False,True,True
+health,Maikwari Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Ashara,8.637351,6.818145,0.0,0.52,1.0,False,True,False
+health,Pai Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Pai,8.912243,6.954539,1.0,1.0,1.0,True,True,False
+health,Piri Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Gumbo,8.746761,6.960121,0.08,0.53,1.0,False,True,False
+health,Rhema Foundation Hospital,Hospital,Secondary,Private,Kwali,Kwali,8.81844,7.03334,0.05,0.76,1.0,False,True,True
+health,Ruwa Primary Health Clinic,,,,Kwali,Ashara,8.718323,6.815491,1.0,1.0,1.0,True,True,False
+health,Sheda Galadima Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Kinlakwa,8.840561,7.053771,0.0,1.0,1.0,False,True,True
+health,Sukuku Primary Health Centre,Primary Health Center,Primary,Public,Kwali,Yangoji,8.739339,7.049913,0.2,0.73,1.0,False,True,False
+school,Arrahman International School,Standard,Secondary,Private,AMAC,City Center 1,9.048673,7.505095,0.58,0.97,1.0,True,True,False
+school,Bama Home School Piwoyi,Standard,Primary,Private,AMAC,Gwarinpa,9.002266,7.395768,0.21,0.9,1.0,False,True,False
+school,China Assisted Model Primary School,Primary,Primary,Public,AMAC,Nyanya 1,9.017321,7.572699,0.0,0.6,0.68,False,True,True
+school,City Royal Secondary School,Senior,Secondary,Private,AMAC,Nyanya 1,9.023745,7.572785,0.45,0.63,0.78,False,True,True
+school,Community Secondary School Asokoro,Standard,Secondary,Public,AMAC,City Center 1,9.04773,7.51907,0.19,0.88,1.0,False,True,False
+school,Delight International School,Standard,Primary,Private,AMAC,Gwarinpa,9.105424,7.420659,0.93,1.0,1.0,True,True,False
+school,First Choice International School,Standard,Primary,Private,AMAC,Kabusa,8.980986,7.362726,0.23,0.94,1.0,False,True,True
+school,Glisten International Academy,Standard,Primary,Private,AMAC,Gwarinpa,9.100281,7.437058,1.0,1.0,1.0,True,True,False
+school,Glory Land Model School,Primary,Primary,Private,AMAC,Gwarinpa,9.071165,7.396095,0.3,0.81,1.0,False,True,False
+school,Government Secondary School,Standard,Secondary,Public,AMAC,Gwarinpa,9.083538,7.441748,0.1,0.73,1.0,False,True,False
+school,Government Secondary School Gui,Aggregate,Secondary,Public,AMAC,Gui,8.9242,7.221493,1.0,1.0,1.0,True,True,False
+school,Government Secondary School Karshi,Standard,Secondary,Public,AMAC,Karshi 1,8.816177,7.556047,0.24,0.67,0.67,False,True,False
+school,Gracefield Montessori Academy,Standard,Primary,Public,AMAC,,9.007034,7.581377,0.63,0.94,1.0,True,True,False
+school,Grande Ville Academy,Aggregate,Secondary,Private,AMAC,Gwarinpa,9.069945,7.401032,0.3,0.6,0.97,False,True,False
+school,Junior Secondary School Gosa,Junior,Secondary,Public,AMAC,Gui,8.943438,7.29981,0.0,0.63,0.83,False,True,False
+school,King Ville College Jahi,Standard,Secondary,Private,AMAC,Gwarinpa,9.099555,7.437575,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Apo Settlement,Standard,Primary,Public,AMAC,Garki 1,8.985491,7.502146,0.03,0.55,0.88,False,True,False
+school,LEA Primary School Jabi,Standard,Primary,Public,AMAC,Gwarinpa,9.0646,7.413357,0.0,0.71,1.0,False,True,False
+school,LEA Primary School Jahi 2,Standard,Primary,Public,AMAC,Gwarinpa,9.10775,7.443843,0.02,0.71,1.0,False,True,False
+school,LEA Primary School Phase 2 Nyanya,Standard,Primary,Public,AMAC,Nyanya 1,9.027015,7.574875,0.06,0.7,0.94,False,True,True
+school,Ladela Nursery and Primary School,Standard,Primary,Private,AMAC,Wuse,9.083415,7.471447,0.06,0.72,1.0,False,True,False
+school,Mandona Nursery and Primary School,Standard,Primary,Private,AMAC,City Center 1,9.03111,7.484927,1.0,1.0,1.0,True,True,False
+school,Modern Primary School Apo Legislative Quarters,Standard,Primary,Public,AMAC,Garki 1,9.014475,7.478975,0.0,0.94,1.0,False,True,False
+school,Parliament International School,Standard,Secondary,Private,AMAC,Garki 1,8.998923,7.485387,0.0,0.6,1.0,False,True,False
+school,Raberto School,Standard,Secondary,Private,AMAC,Wuse,9.080005,7.475698,0.21,0.58,1.0,False,True,False
+school,Rayino International School Dei dei,Standard,Primary,Private,AMAC,Gwagwa,9.10877,7.267535,0.27,0.69,1.0,False,True,False
+school,Shekiwah International School Tudun Wada,Standard,Secondary,Public,AMAC,Kabusa,8.99689,7.36803,0.34,0.57,0.57,False,True,True
+school,Starville Children School Gwarinpa,Standard,Primary,Private,AMAC,Gwarinpa,9.089508,7.409608,0.0,0.5,0.5,False,True,False
+school,Super Star International Academy Lugbe,Aggregate,Secondary,Private,AMAC,Kabusa,8.996259,7.36533,0.3,0.51,1.0,False,True,True
+school,The Centagon International School,Mixed,Mixed,Private,AMAC,Wuse,9.091151,7.485534,0.22,0.82,1.0,False,True,False
+school,Titsall Global High School Wuse,Standard,Secondary,Private,AMAC,Wuse,9.077077,7.488666,0.67,0.88,1.0,True,True,False
+school,Agyana Primary School,Primary,Primary,Public,Abaji,Pandagi,8.514768,6.89658,0.02,0.67,1.0,False,True,True
+school,Bokumadaki Primary School,Primary,Primary,Public,Abaji,,9.249502,6.827455,0.0,0.79,0.94,False,True,False
+school,Centre For Islamic Excellence Nursery and Primary School,Standard,Primary,Private,Abaji,North East,8.480345,6.940142,0.63,0.9,0.9,True,True,True
+school,Ideal Nursery and Primary School,Standard,Primary,Private,Abaji,North East,8.478938,6.948555,0.81,1.0,1.0,True,True,True
+school,Junior Secondary School Tuga Baji,Junior,Secondary,Public,Abaji,,9.247171,6.934945,0.12,1.0,1.0,False,True,False
+school,LEA Primary School Anguwan Yongo,Primary,Primary,Public,Abaji,Gurdi,8.991797,6.827014,0.6,1.0,1.0,True,True,False
+school,LEA Primary School Bari Bari,Primary,Primary,Public,Abaji,Gurdi,8.958091,6.896437,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Gasakpa 1,Primary,Primary,Public,Abaji,Gawu,9.119098,6.867056,0.05,0.56,0.82,False,True,True
+school,LEA Primary School Gasakpa 2,Primary,Primary,Public,Abaji,Gawu,9.110115,6.856792,0.0,0.5,0.89,False,True,False
+school,LEA Primary School Gigbe,Primary,Primary,Public,Abaji,,9.219525,6.793424,0.09,1.0,1.0,False,True,False
+school,LEA Primary School Gulidan,Primary,Primary,Public,Abaji,Gurdi,8.881901,6.870464,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Gurdi,Primary,Primary,Public,Abaji,Gurdi,8.76845,6.803769,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Kutara,Primary,Primary,Public,Abaji,Gurdi,8.838142,6.844686,1.0,1.0,1.0,True,True,True
+school,Light of Hope Nursery Primary School,Standard,Primary,Private,Abaji,,9.24315,6.931932,0.0,0.94,1.0,False,True,False
+school,Limpa Nursery and Primary School,Pre Primary,Primary,Private,Abaji,Gurdi,8.951808,6.81994,0.94,1.0,1.0,True,True,False
+school,Lolitapi Primary School,Primary,Primary,Public,Abaji,,9.24417,6.924422,0.04,1.0,1.0,False,True,False
+school,St Peters Nursery and Primary School,Standard,Primary,Private,Abaji,North East,8.487003,6.939594,0.29,0.74,1.0,False,True,False
+school,Tufa Central Primary School,Pre Primary,Primary,Public,Abaji,,9.247825,6.934187,0.0,1.0,1.0,False,True,False
+school,Universal Basic Education Primary School Kache,Primary,Primary,Public,Abaji,Gurdi,8.76837,6.80348,1.0,1.0,1.0,True,True,False
+school,Vocational Training Centre Abaji,Adult Education,Tertiary,Public,Abaji,Nuku,8.471147,6.965478,0.43,0.79,1.0,False,True,False
+school,Wadagi and Mawogi Primary School,Primary,Primary,Public,Abaji,Alu Mamagi,8.514941,6.825959,1.0,1.0,1.0,True,True,False
+school,Ade Akodu Memorial School,Standard,Primary,Private,Bwari,Usuma,9.146712,7.342817,0.86,1.0,1.0,True,True,False
+school,Al Ilmu International Nursery and Primary School,Standard,Primary,Faith Based,Bwari,Usuma,9.160973,7.350375,0.36,0.93,1.0,False,True,False
+school,All Saint Basic School Bwari,Primary,Primary,Private,Bwari,Bwari Central,9.263654,7.384901,0.58,1.0,1.0,True,True,False
+school,Angelwings Comprehensive College,Standard,Primary,Private,Bwari,Usuma,9.152618,7.33631,1.0,1.0,1.0,True,True,False
+school,Asacs International Staff Basic School Bwari Abuja,Aggregate,Secondary,Private,Bwari,Kuduru,9.280862,7.376558,0.6,1.0,1.0,True,True,False
+school,Baptist Nursery and Primary School,Standard,Primary,Private,Bwari,Usuma,9.149368,7.33446,1.0,1.0,1.0,True,True,False
+school,Beida Primary School,Standard,Primary,Private,Bwari,Usuma,9.150443,7.339222,0.88,1.0,1.0,True,True,False
+school,Brighter Hope International Nursery and Primary School,Standard,Primary,Private,Bwari,Kubwa,9.156717,7.32004,0.5,0.96,1.0,True,True,True
+school,Day Spring Crech Nursery and Primary School,Standard,Primary,Private,Bwari,Usuma,9.144909,7.343989,0.09,0.63,1.0,False,True,False
+school,Delight Nursery and Primary School,Standard,Primary,Private,Bwari,Usuma,9.158638,7.354203,0.12,0.88,1.0,False,True,False
+school,Dynamic Academy,Standard,Primary,Private,Bwari,Usuma,9.148169,7.342626,0.0,0.5,1.0,False,True,False
+school,Eco International School,Standard,Primary,Private,Bwari,Kubwa,9.146165,7.313072,0.0,0.61,1.0,False,True,True
+school,Esty Foundation Nursery and Primary School,Aggregate,Primary,Private,Bwari,Usuma,9.152125,7.349087,0.94,1.0,1.0,True,True,False
+school,Excel Preparatory School,Standard,Primary,Private,Bwari,Kubwa,9.145925,7.313113,0.0,0.61,1.0,False,True,True
+school,FCT Post Primary Literacy Centre,Standard,Primary,Public,Bwari,Bwari Central,9.256681,7.387704,0.0,0.6,0.61,False,True,False
+school,Faith Foundation Anointed Primary School,Primary,Primary,Private,Bwari,Usuma,9.155175,7.3588,0.47,0.98,1.0,False,True,False
+school,Golden Hope Academy,Primary,Primary,Private,Bwari,Dutse,9.129998,7.39096,0.74,1.0,1.0,True,True,False
+school,Grace of God Nursery and Primary School Kubwa,Standard,Primary,Private,Bwari,Usuma,9.148657,7.333819,1.0,1.0,1.0,True,True,False
+school,Grek Duch International School,Aggregate,Secondary,Private,Bwari,Kubwa,9.144053,7.315322,0.0,0.82,1.0,False,True,True
+school,Holy Child Private School,Aggregate,Secondary,Private,Bwari,Dutse,9.1713,7.384092,0.48,1.0,1.0,False,True,False
+school,Ideal Nursery and Primary and Junior Secondary School,Aggregate,Mixed,Private,Bwari,Usuma,9.153812,7.338185,0.97,1.0,1.0,True,True,False
+school,Infant Jesus International School,Standard,Primary,Private,Bwari,Kubwa,9.142398,7.312898,0.97,1.0,1.0,True,True,True
+school,Iq Brains,Standard,Primary,Private,Bwari,Usuma,9.156577,7.357497,0.25,0.91,1.0,False,True,False
+school,Juliest Ultimate Heights Academy,Aggregate,Secondary,Private,Bwari,Dutse,9.127915,7.376122,0.94,1.0,1.0,True,True,False
+school,Jumol Nursery and Primary School,Standard,Primary,Private,Bwari,Dutse,9.143172,7.380555,0.0,0.5,0.56,False,True,True
+school,Junior Secondary School Ushafa,Junior,Secondary,Public,Bwari,Ushafa,9.222673,7.411968,0.06,0.98,1.0,False,True,False
+school,Kingdom Heritage Model School,Standard,Primary,Faith Based,Bwari,Dutse,9.154535,7.36976,0.22,0.68,1.0,False,True,False
+school,LEA Primary School Lower Usman Dan,Standard,Primary,Public,Bwari,Ushafa,9.201543,7.401819,0.0,0.68,1.0,False,True,False
+school,LEA Primary School Ushafa,Standard,Primary,Public,Bwari,Ushafa,9.221918,7.41115,0.88,1.0,1.0,True,True,False
+school,Life Solution Academy,Standard,Secondary,Private,Bwari,Usuma,9.145252,7.343078,1.0,1.0,1.0,True,True,False
+school,Madrasatum Nuril Azeem,Aggregate,Secondary,Private,Bwari,Usuma,9.150319,7.353587,0.79,1.0,1.0,True,True,False
+school,Morgan Foundation Academy,Standard,Primary,Private,Bwari,Usuma,9.149368,7.344048,0.74,1.0,1.0,True,True,False
+school,Oghale International School,Standard,Primary,Private,Bwari,Byazhin,9.174598,7.336023,0.28,0.7,1.0,False,True,True
+school,Oviajul Gods Wisdom Nursery and Primary School,Standard,Primary,Private,Bwari,Dutse,9.170328,7.38131,0.63,1.0,1.0,True,True,False
+school,Peace Care Academy,Aggregate,Secondary,Private,Bwari,Byazhin,9.168517,7.32601,0.18,0.62,0.71,False,True,True
+school,Pinky and The Brain Nursery and Primary School,Standard,Primary,Private,Bwari,Dutse,9.146418,7.374432,0.46,1.0,1.0,False,True,True
+school,Shining Star Nursery and Primary School,Standard,Primary,Private,Bwari,Kubwa,9.151018,7.329285,0.12,0.73,1.0,False,True,False
+school,Solid Foundation Kiddies School,Standard,Primary,Private,Bwari,Usuma,9.150767,7.342892,1.0,1.0,1.0,True,True,False
+school,Spring of Knowledge School,Standard,Primary,Private,Bwari,Kubwa,9.142915,7.313993,0.33,0.99,1.0,False,True,True
+school,St Theresa Catholic School Bwari Abuja,Aggregate,Secondary,Private,Bwari,Bwari Central,9.27642,7.380468,0.06,0.5,0.94,False,True,False
+school,Star Divine Heritage International School,Primary,Primary,Private,Bwari,Usuma,9.150777,7.343714,1.0,1.0,1.0,True,True,False
+school,Sunset Nursery and Primary,Aggregate,Mixed,Private,Bwari,Dutse,9.131492,7.385572,0.18,0.91,1.0,False,True,False
+school,Total Liberation International School,Standard,Primary,Private,Bwari,Usuma,9.143692,7.330853,0.0,0.52,1.0,False,True,False
+school,Tutelage Academy,Primary,Primary,Private,Bwari,Usuma,9.155012,7.347857,0.53,1.0,1.0,True,True,False
+school,Universal Setting Standard School,Aggregate,Secondary,Private,Bwari,Kubwa,9.158175,7.321543,0.19,0.61,1.0,False,True,True
+school,Alihsan Islamic Madarasat,Primary,Primary,Private,Gwagwalada,,9.115175,7.212162,0.42,0.51,0.79,False,True,True
+school,Bargada Primary School,Primary,Primary,Public,Gwagwalada,Paiko,8.921475,6.959486,1.0,1.0,1.0,True,True,True
+school,Best New Approach Nursery Primary School,Standard,Primary,Private,Gwagwalada,,9.240843,7.007506,0.21,0.67,1.0,False,True,False
+school,Calvary Nursery Primary School,Standard,Primary,Private,Gwagwalada,,9.113874,7.221193,0.49,1.0,1.0,False,True,True
+school,Central Primary School Gawu Babangida,Primary,Primary,Public,Gwagwalada,,9.24272,7.00561,1.0,1.0,1.0,True,True,False
+school,Central Primary School Izom,Primary,Primary,Public,Gwagwalada,,9.242483,7.0057,1.0,1.0,1.0,True,True,False
+school,Central Primary School Wagu,Primary,Primary,Public,Gwagwalada,,9.24312,7.01351,1.0,1.0,1.0,True,True,False
+school,Dayfol Basic School,Standard,Primary,Private,Gwagwalada,Quarters,8.944933,7.084748,0.45,0.76,1.0,False,True,True
+school,Government Day Secondary School Izom,Standard,Secondary,Public,Gwagwalada,,9.242991,7.004941,1.0,1.0,1.0,True,True,False
+school,Government Secondary School Hajj Camp,Standard,Secondary,Public,Gwagwalada,Quarters,8.948902,7.082866,0.31,0.91,1.0,False,True,True
+school,Gozoko Nomadic Primary School,Primary,Primary,Public,Gwagwalada,,9.241862,7.007303,1.0,1.0,1.0,True,True,False
+school,Harmony International School,Standard,Primary,Private,Gwagwalada,,9.112467,7.221639,0.34,1.0,1.0,False,True,True
+school,Izom Infant School,Pre Primary,Primary,Public,Gwagwalada,,9.242179,7.005973,1.0,1.0,1.0,True,True,False
+school,Jolatse Basic Academy,Aggregate,Secondary,Private,Gwagwalada,Central-Gwa,8.933902,7.089921,1.0,1.0,1.0,True,True,True
+school,Junior Secondary School Kuntunku,Junior,Secondary,Public,Gwagwalada,Kutunku,8.929889,7.056489,0.0,0.54,1.0,False,True,True
+school,Junior Secondary School Sabon gari,Junior,Secondary,Public,Gwagwalada,Central-Gwa,8.941738,7.090492,1.0,1.0,1.0,True,True,True
+school,Kings Academy Nursery Primary School,Standard,Primary,Private,Gwagwalada,,9.239197,7.00267,0.0,0.5,0.68,False,True,False
+school,Kwaimuku Primary School,Primary,Primary,Public,Gwagwalada,Ibwa,9.11386,7.019698,0.18,1.0,1.0,False,True,False
+school,Kwalita Primary School,Primary,Primary,Public,Gwagwalada,Dobi,9.022603,6.880947,1.0,1.0,1.0,True,True,True
+school,LEA Primary School Dagiri,Primary,Primary,Public,Gwagwalada,Central-Gwa,8.930693,7.085556,1.0,1.0,1.0,True,True,True
+school,LEA Primary School Ibwa 1,Primary,Primary,Public,Gwagwalada,Ibwa,9.063125,7.058648,0.04,0.96,1.0,False,True,False
+school,LEA Primary School Kaida Tsoho,Primary,Primary,Public,Gwagwalada,Paiko,8.940982,7.018211,1.0,1.0,1.0,True,True,False
+school,Local Education Authority Primary School Kpau,Primary,Primary,Public,Gwagwalada,,9.242599,7.013406,1.0,1.0,1.0,True,True,False
+school,Pilot Science Primary School,Standard,Primary,Public,Gwagwalada,Central-Gwa,8.941701,7.089099,1.0,1.0,1.0,True,True,True
+school,Pobity International Academy,Standard,Primary,Private,Gwagwalada,,9.10392,7.211041,0.3,0.6,1.0,False,True,True
+school,Primary School Ang Dodo,Standard,Primary,Public,Gwagwalada,Kutunku,8.94015,7.08662,1.0,1.0,1.0,True,True,True
+school,Prince of Life Academy,Standard,Primary,Private,Gwagwalada,Central-Gwa,8.929086,7.102723,1.0,1.0,1.0,True,True,True
+school,School For The Gifted,Standard,Secondary,Public,Gwagwalada,Kutunku,8.945117,7.066019,0.0,0.63,1.0,False,True,False
+school,Shanagu Primary School,Primary,Primary,Public,Gwagwalada,Tungan Maje,9.083043,7.15049,0.11,0.94,1.0,False,True,False
+school,U B E Primary School Yapye Ibwa,Primary,Primary,Public,Gwagwalada,,9.19002,7.09303,0.06,0.54,1.0,False,True,False
+school,Unity Foundation Private School,Aggregate,Secondary,Private,Gwagwalada,,9.134466,7.187654,0.22,0.61,0.94,False,True,False
+school,University Of Abuja Gwagwalada,University,Tertiary,Public,Gwagwalada,Quarters,8.95198,7.07249,0.21,0.94,1.0,False,True,True
+school,Zhigbodo Primary School,Primary,Primary,Public,Gwagwalada,,9.240141,7.006507,0.29,0.53,1.0,False,True,False
+school,Junior Secondary School Gudunkarya,Junior,Secondary,Public,Kuje,Gudunkarya,8.492335,7.344532,0.3,0.5,0.5,False,True,False
+school,Junior Secondary School Ukya,Junior,Secondary,Public,Kuje,Rubochi,8.447263,7.035166,0.34,1.0,1.0,False,True,False
+school,L E A Primary School Shadadi,Standard,Primary,Public,Kuje,Chibiri,8.86783,7.19665,0.17,0.88,1.0,False,True,False
+school,LEA Primary School Gbambo,Primary,Primary,Public,Kuje,Kujekwa,8.550027,7.383737,0.0,0.88,1.0,False,True,False
+school,LEA Primary School Kasada,Primary,Primary,Public,Kuje,Gaube,8.79977,7.379916,0.0,0.88,1.0,False,True,False
+school,LEA Primary School Kiyi,Primary,Primary,Public,Kuje,Chibiri,8.912702,7.138157,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Tukuba,Primary,Primary,Public,Kuje,Gaube,8.787153,7.280084,0.19,0.73,1.0,False,True,False
+school,Toto Gambiya Primary School,Primary,Primary,Private,Kuje,Rubochi,8.435483,7.101905,0.03,0.99,1.0,False,True,False
+school,U B E Primary School 3 Rubochi,Standard,Primary,Public,Kuje,Rubochi,8.56829,7.03187,0.08,0.5,0.94,False,True,False
+school,Ambassador Nursery and Primary School,Standard,Primary,Private,Kwali,Kwali,8.819245,7.040665,0.06,1.0,1.0,False,True,True
+school,Best Brain Academy,Standard,Primary,Private,Kwali,Pai,8.90683,7.074635,0.0,0.9,1.0,False,True,True
+school,Bethel Nursery and Primary School,Standard,Primary,Private,Kwali,Pai,8.906523,7.076785,1.0,1.0,1.0,True,True,True
+school,Christ Treasured International School,Standard,Primary,Private,Kwali,Pai,8.909468,7.07449,1.0,1.0,1.0,True,True,True
+school,Divine Favour Academy,Standard,Primary,Private,Kwali,Yangoji,8.773555,6.987758,0.88,1.0,1.0,True,True,False
+school,ECWA Academy Nursery and Primary School,Standard,Primary,Private,Kwali,Kwali,8.818678,7.034343,0.16,0.52,1.0,False,True,True
+school,El Spring Basic Academy,Standard,Primary,Private,Kwali,Pai,8.915597,7.082432,1.0,1.0,1.0,True,True,True
+school,Grace and Glory Nursery and Primary School,Standard,Primary,Private,Kwali,Pai,8.912632,7.079528,1.0,1.0,1.0,True,True,True
+school,Islamiya Primary School Kwali,Primary,Primary,Public,Kwali,Kwali,8.823553,7.032365,0.0,0.63,1.0,False,True,True
+school,Junior Secondary School Bukpe,Junior,Secondary,Public,Kwali,Wako,8.572205,6.943723,0.89,1.0,1.0,True,True,False
+school,Junior Secondary School Dabi,Junior,Secondary,Public,Kwali,Pai,8.908065,7.077821,0.0,0.7,1.0,False,True,True
+school,Junior Secondary School Dafa Magoji,Junior,Secondary,Public,Kwali,Dafa,8.794577,6.95664,0.0,0.69,1.0,False,True,False
+school,Junior Secondary School Kwali,Junior,Secondary,Public,Kwali,Kwali,8.824167,7.034715,0.09,0.96,1.0,False,True,True
+school,Junior Secondary School Pai,Junior,Secondary,Public,Kwali,Pai,8.910266,6.955091,1.0,1.0,1.0,True,True,False
+school,Junior Secondary School Ubosharu,Junior,Secondary,Public,Kwali,Wako,8.547001,6.917069,0.18,0.57,0.88,False,True,False
+school,Junior Secondary Secondary Kwali Central,Junior,Secondary,Public,Kwali,Kwali,8.830562,7.040145,0.0,0.92,1.0,False,True,True
+school,Kamadi Tsoho Primary School,Primary,Primary,Public,Kwali,Ashara,8.660017,6.81242,1.0,1.0,1.0,True,True,False
+school,Kings Court Academy,Standard,Primary,Private,Kwali,Kinlakwa,8.91743,7.091258,1.0,1.0,1.0,True,True,False
+school,L E A Primary School And U B E Primary School Durumi 3,Standard,Primary,Public,Kwali,Pai,8.90992,7.07728,1.0,1.0,1.0,True,True,True
+school,LEA Alheri Primary School Yangoji,Standard,Primary,Public,Kwali,Yangoji,8.787215,6.995104,0.56,1.0,1.0,True,True,True
+school,LEA Primary School Bonugo,Primary,Primary,Public,Kwali,Kwali,8.811543,7.024378,0.21,0.92,1.0,False,True,True
+school,LEA Primary School Bukpe,Primary,Primary,Public,Kwali,Wako,8.573295,6.941696,0.35,0.62,0.8,False,True,False
+school,LEA Primary School Dabi,Standard,Primary,Public,Kwali,Pai,8.910618,7.082774,1.0,1.0,1.0,True,True,True
+school,LEA Primary School Dafa,Standard,Primary,Public,Kwali,Dafa,8.796518,6.954064,0.0,0.7,1.0,False,True,False
+school,LEA Primary School Kilankwa 2,Primary,Primary,Public,Kwali,Kinlakwa,8.869713,7.081419,0.0,0.59,1.0,False,True,False
+school,LEA Primary School Koroko,Standard,Primary,Public,Kwali,Yangoji,8.794634,6.992847,0.0,0.69,1.0,False,True,True
+school,LEA Primary School Kuchichacha,Primary,Primary,Public,Kwali,Pai,8.925951,6.996865,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Kunguni,Primary,Primary,Public,Kwali,Kundu 1,8.881689,6.897301,0.0,1.0,1.0,False,True,True
+school,LEA Primary School Kwaita Gangare,Primary,Primary,Public,Kwali,Gumbo,8.668523,6.928959,0.27,0.73,1.0,False,True,True
+school,LEA Primary School Lailaiyi Gwari,Primary,Primary,Public,Kwali,Pai,8.887462,7.019147,0.92,1.0,1.0,True,True,False
+school,LEA Primary School Pai,Standard,Primary,Public,Kwali,Pai,8.911196,6.955216,1.0,1.0,1.0,True,True,True
+school,LEA Primary School Riwaza,Primary,Primary,Public,Kwali,Ashara,8.719111,6.815554,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Sadaba,Primary,Primary,Public,Kwali,Kundu 1,8.901555,6.935158,1.0,1.0,1.0,True,True,False
+school,LEA Primary School Shapkafe,Primary,Primary,Public,Kwali,Gumbo,8.71639,6.918567,0.43,0.79,1.0,False,True,False
+school,LEA Primary School Sheda,Primary,Primary,Public,Kwali,Kinlakwa,8.864435,7.059103,0.0,0.54,1.0,False,True,True
+school,LEA Primary School Sheda Tsoho,Primary,Primary,Public,Kwali,Kinlakwa,8.841926,7.056796,0.67,1.0,1.0,True,True,False
+school,Little Angel Nursery and Primary School,Standard,Primary,Private,Kwali,Pai,8.911222,7.078682,1.0,1.0,1.0,True,True,True
+school,Love of God Nursery and Primary School,Standard,Primary,Private,Kwali,Pai,8.911272,7.081355,1.0,1.0,1.0,True,True,True
+school,Noel College,Aggregate,Secondary,Private,Kwali,Kwali,8.813718,7.029897,0.0,0.8,0.96,False,True,True
+school,Oliphez Excellence Academy,Standard,Primary,Private,Kwali,Pai,8.915243,7.083042,0.21,1.0,1.0,False,True,True
+school,Oroki Model Institute,Standard,Primary,Private,Kwali,Kwali,8.819492,7.040824,0.0,0.94,1.0,False,True,True
+school,Redeemers Model Nursery and Primary School,Standard,Primary,Private,Kwali,Pai,8.912565,7.08216,1.0,1.0,1.0,True,True,True
+school,Science Primary School Kwali,Standard,Primary,Public,Kwali,Kwali,8.821148,7.03672,0.06,0.82,1.0,False,True,True

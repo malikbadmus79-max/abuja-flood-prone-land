@@ -221,7 +221,32 @@ These are the files already listed in the Phase 0 sections, now read for every e
 ### 13c. Cross-check literature
 Mahmoud et al. (2016) (see the literature table above). It is used only to compare FCC built-up shares in `growth_fcc_crosscheck.csv`. The FCC extent used here is defined in `docs/02_growth.md`.
 
-## 14. Planned, not yet downloaded
+## 14. Phase 3 additions (no new downloads)
+
+Phase 3 reuses files already listed above. The terms that apply to its outputs:
+
+### 14a. GRID3 schools, health facilities and wards (sections 2 and 9)
+| | |
+|---|---|
+| **Used for** | Facility exposure (`src/s28_exposure.py`); ward totals |
+| **Licence** | Health facilities v4.0 and education facilities: CC BY 4.0. Operational wards v4.0: **CC BY-SA 4.0**, so ward-level outputs (ward rows of `exposure_people*.csv`, `wards_people_in_flood_zones.png`) are shared under CC BY-SA 4.0. Attribution as in the citations of sections 2 and 9. |
+| **Derived outputs** | `data/processed/exposure_facilities*.csv` (cleaned and tagged points, named list), `exposure_people.csv` (ward rows). Credit: "Facility data: GRID3 Nigeria (CIESIN, Columbia University), CC BY 4.0; ward boundaries: GRID3 NGA Operational Wards v4.0, CC BY-SA 4.0." |
+| **Changes made** | 405 points outside the FCT boundary dropped; 2 school records removed as name-variant duplicates within 50 m (listed in `exposure_facilities_removed.csv`); flood and heat flags added. |
+
+### 14b. OpenStreetMap roads (section 8)
+| | |
+|---|---|
+| **Used for** | Road km in flood zones (`exposure_roads_km.csv`) and trunk / primary stretches in flood zones (`exposure_major_roads_flood.geojson`) |
+| **Licence** | Open Database License (ODbL) 1.0. https://opendatacommons.org/licenses/odbl/1-0/ |
+| **Attribution (required)** | "© OpenStreetMap contributors", with a link to https://www.openstreetmap.org/copyright, on every map, figure and web page that shows these data. Every Phase 3 road figure carries it, and every GeoJSON feature has a `source` field with it. |
+| **Share-alike** | `exposure_major_roads_flood.geojson` is a Derivative Database of OSM: it may be shared only under ODbL 1.0. The road-km tables are summary statistics (a Produced Work); credit OSM there too. |
+| **Snapshot** | HOT Raw Data API, 13 Dec 2026 |
+
+### 14c. Population (sections 4 and 13b)
+GHS-POP R2023A 2025 (a projection; CC BY 4.0, European Commission JRC) and WorldPop R2025A 2025 (CC BY 4.0), as cited
+above. They are used as the 100 m files produced in Phase 2.
+
+## 15. Planned, not yet downloaded
 - News-coded flood events 2018–2026 (Phase 4).
 - 2026 FCT budget and Ecological Fund figures (context only).
 

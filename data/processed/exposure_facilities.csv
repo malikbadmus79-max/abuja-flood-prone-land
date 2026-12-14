@@ -1,0 +1,64 @@
+unit,group,n,in_settled_cell,in_flood_low,in_flood_buf100_low,in_flood_central,in_flood_buf100_central,in_flood_high,in_flood_buf100_high,in_heat_top10,in_heat_top20,in_heat_top30,in_both_low,in_both_central,in_both_high
+FCT,all schools,1234,992,77,230,182,436,444,851,187,321,446,24,65,137
+FCT,all health facilities,676,522,56,149,124,273,253,490,84,170,226,13,30,60
+FCT,health: level not recorded,53,45,2,7,6,17,14,42,9,18,24,0,2,7
+FCT,health: primary,516,377,47,117,98,212,195,369,58,120,162,13,25,43
+FCT,health: secondary,99,92,7,24,19,43,43,74,16,30,38,0,3,10
+FCT,health: tertiary,8,8,0,1,1,1,1,5,1,2,2,0,0,0
+FCT,school: other,34,28,1,7,5,12,15,24,4,8,9,0,1,2
+FCT,school: primary,871,668,63,172,135,309,313,594,129,216,310,22,50,97
+FCT,school: secondary,329,296,13,51,42,115,116,233,54,97,127,2,14,38
+AMAC,all schools,390,359,8,38,31,93,90,226,23,64,131,0,6,15
+AMAC,all health facilities,256,234,13,48,35,86,81,169,11,40,68,0,2,9
+AMAC,health: level not recorded,16,16,1,1,1,3,2,11,0,1,3,0,0,0
+AMAC,health: primary,187,167,9,36,27,65,58,120,9,32,52,0,2,8
+AMAC,health: secondary,46,44,3,10,6,17,20,34,1,6,12,0,0,1
+AMAC,health: tertiary,7,7,0,1,1,1,1,4,1,1,1,0,0,0
+AMAC,school: other,9,9,0,2,1,3,4,5,1,3,4,0,0,1
+AMAC,school: primary,241,216,4,21,16,53,47,134,13,32,78,0,3,6
+AMAC,school: secondary,140,134,4,15,14,37,39,87,9,29,49,0,3,8
+Abaji,all schools,104,67,10,27,21,43,43,83,13,29,42,3,5,9
+Abaji,all health facilities,58,34,11,19,18,26,23,41,5,19,25,2,4,5
+Abaji,health: level not recorded,5,5,0,1,1,1,2,4,1,3,4,0,0,1
+Abaji,health: primary,50,28,10,17,16,24,20,35,4,15,20,2,4,4
+Abaji,health: secondary,3,1,1,1,1,1,1,2,0,1,1,0,0,0
+Abaji,health: tertiary,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Abaji,school: other,3,1,0,1,1,1,1,2,0,1,1,0,0,0
+Abaji,school: primary,84,54,10,25,19,37,35,71,10,23,34,3,5,7
+Abaji,school: secondary,17,12,0,1,1,5,7,10,3,5,7,0,0,2
+Bwari,all schools,316,286,21,64,45,113,115,217,60,93,109,2,11,38
+Bwari,all health facilities,121,104,6,17,14,34,34,82,20,30,34,1,3,7
+Bwari,health: level not recorded,14,11,0,1,1,3,4,11,2,3,5,0,1,2
+Bwari,health: primary,81,67,3,7,4,16,16,49,14,21,22,1,1,2
+Bwari,health: secondary,26,26,3,9,9,15,14,22,4,6,7,0,1,3
+Bwari,health: tertiary,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Bwari,school: other,10,10,1,4,2,5,4,7,0,0,0,0,0,0
+Bwari,school: primary,221,193,16,44,33,73,76,139,41,63,76,2,8,23
+Bwari,school: secondary,85,83,4,16,10,35,35,71,19,30,33,0,3,15
+Gwagwalada,all schools,171,135,16,41,33,72,82,136,50,71,84,8,16,31
+Gwagwalada,all health facilities,87,64,17,31,28,50,49,76,34,46,51,8,10,23
+Gwagwalada,health: level not recorded,9,9,0,1,1,4,2,7,5,7,8,0,0,1
+Gwagwalada,health: primary,69,46,17,29,27,44,43,62,22,30,34,8,10,18
+Gwagwalada,health: secondary,8,8,0,1,0,2,4,6,7,8,8,0,0,4
+Gwagwalada,health: tertiary,1,1,0,0,0,0,0,1,0,1,1,0,0,0
+Gwagwalada,school: other,5,5,0,0,1,2,2,5,2,3,3,0,1,1
+Gwagwalada,school: primary,118,91,13,30,25,48,61,95,33,45,55,6,11,22
+Gwagwalada,school: secondary,48,39,3,11,7,22,19,36,15,23,26,2,4,8
+Kuje,all schools,107,55,1,15,9,38,34,75,3,7,9,0,0,2
+Kuje,all health facilities,81,49,2,12,6,30,23,61,4,12,18,0,0,0
+Kuje,health: level not recorded,4,0,0,0,0,1,0,4,0,0,0,0,0,0
+Kuje,health: primary,64,39,2,11,5,24,21,50,2,6,11,0,0,0
+Kuje,health: secondary,13,10,0,1,1,5,2,7,2,6,7,0,0,0
+Kuje,health: tertiary,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Kuje,school: other,6,3,0,0,0,1,4,4,1,1,1,0,0,0
+Kuje,school: primary,82,40,1,14,7,31,24,56,1,5,7,0,0,2
+Kuje,school: secondary,19,12,0,1,2,6,6,15,1,1,1,0,0,0
+Kwali,all schools,146,90,21,45,43,77,80,114,38,57,71,11,27,42
+Kwali,all health facilities,73,37,7,22,23,47,43,61,10,23,30,2,11,16
+Kwali,health: level not recorded,5,4,1,3,2,5,4,5,1,4,4,0,1,3
+Kwali,health: primary,65,30,6,17,19,39,37,53,7,16,23,2,8,11
+Kwali,health: secondary,3,3,0,2,2,3,2,3,2,3,3,0,2,2
+Kwali,health: tertiary,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Kwali,school: other,1,0,0,0,0,0,0,1,0,0,0,0,0,0
+Kwali,school: primary,125,74,19,38,35,67,70,99,31,48,60,11,23,37
+Kwali,school: secondary,20,16,2,7,8,10,10,14,7,9,11,0,4,5

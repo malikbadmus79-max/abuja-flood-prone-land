@@ -1,0 +1,69 @@
+level,unit,council,flood_vs_fct,flood_robust,flood_share_min,flood_share_max,heat_vs_fct,heat_robust,heat_share_min,heat_share_max,both_vs_fct,both_robust,both_share_min,both_share_max
+council,Abaji,Abaji,mixed,False,0.1204,0.4937,mixed,False,0.0884,0.5607,mixed,False,0.0211,0.1903
+council,Bwari,Bwari,below,True,0.0862,0.4331,mixed,False,0.1389,0.3545,mixed,False,0.0121,0.1067
+council,Gwagwalada,Gwagwalada,above,True,0.1562,0.6139,above,True,0.4492,0.7797,above,True,0.1014,0.4265
+council,Kuje,Kuje,below,True,0.066,0.4205,below,True,0.0401,0.2486,below,True,0.0057,0.0495
+council,Kwali,Kwali,above,True,0.1678,0.6868,above,True,0.2555,0.6163,above,True,0.0929,0.3898
+council,AMAC,AMAC,below,True,0.0804,0.4349,below,True,0.0323,0.2217,below,True,0.0034,0.0384
+ward,Alu Mamagi,Abaji,above,True,0.317,0.5673,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Central Abaji,Abaji,below,True,0.0,0.1467,mixed,False,0.0,1.0,mixed,False,0.0,0.1467
+ward,Ebagi,Abaji,below,True,0.0338,0.3724,below,True,0.0,0.0836,below,True,0.0,0.0
+ward,Gawu,Abaji,mixed,False,0.096,0.5527,mixed,False,0.1999,0.5312,mixed,False,0.0084,0.1949
+ward,Gurdi,Abaji,above,True,0.2994,0.6575,mixed,False,0.1008,0.4509,above,True,0.0309,0.2626
+ward,North East,Abaji,above,True,0.1262,0.501,mixed,False,0.0822,0.8616,above,True,0.0796,0.3765
+ward,Nuku,Abaji,below,True,0.0607,0.3878,mixed,False,0.0072,0.4457,below,True,0.0043,0.0547
+ward,Pandagi,Abaji,mixed,False,0.0802,0.518,below,True,0.0304,0.3303,below,True,0.0041,0.093
+ward,South East,Abaji,below,True,0.0577,0.3033,below,True,0.0,0.2499,below,True,0.0,0.0055
+ward,Yaba,Abaji,mixed,False,0.0953,0.4563,below,True,0.0557,0.3228,below,True,0.0031,0.1056
+ward,Bwari Central,Bwari,below,True,0.0737,0.4473,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Byazhin,Bwari,below,True,0.0714,0.3834,above,True,0.2418,0.7377,above,True,0.0233,0.1742
+ward,Dutse,Bwari,below,True,0.0752,0.3764,mixed,False,0.0862,0.3133,below,True,0.0064,0.0892
+ward,Igu,Bwari,below,True,0.0177,0.3155,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Kawu,Bwari,below,True,0.0056,0.1631,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Kubwa,Bwari,mixed,False,0.095,0.4831,above,True,0.4266,0.8324,above,True,0.0429,0.3053
+ward,Kuduru,Bwari,below,True,0.0452,0.4575,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Shere,Bwari,below,True,0.0537,0.3355,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Ushafa,Bwari,mixed,False,0.1059,0.4236,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Usuma,Bwari,above,True,0.1719,0.6142,below,True,0.0352,0.2427,below,True,0.0034,0.0509
+ward,Central-Gwa,Gwagwalada,above,True,0.5937,0.788,above,True,0.7902,0.9403,above,True,0.5173,0.7141
+ward,Dobi,Gwagwalada,above,True,0.146,0.6123,below,True,0.0,0.3531,below,True,0.0005,0.0156
+ward,Gwako,Gwagwalada,above,True,0.166,0.6471,above,True,0.1101,0.5992,mixed,False,0.0133,0.214
+ward,Ibwa,Gwagwalada,mixed,False,0.0377,0.5641,mixed,False,0.0377,0.4688,mixed,False,0.0012,0.1518
+ward,Ikwa,Gwagwalada,below,True,0.082,0.418,above,True,0.3991,0.6155,above,True,0.0489,0.2295
+ward,Kutunku,Gwagwalada,above,True,0.1879,0.764,above,True,0.7343,0.9546,above,True,0.1569,0.6556
+ward,Paiko,Gwagwalada,above,True,0.1641,0.6972,above,True,0.132,0.5883,above,True,0.0343,0.3701
+ward,Quarters,Gwagwalada,mixed,False,0.0846,0.6295,above,True,0.5812,0.9292,above,True,0.0411,0.4936
+ward,Tungan Maje,Gwagwalada,below,True,0.044,0.351,mixed,False,0.0137,0.4046,below,True,0.0035,0.0834
+ward,Zuba,Gwagwalada,below,True,0.054,0.3146,above,True,0.9407,0.9811,above,True,0.0529,0.2907
+ward,Chibiri,Kuje,mixed,False,0.1439,0.4267,mixed,False,0.025,0.4159,mixed,False,0.0273,0.0902
+ward,Gaube,Kuje,below,True,0.0628,0.4284,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Gudunkarya,Kuje,mixed,False,0.0876,0.6223,below,True,0.0,0.1706,below,True,0.0004,0.0611
+ward,Gwargwada,Kuje,below,True,0.0974,0.4604,below,True,0.0,0.1224,below,True,0.0,0.0178
+ward,Kabi,Kuje,below,True,0.0423,0.3883,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Kuje,Kuje,below,True,0.0535,0.404,mixed,False,0.1119,0.4164,below,True,0.0061,0.0782
+ward,Kujekwa,Kuje,mixed,False,0.0708,0.5171,below,True,0.0,0.2998,below,True,0.0007,0.0097
+ward,Kwaku,Kuje,mixed,False,0.0446,0.4637,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Rubochi,Kuje,below,True,0.0369,0.3423,below,True,0.0402,0.3102,below,True,0.0008,0.0395
+ward,Yenche,Kuje,below,True,0.0369,0.4006,below,True,0.0,0.0,below,True,0.0,0.0
+ward,Ashara,Kwali,below,True,0.0941,0.3577,above,True,0.171,0.4672,above,True,0.0271,0.1384
+ward,Dafa,Kwali,above,True,0.1167,0.5964,mixed,False,0.0145,0.3765,below,True,0.0016,0.0833
+ward,Gumbo,Kwali,below,True,0.0477,0.4585,above,True,0.2192,0.6752,mixed,False,0.0024,0.1396
+ward,Kinlakwa,Kwali,above,True,0.1265,0.7089,mixed,False,0.0218,0.5591,above,True,0.0291,0.2996
+ward,Kundu 1,Kwali,above,True,0.1736,0.675,below,True,0.0,0.3655,below,True,0.0049,0.0792
+ward,Kwali,Kwali,above,True,0.2207,0.8797,above,True,0.6549,0.927,above,True,0.1725,0.8075
+ward,Pai,Kwali,above,True,0.4417,0.7983,above,True,0.3835,0.6158,above,True,0.2791,0.4564
+ward,Wako,Kwali,mixed,False,0.0782,0.4855,mixed,False,0.0069,0.3743,below,True,0.0023,0.0244
+ward,Yangoji,Kwali,above,True,0.1208,0.7657,above,True,0.2632,0.6839,above,True,0.0374,0.5038
+ward,Yebu,Kwali,mixed,False,0.0617,0.5149,below,True,0.0,0.0446,below,True,0.0,0.0061
+ward,City Center 1,AMAC,below,True,0.0862,0.4501,below,True,0.0082,0.1583,below,True,0.0008,0.0173
+ward,Garki 1,AMAC,below,True,0.0801,0.4191,below,True,0.0081,0.0717,below,True,0.0014,0.011
+ward,Gui,AMAC,above,True,0.1038,0.5233,below,True,0.0,0.0715,below,True,0.0,0.0
+ward,Gwagwa,AMAC,below,True,0.0656,0.4153,mixed,False,0.0116,0.4075,below,True,0.0045,0.056
+ward,Gwarinpa,AMAC,mixed,False,0.0847,0.4632,below,True,0.0213,0.252,below,True,0.002,0.0387
+ward,Jiwa,AMAC,below,True,0.0671,0.4273,below,True,0.0089,0.2154,below,True,0.0001,0.0128
+ward,Kabusa,AMAC,below,True,0.0752,0.4263,below,True,0.0536,0.2758,below,True,0.0034,0.061
+ward,Karshi 1,AMAC,mixed,False,0.0419,0.476,below,True,0.0,0.2636,below,True,0.0,0.0285
+ward,Karu,AMAC,below,True,0.0784,0.4374,mixed,False,0.056,0.4128,mixed,False,0.0078,0.0932
+ward,Nyanya 1,AMAC,below,True,0.0772,0.4207,above,True,0.3065,0.7474,above,True,0.0329,0.2
+ward,Orozo,AMAC,below,True,0.0736,0.3826,below,True,0.0,0.0041,below,True,0.0,0.0001
+ward,Wuse,AMAC,below,True,0.084,0.4105,below,True,0.0034,0.1403,below,True,0.0011,0.0167

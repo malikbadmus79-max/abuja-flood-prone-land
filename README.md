@@ -1,7 +1,7 @@
 # Did Abuja Grow Into Risk?
 ### Urban Growth, Flood and Heat Exposure in the FCT, 1986–2026
 
-*Work in progress. Phase 0 (setup, data inventory, literature check) Phase 1 and 1b (flood and heat hazard layers) and Phase 2 (urban growth by decade) are done.*
+*Work in progress. Phase 0 (setup, data inventory, literature check) Phase 1 and 1b (flood and heat hazard layers) Phase 2 (urban growth by decade) and Phase 3 (present-day exposure) are done.*
 
 - Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - Data sources, licences and citations: [docs/sources.md](docs/sources.md)
@@ -10,6 +10,7 @@
 - Hazard layers (Phase 1): [docs/01_hazards.md](docs/01_hazards.md)
 - Phase 1b revisions (bare-earth flood, pluvial, urban and night heat, FCT flood guide): [docs/01b_revisions.md](docs/01b_revisions.md)
 - Growth by decade and growth into flood zones (Phase 2): [docs/02_growth.md](docs/02_growth.md)
+- Present-day exposure of people, schools, clinics and roads (Phase 3): [docs/03_exposure.md](docs/03_exposure.md)
 
 ## Reproduce Phase 0
 ```bash
@@ -65,6 +66,17 @@ FABDEM and everything derived from it are CC BY-NC-SA 4.0 (non-commercial).
 .venv/Scripts/python -m pytest -q
 ```
 The historical analysis uses flood v2 only. Heat is present-day exposure only and is not used for the past.
+
+## Reproduce Phase 3 (present-day exposure)
+```bash
+.venv/Scripts/python -m src.s28_exposure          # people, schools, health facilities, roads in flood / heat zones; baselines
+.venv/Scripts/python -m src.s29_phase3_figures    # figures/phase3/
+.venv/Scripts/python -m src.s30_exposure_doc      # docs/03_exposure.md (tables generated from the CSVs)
+.venv/Scripts/python -m pytest -q
+```
+Needs the Phase 1b flood and heat v2 rasters and the Phase 2 population grids (`data/interim/growth/pop_*_2025_g100.tif`).
+Road outputs are derived from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0
+(`data/processed/exposure_major_roads_flood.geojson` is shared under ODbL).
 
 ## Framing
 The outputs form an exposure index, not a full risk index (see the plan). Eras are by decade, and no administration is scored.

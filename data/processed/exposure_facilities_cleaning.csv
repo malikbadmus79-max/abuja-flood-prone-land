@@ -1,0 +1,9 @@
+facility,input_points,reason,removed,kept
+school,1635,outside the FCT boundary,399,
+school,1635,duplicate: same name within 50 m,0,
+school,1635,duplicate: name variant within 50 m,2,
+school,1635,kept,0,1234.0
+health,682,outside the FCT boundary,6,
+health,682,duplicate: same name within 50 m,0,
+health,682,duplicate: name variant within 50 m,0,
+health,682,kept,0,676.0

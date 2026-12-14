@@ -129,8 +129,10 @@ def fig_population():
             ax.spines[s].set_visible(False)
         ax.set_xticks([1985, 1995, 2005, 2015, 2025], ["c.1986", "1995", "2005", "2015", "2025"], fontsize=7)
         last = g.iloc[-1]
+        # end label to the right of the last point, clear of the line, the band and the WorldPop whisker
         ax.annotate(f"{last.pop_in_flood_central / 1e3:,.0f}k", (last.year, last.pop_in_flood_central / 1e3),
-                    xytext=(-4, 6), textcoords="offset points", ha="right", fontsize=7, color=INK)
+                    xytext=(9, 0), textcoords="offset points", ha="left", va="center", fontsize=7, color=INK)
+        ax.set_xlim(1982, 2036)
     axes.flat[0].set_ylabel("people in flood v2 zones (thousands)")
     ax = axes.flat[7]
     ax.axis("off")
