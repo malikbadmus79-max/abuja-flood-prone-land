@@ -1,0 +1,16 @@
+measure,value
+ward area (km2),21.848956041911247
+settled 100 m cells,1070.0
+share of settled cells in flood zone (central),0.41495327102803736
+share of settled cells in flood zone (low),0.26542056074766357
+share of settled cells in flood zone (high),0.7233644859813084
+share of ward 30 m cells in flood zone v2 (central),0.2998229067995552
+  of which fluvial layer,0.7087912087912088
+  of which pluvial layer,0.49381868131868134
+median HAND in ward flood zone (m),3.6010284423828125
+median HAND in ward outside zone (m),12.09930419921875
+median distance from zone cell to mapped stream (m),123.69316876852982
+ward 30 m cells ever water in JRC GSW 1984-2020 (occurrence > 0),151.0
+ward 30 m cells water > 25 % of the time (GSW),19.0
+wet scene: share of clear ward pixels in zone that are water (MNDWI > 0),0.05547505376672107
+wet scene: share of clear ward pixels outside zone that are water,0.004675097098170501

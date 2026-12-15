@@ -1,0 +1,21 @@
+tuning_places,outcome,layer_within_buffer,n
+without tuning,hit,fluvial only,0
+without tuning,hit,pluvial only,4
+without tuning,hit,both,15
+without tuning,hit,neither,0
+without tuning,hit,Aqueduct RP100 (reference),3
+without tuning,miss,fluvial only,0
+without tuning,miss,pluvial only,11
+without tuning,miss,both,0
+without tuning,miss,neither,0
+without tuning,miss,Aqueduct RP100 (reference),0
+with tuning,hit,fluvial only,0
+with tuning,hit,pluvial only,5
+with tuning,hit,both,25
+with tuning,hit,neither,0
+with tuning,hit,Aqueduct RP100 (reference),3
+with tuning,miss,fluvial only,0
+with tuning,miss,pluvial only,19
+with tuning,miss,both,0
+with tuning,miss,neither,0
+with tuning,miss,Aqueduct RP100 (reference),0

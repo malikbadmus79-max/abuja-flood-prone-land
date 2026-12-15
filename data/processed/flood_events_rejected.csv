@@ -1,0 +1,44 @@
+event_date,place_as_reported,source_url,publisher,reason,detail
+2018-06-02,Kokosu (border community),https://thesun.ng/2-die-in-abuja-flood/,The Sun,outside FCT,described as a border community between the FCT and Nasarawa State; the vehicle and victims were on the Nasarawa side; no FCT place named
+2020-07-25,"Suleja, Rafin-Sanyi, Madalla",https://dailytrust.com/floods-kill-10-in-suleja-5-in-gwagwalada/,Daily Trust,outside FCT,Niger State
+2017-06-16,"Kabayi, Mararaba",https://dailytrust.com/?p=128111,Daily Trust,outside FCT,Mararaba is in Nasarawa State
+2009,"Kubwa (Phase 3), Gado Nasco road",https://dailytrust.com/?p=282320,Daily Trust,outside time window,"floods of 2006 and 2009, before 2010"
+2009,Kubwa Phase 3,https://dailytrust.com/?p=286524,Daily Trust,outside time window,'last year' in an article of June 2010
+2014-08-22,Moshood Abiola Road; Mbora District,https://theeagleonline.com.ng/downpour-abuja-bridge-collapses,The Eagle Online,too vague,"described as congestion and a pool of water on a road, not as flooding of a place"
+2017-08-17,Lokogoma District,https://dailytrust.com/?p=137741,Daily Trust,duplicate,same event and place as the ThisDay row (Lokogoma Village)
+before 2017-08,Dei-Dei (earlier death),https://www.thisdaylive.com/2017/08/18/flood-kills-family-of-three-killed-in-abuja/,ThisDay,too vague,"earlier incident, no date"
+2017 (undated),"Gwarinpa, Hulumi, Zhiko, Gada-Biyu, Abattoir (Abaji), Abattoir-Zango, Karu, Emeka Anyaokwu Street",https://dailytrust.com/?p=129695,Daily Trust,too vague,general feature; no event dates
+2019-07-25,Lokogma area,https://dailytrust.com/?p=703943,Daily Trust,duplicate,"same event as Efab Estate, Lokogoma (25 Jul 2019)"
+2019-07-25,EFAB Estate Lokogoma,https://www.tvcnews.tv/flood-destroys-abuja-houses-renders-many-homeless,TVC News,duplicate,same event and place as the Daily Trust row
+2019-07,Lungi Army Barracks,https://www.tvcnews.tv/flood-destroys-abuja-houses-renders-many-homeless,TVC News,not geocodable,no OSM or GRID3 entry for the barracks; a street of the same name is not evidence of its location
+2019-08-02,Road heading towards Dantata bridge,https://blueprint.ng/updated-tragedy-in-abuja-as-unidentified-man-car-drown-in-flood/,Blueprint,too vague,road not named
+2020-07-25,Angwan Tiv,https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing,ThisDay,not geocodable,no OSM or GRID3 entry
+2020-07-25,Dawaki,https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing,ThisDay,too vague,two places named Dawaki in the FCT (Gwagwalada and Bwari); the article does not say which
+2020-07-25,Giri-Gota,https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing,ThisDay,duplicate,same as Giri
+2020-07-25,Anguwar Paka Zuba,https://dailytrust.com/?p=838068,Daily Trust,duplicate,inside Zuba; Zuba row kept
+2020-07-25,Abattoir / Anguwar Abattoir (Gwagwalada),https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing,ThisDay,not geocodable,the only GRID3 'Abattoir' is in Abaji; no Gwagwalada entry
+2020-07-25,"Bridge linking Ikwa, Yimi and other villages in Zuba",https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing,ThisDay,too vague,bridge location not stated
+2020-07-28,Anguwar T-Junction along Ikwa Road,https://dailytrust.com/agony-of-gwagwalada-flood-victims/,Daily Trust,not geocodable,no gazetteer entry
+2020-07-28,"Giri, Anguwar Dodo, Dagiri",https://dailytrust.com/agony-of-gwagwalada-flood-victims/,Daily Trust,duplicate,same places as the 25 Jul 2020 rows
+2020-07-25,Gwagwalada-Abuja-Lokoja road,https://dailytrust.com/floods-kill-10-in-suleja-5-in-gwagwalada/,Daily Trust,too vague,long highway; location not stated
+2020-07-27,Gwagwalada area council,https://www.channelstv.com/2020/07/27/mother-four-children-killed-in-abuja-flood/,Channels TV,duplicate,same Giri event
+2021-09-12,Light Gold Estate; Wisdom Estate,https://thenigerialawyer.com/four-dead-cars-swept-away-as-flood-wreaks-havoc-in-abuja/,TheNigeriaLawyer,not geocodable,no gazetteer entry
+2021-09-12,Trademore Estate,https://www.channelstv.com/2021/09/13/three-killed-as-flood-hits-estate-in-abuja/ ; https://gazettengr.com/four-dead-properties-destroyed-as-flood-washes-out-abuja-estate/,Channels TV; Peoples Gazette,duplicate,same event as the Daily Trust row
+c. 2021-09-01,"Bridge linking Dafa, Tunga and Gwomani (Kwali)",https://dailytrust.com/?p=989260,Daily Trust,too vague,bridge location not stated; communities several km apart
+2020 (undated),"Tungan Ashere, Tungan Wakili, Tsohon-Jiwa",https://www.icirnigeria.org/?p=121288,The ICIR,too vague,"'persistent flooding', no date"
+2022-05-04,Dogongada village; Apo-Dutse area,https://thewhistler.ng/abuja-community-where-flood-kills-residents-every-year-begs-fg-to-come-to-their-aid/,The Whistler,not geocodable,no gazetteer entry
+2022,"Apo Dutsen Expressway; Carters Court, Apo; Ipent 5 road, Lokogoma; Nyanya phase 4 estate by Redeemed Church; Nnamdi Azikiwe expressway by Lugbe",https://www.thisdaylive.com/2023/01/09/24714-persons-affected-by-floods-in-fct-in-2022-says-fema/,ThisDay (FEMA),not geocodable,"no gazetteer entry, or a long road with no point given"
+2023,Abuja-Lokoja highway (second lane),https://dailytrust.com/?p=1266642,Daily Trust,too vague,location not stated
+2023-06-23,Trademore Estate,https://dailytrust.com/?p=1262872,Daily Trust,duplicate,same event as the ICIR row
+2023-07,Clobek Estate; Wisdom Estate,https://dailytrust.com/?p=1912280,Daily Trust,not geocodable,no gazetteer entry
+2023-07,Airport Road,https://dailytrust.com/?p=1912280,Daily Trust,too vague,road of more than 20 km; no point given
+2023 (undated),Shafi community,https://dailytrust.com/?p=1912280,Daily Trust,not geocodable,no area council given; no gazetteer entry
+2019-2023 (undated),20 communities listed as having reported floods,https://www.icirnigeria.org/flood-series-mapping-out-areas-in-abuja-prone-to-flooding/,The ICIR,too vague,list without event dates
+2025-04-09,"Apo, Jabi, Karmo, Chefuyi",https://dailytrust.com/?p=1714023,Daily Trust,not a flood,rainstorm (wind) damage
+2026-03-31,"Chukuku bridge, Kuje-Gwagwalada road",https://allafrica.com/stories/202604010024.html,Daily Trust (via AllAfrica),not a flood,bridge collapse after a downpour; not reported as flooding
+2026-08-15,Ebeano-Gudu road and bridge,https://www.legit.ng/nigeria/1725488-floods-submerge-cars-leave-residents-stranded-abuja/,Legit.ng,duplicate,"same event; the only usable point is the Gudu District node, already the 'Delight Event Centre area, Gudu' row"
+2026-08-15,Wuse 2 (district); Gudu; Durumi; Gaduwa; Lokogoma,https://dailytrust.com/?p=1941241,Daily Trust,duplicate,district-level mentions covered by the more precise rows of the same event
+2026-08-15,Maitama Extension,https://allafrica.com/stories/202608190065.html,Daily Trust (via AllAfrica),not geocodable,no gazetteer entry for the extension; the Maitama district point would be ~2 km off
+2026 (undated),"Wuse, Utako, Gwarinpa, Nyanya, Karshi, Katampe, Mabushi, Asokoro, Galadimawa, Gudu, Gwagwalada, Kokosu",https://dailytrust.com/?p=1946184,Daily Trust (opinion column),too vague,opinion column; no event dates
+2026-08/09,Airport Road axis; Lokogoma District; Lugbe,https://dailytrust.com/?p=1947881,Daily Trust,too vague,"'recent flooding', no date; places covered by dated rows"
+2026-06 (background),Galadimawa slip road,"Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)",Daily Trust,not a flood,barricaded as a precaution

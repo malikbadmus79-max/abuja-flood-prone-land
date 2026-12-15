@@ -198,11 +198,11 @@ def fig_roads():
     left = np.zeros(len(COUNCILS))
     cols = {"trunk": BLUE, "primary": ORANGE, "secondary": RED}
     for cls, col in cols.items():
-        v = np.array([r[(r.unit == u) & (r.road_class == cls)].km_in_flood_central.sum() for u in COUNCILS])
+        v = np.array([r[(r.unit == u) & (r.road_class == cls)].centreline_km_in_flood_central.sum() for u in COUNCILS])
         ax.barh(y, v, left=left, height=0.6, color=col, edgecolor="white", linewidth=1.5, label=cls if cls != "trunk" else "trunk (incl. motorway)")
         left += v
-    lo = np.array([r[(r.unit == u) & r.road_class.isin(cols)].km_in_flood_low.sum() for u in COUNCILS])
-    hi = np.array([r[(r.unit == u) & r.road_class.isin(cols)].km_in_flood_high.sum() for u in COUNCILS])
+    lo = np.array([r[(r.unit == u) & r.road_class.isin(cols)].centreline_km_in_flood_low.sum() for u in COUNCILS])
+    hi = np.array([r[(r.unit == u) & r.road_class.isin(cols)].centreline_km_in_flood_high.sum() for u in COUNCILS])
     ax.errorbar(left, y, xerr=[left - lo, hi - left], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2)
     for v, h, yy in zip(left, hi, y):
         ax.text(h + 6, yy, f"{v:,.0f} km", va="center", fontsize=6.5, color=INK)
@@ -210,9 +210,9 @@ def fig_roads():
     ax.set_title("Trunk, primary and secondary roads in flood zones", loc="left")
     ax.legend(loc="lower right", fontsize=7, frameon=False)
     ax = axes[1]
-    v = np.array([r[(r.unit == u) & (r.road_class == "other")].km_in_flood_central.sum() for u in COUNCILS])
-    lo = np.array([r[(r.unit == u) & (r.road_class == "other")].km_in_flood_low.sum() for u in COUNCILS])
-    hi = np.array([r[(r.unit == u) & (r.road_class == "other")].km_in_flood_high.sum() for u in COUNCILS])
+    v = np.array([r[(r.unit == u) & (r.road_class == "other")].centreline_km_in_flood_central.sum() for u in COUNCILS])
+    lo = np.array([r[(r.unit == u) & (r.road_class == "other")].centreline_km_in_flood_low.sum() for u in COUNCILS])
+    hi = np.array([r[(r.unit == u) & (r.road_class == "other")].centreline_km_in_flood_high.sum() for u in COUNCILS])
     ax.barh(y, v, height=0.6, color=GRID_C, edgecolor="white", linewidth=1.5)
     ax.errorbar(v, y, xerr=[v - lo, hi - v], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2)
     for a, h, yy in zip(v, hi, y):
@@ -221,13 +221,13 @@ def fig_roads():
     ax.set_title("Other roads (tertiary, residential, service, track ...)", loc="left")
     for ax in axes:
         ax.set_yticks(y, COUNCILS)
-        ax.set_xlabel("km of road in flood-zone cells (central); whisker = low–high flood variant")
+        ax.set_xlabel("centreline km in flood-zone cells (central); whisker = low–high flood variant")
         ax.grid(axis="x", color="#eeeeee")
         ax.set_axisbelow(True)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     note(fig, "OSM roads (HOT export, © OpenStreetMap contributors, ODbL), cut into ≤ 10 m pieces; a piece is in a flood zone if its 100 m "
-              "cell has flood score v2 ≥ 0.5. Kuje has no trunk road in OSM. Footways, paths and roads under construction are excluded.", y=-0.05)
+              "cell has flood score v2 ≥ 0.5. Centreline km: dual carriageways counted once. Kuje has no trunk road in OSM. Footways, paths and roads under construction are excluded.", y=-0.05)
     save(fig, "roads_in_flood_zones_by_class.png")
 
 
@@ -237,21 +237,26 @@ def fig_wards():
     p = p[p.level == "ward"]
     w = gpd.read_file(FCT_WARDS).to_crs(G100.crs)
     w["council"] = w["lga"].map(short)
-    breaks = [0, 5e3, 10e3, 20e3, 40e3, 80e3, 1e7]
-    labels = ["< 5k", "5–10k", "10–20k", "20–40k", "40–80k", "≥ 80k"]
-    cmap, norm = ListedColormap(SEQ), BoundaryNorm(breaks, len(SEQ))
-    fig, axes = plt.subplots(1, 2, figsize=(14, 7.6))
-    for ax, prod in zip(axes, PROD):
-        g = w.merge(p[p["product"] == prod][["unit", "council", "flood_central"]], left_on=["ward", "council"],
-                    right_on=["unit", "council"], how="left")
-        g.plot(ax=ax, column="flood_central", cmap=cmap, norm=norm, edgecolor="white", linewidth=0.4)
-        x0, y0, x1, y1 = bounds()
-        ax.set_xlim(x0, x1), ax.set_ylim(y0, y1)
-        leg = ax.legend(handles=[Patch(color=c, label=lab) for c, lab in zip(SEQ, labels)], title="people in flood zones",
-                        title_fontsize=7, loc="lower right", fontsize=7, frameon=True, framealpha=1, edgecolor=GRID_C)
-        furniture(ax, f"{prod}: people in flood zones per ward (central)", legend_box(ax, leg), drawn=w.union_all())
-    note(fig, "People in flood zones = Σ population × flood score v2 (central) over the ward's 100 m cells. GRID3 operational wards v4.0 "
-              "(62 wards); FCT cells outside every ward polygon (edge slivers) take the nearest ward. EPSG:32632.", y=0.03)
+    scales = {"count": ("flood_central", [0, 5e3, 10e3, 20e3, 40e3, 80e3, 1e7],
+                        ["< 5k", "5–10k", "10–20k", "20–40k", "40–80k", "≥ 80k"], "people in flood zones"),
+              "share": ("flood_share_central", [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1.01],
+                        ["< 10 %", "10–20 %", "20–30 %", "30–40 %", "40–50 %", "≥ 50 %"], "share of ward population")}
+    fig, axes = plt.subplots(2, 2, figsize=(14, 15))
+    for row, (kind, (col, breaks, labels, ltitle)) in enumerate(scales.items()):
+        cmap, norm = ListedColormap(SEQ), BoundaryNorm(breaks, len(SEQ))
+        for ax, prod in zip(axes[row], PROD):
+            g = w.merge(p[p["product"] == prod][["unit", "council", col]], left_on=["ward", "council"],
+                        right_on=["unit", "council"], how="left")
+            g.plot(ax=ax, column=col, cmap=cmap, norm=norm, edgecolor="white", linewidth=0.4)
+            x0, y0, x1, y1 = bounds()
+            ax.set_xlim(x0, x1), ax.set_ylim(y0, y1)
+            leg = ax.legend(handles=[Patch(color=c, label=lab) for c, lab in zip(SEQ, labels)], title=ltitle,
+                            title_fontsize=7, loc="lower right", fontsize=7, frameon=True, framealpha=1, edgecolor=GRID_C)
+            what = "people in flood zones per ward" if kind == "count" else "share of each ward's people in flood zones"
+            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=w.union_all())
+    note(fig, "People in flood zones = Σ population × flood score v2 (central) over the ward's 100 m cells; share = that ÷ ward population. "
+              "GRID3 operational wards v4.0 (62 wards, CC BY-SA 4.0); FCT cells outside every ward polygon (edge slivers) take the nearest ward. "
+              "EPSG:32632.", y=0.06)
     save(fig, "wards_people_in_flood_zones.png")
 
 

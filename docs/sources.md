@@ -246,8 +246,120 @@ Phase 3 reuses files already listed above. The terms that apply to its outputs:
 GHS-POP R2023A 2025 (a projection; CC BY 4.0, European Commission JRC) and WorldPop R2025A 2025 (CC BY 4.0), as cited
 above. They are used as the 100 m files produced in Phase 2.
 
-## 15. Planned, not yet downloaded
-- News-coded flood events 2018–2026 (Phase 4).
+## 15. Phase 4 additions
+
+### 15a. Reported flood events (news and agency statements)
+| | |
+|---|---|
+| **Used for** | Event log `data/processed/flood_events.csv` and the validation in `docs/04_validation.md` (`src/s32_flood_events.py`) |
+| **Terms** | News articles are copyrighted by their publishers. The log keeps only facts (date, place, deaths, displacement), a link and a short quote of under 15 words for verification (fair dealing / quotation). No article text is redistributed. |
+| **Access** | Read in a normal web fetch, December 2026. Robots.txt and paywalls respected; pages that refused automated access (HTTP 403/404) were **not** used, even where another site quoted them (list below). |
+| **Agency statements** | FEMA FCT figures are as reported by ThisDay and Peoples Gazette (NAN); the NEMA statement is from nema.gov.ng. |
+
+Sources read (access date 2026-12-14):
+
+| Publisher | Published | URL | Accessed | Role |
+|---|---|---|---|---|
+| The Eagle Online (NAN) | 2014-08-22 | https://theeagleonline.com.ng/downpour-abuja-bridge-collapses | 2026-12-14 | event rows |
+| Daily Trust | 2017-06-21 | https://dailytrust.com/?p=128111 | 2026-12-14 | event rows |
+| ThisDay | 2017-08-18 | https://www.thisdaylive.com/2017/08/18/flood-kills-family-of-three-killed-in-abuja/ | 2026-12-14 | event rows |
+| Daily Trust | 2017-08-30 | https://dailytrust.com/?p=137741 | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Nigerian Tribune | 2019-06-23 | https://tribuneonlineng.com/flood-of-fury-fearful-lokogoma-residents-cry-for-help/ | 2026-12-14 | event rows |
+| Daily Trust | 2019-07-25 | https://dailytrust.com/?p=703943 | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| TVC News | 2019-07-26 | https://www.tvcnews.tv/flood-destroys-abuja-houses-renders-many-homeless | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Daily Trust | 2019-07-29 | https://dailytrust.com/?p=705200 | 2026-12-14 | event rows |
+| Blueprint | 2019-08-03 | https://blueprint.ng/updated-tragedy-in-abuja-as-unidentified-man-car-drown-in-flood/ | 2026-12-14 | event rows |
+| BusinessDay | 2020-07-25 | https://businessday.ng/news/article/rain-wreaks-havoc-as-3-people-die-properties-destroyed-in-abuja/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Daily Trust | 2020-07-26 | https://dailytrust.com/floods-kill-10-in-suleja-5-in-gwagwalada/ | 2026-12-14 | event rows |
+| ThisDay | 2020-07-26 | https://thisdaylive.com/index.php/2020/07/26/flood-submerges-abuja-kills-three-five-missing | 2026-12-14 | event rows |
+| Channels TV | 2020-07-27 | https://www.channelstv.com/2020/07/27/mother-four-children-killed-in-abuja-flood/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Daily Trust | 2020-08-01 | https://dailytrust.com/?p=838068 | 2026-12-14 | event rows |
+| Daily Trust | 2020-08-29 | https://dailytrust.com/agony-of-gwagwalada-flood-victims/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Channels TV | 2020-09-01 | https://www.channelstv.com/2020/09/01/photos-flooding-ravages-abuja-community/ | 2026-12-14 | event rows |
+| The ICIR | 2021-05-15 | https://www.icirnigeria.org/?p=121288 | 2026-12-14 | event rows |
+| Channels TV | 2021-09-13 | https://www.channelstv.com/2021/09/13/three-killed-as-flood-hits-estate-in-abuja/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Peoples Gazette | 2021-09-13 | https://gazettengr.com/four-dead-properties-destroyed-as-flood-washes-out-abuja-estate/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Daily Trust | 2021-09-14 | https://dailytrust.com/?p=988853 | 2026-12-14 | event rows |
+| TheNigeriaLawyer | 2021-09-14 | https://thenigerialawyer.com/four-dead-cars-swept-away-as-flood-wreaks-havoc-in-abuja/ | 2026-12-14 | event rows |
+| The Whistler | 2022-05-05 | https://thewhistler.ng/abuja-community-where-flood-kills-residents-every-year-begs-fg-to-come-to-their-aid/ | 2026-12-14 | event rows |
+| Peoples Gazette (NAN; FEMA figures) | 2023-01-08 | https://gazettengr.com/about-25000-persons-suffered-flooding-in-2022-fema/ | 2026-12-14 | event rows |
+| ThisDay (FEMA figures) | 2023-01-09 | https://www.thisdaylive.com/2023/01/09/24714-persons-affected-by-floods-in-fct-in-2022-says-fema/ | 2026-12-14 | event rows |
+| Daily Trust | 2023-06-26 | https://dailytrust.com/?p=1262872 | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| The ICIR | 2023-07-01 | https://www.icirnigeria.org/?p=186677 | 2026-12-14 | event rows |
+| Daily Trust | 2023-07-04 | https://dailytrust.com/?p=1266642 | 2026-12-14 | event rows |
+| Daily Trust | 2023-07-19 | https://dailytrust.com/?p=1274046 | 2026-12-14 | event rows |
+| Daily Trust (NAN) | 2024-06-24 | https://dailytrust.com/?p=1491808 | 2026-12-14 | event rows |
+| NEMA | 2025-09-16 | https://nema.gov.ng/nema-coordinates-relief-distribution-for-flood-victims-in-abaji-area-council/ | 2026-12-14 | event rows |
+| Daily Trust | 2026-06-02 | https://dailytrust.com/?p=1912280 | 2026-12-14 | event rows |
+| Daily Trust | 2026-08-16 | https://dailytrust.com/?p=1941095 | 2026-12-14 | event rows |
+| Legit.ng | 2026-08-16 | https://www.legit.ng/nigeria/1725488-floods-submerge-cars-leave-residents-stranded-abuja/ | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Daily Trust | 2026-08-17 | https://dailytrust.com/?p=1941241 | 2026-12-14 | event rows |
+| Daily Trust (via AllAfrica) | 2026-08-18 | https://allafrica.com/stories/202608190065.html | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
+| Vanguard (via AllAfrica) | 2026-08-23 | https://allafrica.com/stories/202608240811.html | 2026-12-14 | event rows |
+| Daily Trust | 2026-09-10 | Daily Trust, 10 Sep 2026 (URL held privately; the article names a person) | 2026-12-14 | event rows |
+| Daily Trust (via AllAfrica) | — | https://allafrica.com/stories/202604010024.html | 2026-12-14 | read; item rejected (not a flood) |
+| Daily Trust | — | https://dailytrust.com/?p=129695 | 2026-12-14 | read; item rejected (too vague) |
+| Daily Trust | — | https://dailytrust.com/?p=1714023 | 2026-12-14 | read; item rejected (not a flood) |
+| Daily Trust (opinion column) | — | https://dailytrust.com/?p=1946184 | 2026-12-14 | read; item rejected (too vague) |
+| Daily Trust | — | https://dailytrust.com/?p=1947881 | 2026-12-14 | read; item rejected (too vague) |
+| Daily Trust | — | https://dailytrust.com/?p=282320 | 2026-12-14 | read; item rejected (outside time window) |
+| Daily Trust | — | https://dailytrust.com/?p=286524 | 2026-12-14 | read; item rejected (outside time window) |
+| Daily Trust | — | https://dailytrust.com/?p=989260 | 2026-12-14 | read; item rejected (too vague) |
+| The Sun | — | https://thesun.ng/2-die-in-abuja-flood/ | 2026-12-14 | read; item rejected (outside FCT) |
+| The ICIR | — | https://www.icirnigeria.org/flood-series-mapping-out-areas-in-abuja-prone-to-flooding/ | 2026-12-14 | read; item rejected (too vague) |
+
+Pages that refused access and were not used:
+
+| Publisher | URL | HTTP status |
+|---|---|---|
+| Vanguard | https://www.vanguardngr.com/2024/06/flooding-two-feared-dead-in-early-monday-rain-in-abuja/ | 403 |
+| Sahara Reporters | https://saharareporters.com/2024/06/24/popular-trademore-estate-abuja-hit-severe-flooding-homes-submerged-residents-stranded | 403 |
+| Sahara Reporters | https://saharareporters.com/2024/07/05/floods-cut-over-10000-residents-nigerian-capital-abuja-amid-loss-lives-property | 403 |
+| Sahara Reporters | https://saharareporters.com/2019/07/25/flood-sacks-abuja-residents-paralyses-commercial-activities | 403 |
+| Sahara Reporters | https://saharareporters.com/2021/09/13/three-dead-cars-swept-away-flood-wrea%C4%B7s-havoc-abuja | 403 |
+| Sahara Reporters | https://saharareporters.com/2023/06/23/communities-nigerias-capital-abuja-lament-flood-submerges-houses-cars-residents-forced | 403 |
+| Sahara Reporters | [URL removed: names a victim] | 403 |
+| Sahara Reporters | https://saharareporters.com/2026/08/17/flood-ravages-abuja-communities-despite-fcts-n2274billion-statutory-allocation | 403 |
+| Sahara Reporters | https://saharareporters.com/2026/08/17/exclusive-kano-deputy-gov-ex-igs-homes-hit-flood-abuja-residents-blame-canal-blockage | 403 |
+| Sahara Reporters | https://saharareporters.com/2026/09/02/abuja-residents-trapped-vehicles-submerged-flood-takes-over-lugbe-airport-road | 403 |
+| TheCable | https://thecable.ng/?p=1027733 | 403 |
+| TheCable | https://www.thecable.ng/many-residents-trapped-as-flood-overruns-estate-in-abuja | 403 |
+| TheCable | https://thecable.ng/flood-kills-five-submerges-bridge-in-abuja | 403 |
+| TheCable | https://www.thecable.ng/?p=372501 | 403 |
+| Leadership | https://leadership.ng/residents-trapped-houses-cars-submerged-as-flood-takes-over-abuja-estate | 403 |
+| Leadership | https://leadership.ng/updated-1-dies-4-rescued-as-flood-ravages-abuja-estate | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/news/nigeria/residents-trapped-as-flood-takes-over-lugbe-community-in-abuja/ | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/?p=2909942 | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/?p=2899792 | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/?p=1530608 | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/?p=391294 | 403 |
+| The Guardian (Nigeria) | https://guardian.ng/news/flood-destroys-worship-centres-farmlands-houses-in-kuje/amp | 403 |
+| ReliefWeb (ECHO Daily Flash) | https://reliefweb.int/report/nigeria/nigeria-floods-fema-abuja-nimet-noaa-cpc-floodlist-echo-daily-flash-16-september-2021 | 403 |
+| AllAfrica | https://allafrica.com/stories/202507250644.html | 403 |
+| AllAfrica | https://allafrica.com/stories/202406250189.html | 403 |
+| AllAfrica | https://allafrica.com/stories/202406240388.html | 403 |
+| AllAfrica | https://allafrica.com/stories/202406250446.html | 403 |
+| Voice of Nigeria | https://von.gov.ng/?p=268312 | 404 |
+
+### 15b. OpenStreetMap named features (gazetteer)
+| | |
+|---|---|
+| **Used for** | Geocoding event places (`src/s31_osm_named.py` → `data/interim/places/osm_named_all_fct.gpkg`, every named point / polygon in FCT + 5 km) |
+| **Source** | HOT Raw Data API snapshot, 14 Dec 2026. https://api-prod.raw-data.hotosm.org/ |
+| **Licence** | ODbL 1.0, "© OpenStreetMap contributors". The event coordinates derived from OSM features are credited in `geocode_note`. |
+
+### 15c. GRID3 facility names as village locations
+GRID3 school and health-facility points (sections 2 and 9; CC BY 4.0) are used as proxies for villages named in
+reports (centroid of the facilities named after the village). Credit as in 14a.
+
+### 15d. Sentinel-2 L2A imagery (Kutunku check)
+| | |
+|---|---|
+| **Citation** | Copernicus Sentinel-2 data (2026), processed by ESA; Level-2A via Microsoft Planetary Computer, collection `sentinel-2-l2a`. https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a |
+| **Licence** | Copernicus Sentinel data terms: free, full and open; attribution "Contains modified Copernicus Sentinel data 2026". |
+| **Used** | Two scenes of tile 32PKQ (12 Dec 2026 and 28 Oct 2026), ward window only (`data/interim/kutunku/`, git-ignored); `figures/phase4/kutunku_check.jpg`. |
+
+## 16. Planned, not yet downloaded
 - 2026 FCT budget and Ecological Fund figures (context only).
 
 ---
@@ -278,13 +390,16 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | GRID3 NGA Settlement Extents v4.1 (feature service, FCT+5km envelope, paged) | 1 | 46.8 | 2026-12-13 | — |
 | Literature: Mahmoud et al. 2016 (CC BY 4.0) | 1 | 8.1 | 2026-12-13 | 11 Mar 2016 |
 | Literature: Zenodo 24742574 (CC BY 4.0) | 1 | 15.8 | 2026-12-13 | — |
+| OSM named points and polygons via HOT Raw Data API (name=*, FCT+5km polygon) | 1 | 0.3 | 2026-12-14 | 14 Dec 2026 |
 | OSM places via HOT Raw Data API (place=* points/polygons, landuse=residential polygons) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
 | OSM roads via HOT Raw Data API (highway=* lines, FCT+5km polygon) | 1 | 7.3 | 2026-12-13 | 13 Dec 2026 |
 | OSM waterways via HOT Raw Data API (waterway=* lines, FCT+5km polygon) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
+| Sentinel-2 L2A S2B_MSIL2A_20261212T095329_R079_T32PKQ_20261212T122116 (Kutunku window, Planetary Computer) | 1 | 7.0 | 2026-12-14 | — |
+| Sentinel-2 L2A S2C_MSIL2A_20261028T095121_R079_T32PKQ_20261028T152504 (Kutunku window, Planetary Computer) | 1 | 7.2 | 2026-12-14 | — |
 | WRI Aqueduct Floods v2 riverine (window read) | 33 | 0.1 | 2026-12-13 | — |
 | WorldPop Global2 R2025A NGA constrained 2020 | 1 | 152.7 | 2026-12-13 | 07 Aug 2025 |
 | WorldPop Global2 R2025A NGA constrained 2025 | 1 | 157.0 | 2026-12-13 | 08 Aug 2025 |
 | geoBoundaries NGA ADM1 (NGA-ADM1-27671186) | 1 | 2.3 | 2026-12-13 | — |
 | geoBoundaries NGA ADM2 (NGA-ADM2-84004449) | 1 | 9.4 | 2026-12-13 | — |
-| **Total** | 82 | 1011.5 | | |
+| **Total** | 85 | 1026.1 | | |
 <!-- FILES:END -->

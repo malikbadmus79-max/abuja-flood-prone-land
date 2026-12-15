@@ -1,0 +1,7 @@
+tuning_places,measure,variants,min,max,variants_above_1,variants_lower_bound_above_1,robust_point_estimate,robust_lower_bound
+without tuning,lift,18,0.9167568182613871,1.3046266713998342,11,4,False,False
+without tuning,lift_pop_ghs,18,0.90852579735093,1.4232849416453173,12,4,False,False
+without tuning,lift_pop_wp,18,0.9110088224012274,1.4398848092152625,13,4,False,False
+with tuning,lift,18,0.8862310810260455,1.3453962548810792,10,4,False,False
+with tuning,lift_pop_ghs,18,0.8782741327774833,1.4677625960717335,11,4,False,False
+with tuning,lift_pop_wp,18,0.8806744792278246,1.4848812095032398,11,4,False,False

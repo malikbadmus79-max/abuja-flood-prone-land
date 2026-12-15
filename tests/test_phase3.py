@@ -85,6 +85,32 @@ def test_split_lines_and_runs():
     assert ex.runs([0, 0]) == []
 
 
+def test_piece_vectors_and_pair_weights():
+    # two parallel carriageways 30 m apart, opposite directions (a dual carriageway), plus a two-way road 30 m further
+    east = LineString([(0, 0), (100, 0)])
+    west = LineString([(100, 30), (0, 30)])
+    other = LineString([(0, 60), (100, 60)])
+    geoms = [east, west, other]
+    parent, start, end, x, y = ex.split_lines(geoms, step=10)
+    dx, dy = ex.piece_vectors(geoms, parent, start, end)
+    assert np.allclose(dx[parent == 0], 1) and np.allclose(dx[parent == 1], -1) and np.allclose(dy, 0)
+    way = parent.copy()
+    group = np.zeros(len(x), int)
+    oneway = np.isin(parent, [0, 1])
+    w = ex.pair_weights(x, y, dx, dy, way, group, oneway)
+    assert np.allclose(w[parent == 0], 0.5) and np.allclose(w[parent == 1], 0.5)
+    assert np.allclose(w[parent == 2], 1)  # not one-way: never halved
+    assert np.isclose((w * (end - start)).sum() / 1000, 0.2)  # centreline km = one carriageway + the other road
+    # same direction (two parallel one-way roads going the same way): not a dual carriageway
+    geoms2 = [east, LineString([(0, 30), (100, 30)])]
+    p2, s2, e2, x2, y2 = ex.split_lines(geoms2, step=10)
+    dx2, dy2 = ex.piece_vectors(geoms2, p2, s2, e2)
+    assert np.allclose(ex.pair_weights(x2, y2, dx2, dy2, p2, np.zeros(len(x2), int), np.ones(len(x2), bool)), 1)
+    # too far apart, or different class group: not paired
+    assert np.allclose(ex.pair_weights(x, y * 3, dx, dy, way, group, oneway), 1)
+    assert np.allclose(ex.pair_weights(x, y, dx, dy, way, parent, oneway), 1)
+
+
 def test_fill_nearest():
     r = np.zeros((3, 3), int)
     r[0, 0], r[2, 2] = 1, 2
@@ -200,6 +226,10 @@ def test_roads():
         parts = g.loc[["trunk", "primary", "secondary", "other"]]
         assert np.isclose(parts.km_total.sum(), g.loc["all roads", "km_total"], atol=0.05)
         assert np.isclose(parts.km_in_flood_central.sum(), g.loc["all roads", "km_in_flood_central"], atol=0.05)
+    for v in VARS:  # centreline (dual carriageways once) never exceeds carriageway, and is at least half of it
+        assert (r[f"centreline_km_in_flood_{v}"] <= r[f"km_in_flood_{v}"] + 1e-6).all()
+        assert (r[f"centreline_km_in_flood_{v}"] >= 0.5 * r[f"km_in_flood_{v}"] - 1e-6).all()
+    assert (r.centreline_km_total <= r.km_total + 1e-6).all()
     f = r[r.unit == "FCT"].set_index("road_class")
     cs = r[(r.unit != "FCT") & (r.road_class == "all roads")].km_total.sum()
     assert np.isclose(cs, f.loc["all roads", "km_total"], rtol=0.001)
@@ -216,6 +246,7 @@ def test_cutoff_geojson():
     km = pd.read_csv(PROCESSED / "exposure_roads_km.csv")
     km = km[(km.unit == "FCT") & km.road_class.isin(ex.CUTOFF_CLASSES)].km_in_flood_central.sum()
     assert np.isclose(g.length_m.sum() / 1000, km, rtol=0.01)
+    assert (g.centreline_m <= g.length_m + 0.1).all() and (g.centreline_m >= 0.5 * g.length_m - 0.1).all()  # 0.1 m rounding
 
 
 def test_place_outside_labels_clear():

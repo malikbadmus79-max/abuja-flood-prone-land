@@ -70,6 +70,11 @@ Totals check: GHS-POP 3,393k, WorldPop 5,170k; councils and wards each sum to th
 | Kwali | 119k (78k–144k) | 50.9 % | 75k (51k–89k) | 37.6 % |
 | Abaji | 66k (22k–81k) | 45.8 % | 36k (12k–47k) | 27.2 % |
 
+> **Heat counts are relative by definition.** A hotspot is a cell in the hottest 20 % of the FCT's *settled* cells,
+> so one fifth of settled land is a hotspot whatever the actual temperature, and the FCT total of people in hotspots
+> follows from that choice. Compare these numbers between areas (which council or ward holds more of the hottest
+> fifth), not as an absolute count of people exposed to dangerous heat.
+
 ### In both (central flood × top-20 % heat; low–high flood variant in brackets)
 | unit | GHS-POP: people (low–high) | GHS-POP: share | WorldPop: people (low–high) | WorldPop: share |
 |---|---|---|---|---|
@@ -185,50 +190,54 @@ all three variants and the heat flag). Of these, 133 are also in the low variant
 ## 3. Roads
 
 ### FCT road length in flood zones
-| class | km in FCT | km in flood (low / central / high) | share (central) |
-|---|---|---|---|
-| trunk | 758 | 64 / 145 / 336 | 19.1 % |
-| primary | 394 | 33 / 78 / 174 | 19.9 % |
-| secondary | 391 | 36 / 74 / 161 | 19.1 % |
-| other | 15,135 | 1,009 / 2,378 / 5,718 | 15.7 % |
-| all roads | 16,677 | 1,142 / 2,675 / 6,389 | 16.0 % |
+| class | centreline km in FCT | centreline km in flood (low / central / high) | carriageway km in flood (central) | share (central) |
+|---|---|---|---|---|
+| trunk | 407 | 34 / 78 / 181 | 145 | 19.1 % |
+| primary | 296 | 25 / 58 / 132 | 78 | 19.9 % |
+| secondary | 286 | 27 / 55 / 115 | 74 | 19.1 % |
+| other | 14,928 | 996 / 2,343 / 5,633 | 2,378 | 15.7 % |
+| all roads | 15,917 | 1,082 / 2,533 / 6,061 | 2,675 | 16.0 % |
 
 ### By council (km in flood zones, central)
 | council | trunk km (central) | primary km (central) | secondary km (central) | other km (central) | all roads: share (low–high) |
 |---|---|---|---|---|---|
-| AMAC | 72.2 | 45.8 | 45.9 | 1,126.0 | 14.1 % (5.6 %–35.6 %) |
-| Bwari | 13.8 | 11.4 | 9.7 | 360.0 | 13.7 % (5.2 %–32.7 %) |
-| Gwagwalada | 18.5 | 6.7 | 2.7 | 368.9 | 22.7 % (12.1 %–51.8 %) |
-| Kuje | 0.0 | 10.7 | 11.2 | 224.6 | 16.1 % (7.0 %–37.3 %) |
-| Kwali | 27.0 | 3.3 | 3.5 | 183.7 | 25.3 % (11.3 %–55.8 %) |
-| Abaji | 13.0 | 0.4 | 1.4 | 114.6 | 24.1 % (12.4 %–45.9 %) |
+| AMAC | 38.0 | 31.3 | 29.5 | 1,095.5 | 14.1 % (5.6 %–35.6 %) |
+| Bwari | 7.4 | 6.0 | 6.7 | 356.3 | 13.7 % (5.2 %–32.7 %) |
+| Gwagwalada | 9.3 | 6.5 | 2.7 | 368.2 | 22.7 % (12.1 %–51.8 %) |
+| Kuje | 0.0 | 10.7 | 11.0 | 224.5 | 16.1 % (7.0 %–37.3 %) |
+| Kwali | 13.5 | 3.3 | 3.5 | 183.7 | 25.3 % (11.3 %–55.8 %) |
+| Abaji | 9.8 | 0.4 | 1.4 | 114.3 | 24.1 % (12.4 %–45.9 %) |
 
 ### Trunk and primary stretches in flood zones: possible access cut-off points
 Saved as `data/processed/exposure_major_roads_flood.geojson` (EPSG:4326, for the web map). Each feature is a
 continuous stretch of one OSM way inside flood-zone cells (central), with name, ref, class, council, length, maximum
 score and whether it is also in the low variant (= robust, because the variants are nested).
-| council | stretches | km | of which also in the low variant (robust) |
-|---|---|---|---|
-| AMAC | 830 | 118.4 | 428 |
-| Bwari | 167 | 25.7 | 89 |
-| Gwagwalada | 101 | 25.3 | 62 |
-| Kuje | 43 | 10.7 | 21 |
-| Kwali | 115 | 29.6 | 72 |
-| Abaji | 33 | 13.1 | 25 |
+| council | stretches | centreline_km | carriageway km | of which also in the low variant (robust) |
+|---|---|---|---|---|
+| AMAC | 830 | 69.5 | 118.4 | 428 |
+| Bwari | 167 | 13.5 | 25.7 | 89 |
+| Gwagwalada | 101 | 15.9 | 25.3 | 62 |
+| Kuje | 43 | 10.7 | 10.7 | 21 |
+| Kwali | 115 | 16.4 | 29.6 | 72 |
+| Abaji | 33 | 10.0 | 13.1 | 25 |
 
 Named roads with the most length in flood zones:
-| name | stretches | km |
-|---|---|---|
-| Murtala Mohammed Expressway | 204 | 37.0 |
-| Umaru Musa Yar'Adua Expressway | 137 | 18.2 |
-| Ahmadu Bello Way | 46 | 9.0 |
-| Nyanya-Karshi Road | 47 | 8.3 |
-| Abuja-Keffi Expressway | 51 | 7.0 |
-| Sani Abacha Way | 33 | 4.5 |
-| Goodluck Ebele Jonathan Expressway | 29 | 4.3 |
-| Independence Avenue | 27 | 4.2 |
+| name | stretches | centreline_km | carriageway_km |
+|---|---|---|---|
+| Murtala Mohammed Expressway | 204 | 19.4 | 37.0 |
+| Umaru Musa Yar'Adua Expressway | 137 | 9.1 | 18.2 |
+| Ahmadu Bello Way | 46 | 4.5 | 9.0 |
+| Nyanya-Karshi Road | 47 | 4.2 | 8.3 |
+| Abaji to Nassarawa Road | 14 | 4.1 | 4.2 |
+| Abuja-Keffi Expressway | 51 | 3.5 | 7.0 |
+| Goodluck Ebele Jonathan Expressway | 29 | 3.4 | 4.3 |
+| Sani Abacha Way | 33 | 3.0 | 4.5 |
 
-- **Dual carriageways count twice.** OSM maps each direction as its own way, so each carriageway is a separate stretch.
+- **Dual carriageways counted once.** OSM maps each direction of a dual carriageway as its own way. *Centreline km*
+  (used in all road tables and the figure) counts such a road once: a 10 m piece of a one-way road that has an
+  opposite-direction piece of another way of the same class within 60 m gets weight ½. *Carriageway km* (the
+  Phase 3 first-release figure) adds both directions and is kept for reference. The stretches stay one per
+  carriageway in the GeoJSON (1,018 of 1,289 are flagged `dual_carriageway`).
 - **Bridges.** 136 stretches are on OSM bridges; their decks may stand above the flood level. They stay in the list,
   because the approaches can still flood.
 - **Embankments.** Roads are usually raised on embankments. The terrain-based zones flag low ground, not the road
@@ -320,7 +329,9 @@ fewest facilities per km².
 - `people_flood_heat_by_council.png`: people in flood zones, heat hotspots and both, by council, GHS-POP and WorldPop.
 - `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central).
 - `roads_in_flood_zones_by_class.png`: road km in flood zones by class and council.
-- `wards_people_in_flood_zones.png`: people in flood zones per ward, GHS-POP and WorldPop.
+- `wards_people_in_flood_zones.png`: per ward, GHS-POP and WorldPop: people in flood zones (top row, count) and the
+  share of the ward's people in flood zones (bottom row). The count map highlights large urban wards; the share map
+  highlights wards where most residents live on flood-prone land, whatever the ward's size.
 
 ## Outputs (data/processed/)
 | file | content |

@@ -78,5 +78,19 @@ Needs the Phase 1b flood and heat v2 rasters and the Phase 2 population grids (`
 Road outputs are derived from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0
 (`data/processed/exposure_major_roads_flood.geojson` is shared under ODbL).
 
+## Reproduce Phase 4 (validation against reported flood events)
+```bash
+.venv/Scripts/python -m src.s31_osm_named         # OSM named points / polygons gazetteer (HOT Raw Data API, resumable)
+.venv/Scripts/python -m src.s32_flood_events      # event log: data/processed/flood_events*.csv (hand-coded from the sources)
+.venv/Scripts/python -m src.s33_validation        # hit rates, settled share, random baselines, bootstrap, breakdowns, misses
+.venv/Scripts/python -m src.s34_kutunku           # Kutunku spot check (Sentinel-2 via Planetary Computer, ward window only)
+.venv/Scripts/python -m src.s35_phase4_figures    # figures/phase4/
+.venv/Scripts/python -m src.s36_validation_doc    # docs/04_validation.md (tables generated from the CSVs)
+.venv/Scripts/python -m pytest -q
+```
+The event rows, quotes and source URLs are written out in `src/s32_flood_events.py`. Each was read on the source page
+in December 2026; pages that refused access are listed and were not used. Outputs: `data/processed/validation/`.
+Headline: flood score v2 central, zone within 250 m, places used in tuning (Phase 1b sanity places) left out.
+
 ## Framing
 The outputs form an exposure index, not a full risk index (see the plan). Eras are by decade, and no administration is scored.

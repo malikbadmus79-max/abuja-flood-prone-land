@@ -13,6 +13,8 @@ Hazard layers (Phase 1b, G100):
    cell with score >= 0.5 within 100 m of the point. In a heat hotspot = point in a hotspot cell. Both = both.
 3. Roads (OSM, HOT export): lines cut into pieces of <= 10 m; each piece takes the cell of its midpoint. Road km in flood
    zones = pieces in cells with score >= 0.5. Trunk/primary stretches in flood zones (central) are saved as GeoJSON.
+   Carriageway km counts each OSM way; centreline km counts a dual carriageway once (a one-way piece with an
+   opposite-direction piece of another way of the same class within 60 m weighs 0.5).
 4. Baseline for services: share of facilities in flood zones vs share of SETTLED land in flood zones (and, as a check,
    the share of people living in flood-zone cells, both products). Ratio > 1 = services over-exposed.
 5. Robust = the direction (above / below the reference) is the same for every flood variant and both population
@@ -46,6 +48,7 @@ SCORE_MIN = 0.5
 BUFFER_M = 100.0
 DUP_M = 50.0
 STEP_M = 10.0
+DUAL_M = 60.0  # max distance between the two carriageways of a dual carriageway
 ROAD_CLASS = {"motorway": "trunk", "motorway_link": "trunk", "trunk": "trunk", "trunk_link": "trunk",
               "primary": "primary", "primary_link": "primary", "secondary": "secondary", "secondary_link": "secondary",
               "tertiary": "other", "tertiary_link": "other", "unclassified": "other", "residential": "other",
@@ -223,6 +226,32 @@ def split_lines(geoms, step=STEP_M):
     start = k * piece
     mid = shapely.line_interpolate_point(geoms[parent], start + piece / 2)
     return parent, start, start + piece, shapely.get_x(mid), shapely.get_y(mid)
+
+
+def piece_vectors(geoms, parent, start, end):
+    """Unit direction vector (dx, dy) of each piece, from its start point to its end point."""
+    g = np.asarray(geoms)[parent]
+    a, b = shapely.line_interpolate_point(g, start), shapely.line_interpolate_point(g, end)
+    dx, dy = shapely.get_x(b) - shapely.get_x(a), shapely.get_y(b) - shapely.get_y(a)
+    n = np.hypot(dx, dy)
+    n[n == 0] = 1
+    return dx / n, dy / n
+
+
+def pair_weights(x, y, dx, dy, way, group, eligible, max_dist=DUAL_M, cos_max=-0.7):
+    """Weight 0.5 for pieces of a one-way carriageway with an opposite-direction partner piece (another way, same
+    group) within `max_dist` m: the two carriageways of a dual carriageway then count once. Others weigh 1."""
+    w = np.ones(len(x))
+    idx = np.flatnonzero(eligible)
+    if len(idx) < 2:
+        return w
+    pairs = cKDTree(np.c_[x[idx], y[idx]]).query_pairs(max_dist, output_type="ndarray")
+    if not len(pairs):
+        return w
+    i, j = idx[pairs[:, 0]], idx[pairs[:, 1]]
+    ok = (way[i] != way[j]) & (group[i] == group[j]) & (dx[i] * dx[j] + dy[i] * dy[j] <= cos_max)
+    w[np.unique(np.r_[i[ok], j[ok]])] = 0.5
+    return w
 
 
 def runs(flag):
@@ -502,6 +531,9 @@ def load_roads():
     r["name"] = t.map(lambda d: d.get("name") or "")
     r["ref"] = t.map(lambda d: d.get("ref") or "")
     r["bridge"] = t.map(lambda d: d.get("bridge") or "")
+    ow = t.map(lambda d: d.get("oneway") or "")
+    implied = r["highway"].isin(["motorway", "motorway_link"]) | t.map(lambda d: d.get("junction") == "roundabout")
+    r["oneway"] = np.where(ow.isin(["yes", "true", "1"]) | (implied & (ow != "no")), 1, np.where(ow == "-1", -1, 0))
     r["road_class"] = r["highway"].map(ROAD_CLASS)
     return r.to_crs(CRS_METRIC)
 
@@ -521,6 +553,12 @@ def road_pieces(roads, L):
         sc[ok] = L["fs"][v][row[ok], col[ok]]
         p[f"score_{v}"] = sc
     p["road_class"] = roads["road_class"].to_numpy()[parent]
+    ow = roads["oneway"].to_numpy()[parent]
+    dx, dy = piece_vectors(roads.geometry.to_numpy(), parent, s, e)
+    dx, dy = np.where(ow == -1, -dx, dx), np.where(ow == -1, -dy, dy)
+    grp = p["road_class"].fillna("").to_numpy()
+    p["cl_weight"] = pair_weights(x, y, dx, dy, parent, grp, (ow != 0) & (grp != ""))
+    p["cl_m"] = p.len_m * p.cl_weight
     return p
 
 
@@ -529,8 +567,10 @@ def road_km(p):
     rows = []
     for unit, g in [("FCT", q)] + [(c, q[q.council == c]) for c in sorted(q.council.unique()) if c]:
         for cls, h in [("all roads", g)] + [(c, g[g.road_class == c]) for c in ("trunk", "primary", "secondary", "other")]:
-            r = {"unit": unit, "road_class": cls, "km_total": round(h.len_m.sum() / 1000, 2)}
+            r = {"unit": unit, "road_class": cls, "km_total": round(h.len_m.sum() / 1000, 2),
+                 "centreline_km_total": round(h.cl_m.sum() / 1000, 2)}
             for v in VARIANTS:
+                r[f"centreline_km_in_flood_{v}"] = round(h.cl_m[h[f"score_{v}"] >= SCORE_MIN].sum() / 1000, 2)
                 km = h.len_m[h[f"score_{v}"] >= SCORE_MIN].sum() / 1000
                 r[f"km_in_flood_{v}"] = round(km, 2)
                 r[f"share_in_flood_{v}"] = round(km / max(h.len_m.sum() / 1000, 1e-9), 4)
@@ -555,6 +595,8 @@ def cutoff_stretches(roads, p):
             feats.append({"osm_id": int(rd.osm_id), "highway": rd.highway, "road_class": rd.road_class, "name": rd["name"],
                           "ref": rd["ref"], "bridge": rd["bridge"], "council": seg.council.mode().iloc[0],
                           "length_m": round(float(seg.len_m.sum()), 1),
+                          "centreline_m": round(float(seg.cl_m.sum()), 1),
+                          "dual_carriageway": bool((seg.cl_weight < 1).mean() >= 0.5),
                           "max_score_central": round(float(seg.score_central.max()), 3),
                           "in_low_variant": bool((seg.score_low >= SCORE_MIN).any()),
                           "source": "(c) OpenStreetMap contributors, ODbL 1.0; flood score v2 (this project)",
@@ -563,6 +605,7 @@ def cutoff_stretches(roads, p):
     gdf.insert(0, "stretch_id", np.arange(1, len(gdf) + 1))
     gdf.to_crs(4326).to_file(PROCESSED / "exposure_major_roads_flood.geojson", driver="GeoJSON", COORDINATE_PRECISION=6)
     summ = gdf.groupby(["council", "road_class"]).agg(stretches=("stretch_id", "size"), km=("length_m", lambda s: round(s.sum() / 1000, 2)),
+                                                      centreline_km=("centreline_m", lambda s: round(s.sum() / 1000, 2)),
                                                       stretches_also_in_low=("in_low_variant", "sum")).reset_index()
     summ.to_csv(PROCESSED / "exposure_major_roads_flood_summary.csv", index=False)
     return gdf

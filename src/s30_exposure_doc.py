@@ -158,22 +158,27 @@ def main():
 
     # ---- roads
     R = rk[rk.unit == "FCT"].set_index("road_class")
-    t_roads = pd.DataFrame([{"class": c, "km in FCT": f"{R.loc[c, 'km_total']:,.0f}",
-                             "km in flood (low / central / high)": f"{R.loc[c, 'km_in_flood_low']:,.0f} / {R.loc[c, 'km_in_flood_central']:,.0f} / {R.loc[c, 'km_in_flood_high']:,.0f}",
+    t_roads = pd.DataFrame([{"class": c, "centreline km in FCT": f"{R.loc[c, 'centreline_km_total']:,.0f}",
+                             "centreline km in flood (low / central / high)": f"{R.loc[c, 'centreline_km_in_flood_low']:,.0f} / {R.loc[c, 'centreline_km_in_flood_central']:,.0f} / {R.loc[c, 'centreline_km_in_flood_high']:,.0f}",
+                             "carriageway km in flood (central)": f"{R.loc[c, 'km_in_flood_central']:,.0f}",
                              "share (central)": pct(R.loc[c, "share_in_flood_central"])}
                             for c in ("trunk", "primary", "secondary", "other", "all roads")])
     t_roads_c = pd.DataFrame([{"council": u,
-                               **{f"{c} km (central)": f"{rk[(rk.unit == u) & (rk.road_class == c)].km_in_flood_central.iloc[0]:,.1f}"
+                               **{f"{c} km (central)": f"{rk[(rk.unit == u) & (rk.road_class == c)].centreline_km_in_flood_central.iloc[0]:,.1f}"
                                   for c in ("trunk", "primary", "secondary", "other")},
                                "all roads: share (low–high)": (lambda x: f"{pct(x.share_in_flood_central)} ({pct(x.share_in_flood_low)}–{pct(x.share_in_flood_high)})")(
                                    rk[(rk.unit == u) & (rk.road_class == "all roads")].iloc[0])}
                               for u in COUNCILS])
-    t_cut = rs.groupby("council")[["stretches", "km", "stretches_also_in_low"]].sum().reindex(COUNCILS).fillna(0)
+    t_cut = rs.groupby("council")[["stretches", "centreline_km", "km", "stretches_also_in_low"]].sum().reindex(COUNCILS).fillna(0)
     t_cut = t_cut.astype({"stretches": int, "stretches_also_in_low": int}).reset_index()
+    t_cut["centreline_km"] = t_cut.centreline_km.round(1)
     t_cut["km"] = t_cut.km.round(1)
-    t_cut = t_cut.rename(columns={"stretches_also_in_low": "of which also in the low variant (robust)"})
-    named = gj[gj.name != ""].groupby("name").agg(stretches=("stretch_id", "size"), km=("length_m", lambda s: round(s.sum() / 1000, 1))) \
-        .sort_values("km", ascending=False).head(8).reset_index()
+    t_cut = t_cut.rename(columns={"stretches_also_in_low": "of which also in the low variant (robust)", "km": "carriageway km"})
+    named = gj[gj.name != ""].groupby("name").agg(stretches=("stretch_id", "size"),
+                                                  centreline_km=("centreline_m", lambda s: round(s.sum() / 1000, 1)),
+                                                  carriageway_km=("length_m", lambda s: round(s.sum() / 1000, 1))) \
+        .sort_values("centreline_km", ascending=False).head(8).reset_index()
+    ndual = int(gj.dual_carriageway.sum())
     nbr = int((gj.bridge != "").sum())
     excl_km = rx.km.sum()
 
@@ -232,6 +237,11 @@ Totals check: GHS-POP {k(fg.population)}, WorldPop {k(fw.population)}; councils 
 
 ### In heat hotspots (top 20 % of settled cells; top 10 %–top 30 % in brackets)
 {md(t_heat)}
+
+> **Heat counts are relative by definition.** A hotspot is a cell in the hottest 20 % of the FCT's *settled* cells,
+> so one fifth of settled land is a hotspot whatever the actual temperature, and the FCT total of people in hotspots
+> follows from that choice. Compare these numbers between areas (which council or ward holds more of the hottest
+> fifth), not as an absolute count of people exposed to dangerous heat.
 
 ### In both (central flood × top-20 % heat; low–high flood variant in brackets)
 {md(t_both)}
@@ -314,7 +324,11 @@ score and whether it is also in the low variant (= robust, because the variants 
 Named roads with the most length in flood zones:
 {md(named)}
 
-- **Dual carriageways count twice.** OSM maps each direction as its own way, so each carriageway is a separate stretch.
+- **Dual carriageways counted once.** OSM maps each direction of a dual carriageway as its own way. *Centreline km*
+  (used in all road tables and the figure) counts such a road once: a 10 m piece of a one-way road that has an
+  opposite-direction piece of another way of the same class within 60 m gets weight ½. *Carriageway km* (the
+  Phase 3 first-release figure) adds both directions and is kept for reference. The stretches stay one per
+  carriageway in the GeoJSON ({ndual:,} of {len(gj):,} are flagged `dual_carriageway`).
 - **Bridges.** {nbr} stretches are on OSM bridges; their decks may stand above the flood level. They stay in the list,
   because the approaches can still flood.
 - **Embankments.** Roads are usually raised on embankments. The terrain-based zones flag low ground, not the road
@@ -370,7 +384,9 @@ fewest facilities per km².
 - `people_flood_heat_by_council.png`: people in flood zones, heat hotspots and both, by council, GHS-POP and WorldPop.
 - `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central).
 - `roads_in_flood_zones_by_class.png`: road km in flood zones by class and council.
-- `wards_people_in_flood_zones.png`: people in flood zones per ward, GHS-POP and WorldPop.
+- `wards_people_in_flood_zones.png`: per ward, GHS-POP and WorldPop: people in flood zones (top row, count) and the
+  share of the ward's people in flood zones (bottom row). The count map highlights large urban wards; the share map
+  highlights wards where most residents live on flood-prone land, whatever the ward's size.
 
 ## Outputs (data/processed/)
 | file | content |
