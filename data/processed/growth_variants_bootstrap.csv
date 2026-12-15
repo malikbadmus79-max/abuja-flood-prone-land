@@ -1,0 +1,113 @@
+unit,era,denominator,block_km,ratio_central,boot_lo,boot_hi,excludes_1
+FCT,c.1986–1995,all land (Phase 2),2,0.9847,0.8987,1.0889,False
+FCT,c.1986–1995,all land (Phase 2),5,0.9847,0.8786,1.1136,False
+FCT,c.1986–1995,"developable, slope < 15 %",2,0.8543,0.7807,0.9444,True
+FCT,c.1986–1995,"developable, slope < 15 %",5,0.8543,0.7612,0.9679,True
+Abaji,c.1986–1995,all land (Phase 2),2,0.8235,0.639,1.0697,False
+Abaji,c.1986–1995,all land (Phase 2),5,0.8235,0.6427,1.0823,False
+Abaji,c.1986–1995,"developable, slope < 15 %",2,0.7383,0.5732,0.9592,True
+Abaji,c.1986–1995,"developable, slope < 15 %",5,0.7383,0.5713,0.9676,True
+Bwari,c.1986–1995,all land (Phase 2),2,1.3627,1.1144,1.6118,True
+Bwari,c.1986–1995,all land (Phase 2),5,1.3627,1.094,1.5647,True
+Bwari,c.1986–1995,"developable, slope < 15 %",2,1.2111,0.99,1.443,False
+Bwari,c.1986–1995,"developable, slope < 15 %",5,1.2111,0.9665,1.4063,False
+Gwagwalada,c.1986–1995,all land (Phase 2),2,1.1771,0.8505,1.462,False
+Gwagwalada,c.1986–1995,all land (Phase 2),5,1.1771,0.7639,1.4539,False
+Gwagwalada,c.1986–1995,"developable, slope < 15 %",2,1.1177,0.8058,1.3957,False
+Gwagwalada,c.1986–1995,"developable, slope < 15 %",5,1.1177,0.7248,1.3729,False
+Kuje,c.1986–1995,all land (Phase 2),2,1.0049,0.7563,1.3822,False
+Kuje,c.1986–1995,all land (Phase 2),5,1.0049,0.7273,1.3667,False
+Kuje,c.1986–1995,"developable, slope < 15 %",2,0.7908,0.5967,1.083,False
+Kuje,c.1986–1995,"developable, slope < 15 %",5,0.7908,0.5715,1.0642,False
+Kwali,c.1986–1995,all land (Phase 2),2,1.5573,1.1629,1.9816,True
+Kwali,c.1986–1995,all land (Phase 2),5,1.5573,1.122,1.9665,True
+Kwali,c.1986–1995,"developable, slope < 15 %",2,1.3468,1.0029,1.7094,True
+Kwali,c.1986–1995,"developable, slope < 15 %",5,1.3468,0.9656,1.7059,False
+AMAC,c.1986–1995,all land (Phase 2),2,1.016,0.9162,1.1228,False
+AMAC,c.1986–1995,all land (Phase 2),5,1.016,0.9073,1.1214,False
+AMAC,c.1986–1995,"developable, slope < 15 %",2,0.9004,0.8156,0.9932,True
+AMAC,c.1986–1995,"developable, slope < 15 %",5,0.9004,0.8106,0.9831,True
+FCT,c.1995–2005,all land (Phase 2),2,0.9297,0.8613,1.0,True
+FCT,c.1995–2005,all land (Phase 2),5,0.9297,0.8417,1.03,False
+FCT,c.1995–2005,"developable, slope < 15 %",2,0.8087,0.7503,0.8697,True
+FCT,c.1995–2005,"developable, slope < 15 %",5,0.8087,0.7353,0.8954,True
+Abaji,c.1995–2005,all land (Phase 2),2,0.8351,0.5874,1.0919,False
+Abaji,c.1995–2005,all land (Phase 2),5,0.8351,0.5772,1.0525,False
+Abaji,c.1995–2005,"developable, slope < 15 %",2,0.7437,0.5223,0.9732,True
+Abaji,c.1995–2005,"developable, slope < 15 %",5,0.7437,0.5207,0.9324,True
+Bwari,c.1995–2005,all land (Phase 2),2,1.1631,0.9789,1.3478,False
+Bwari,c.1995–2005,all land (Phase 2),5,1.1631,0.9727,1.3228,False
+Bwari,c.1995–2005,"developable, slope < 15 %",2,1.045,0.8748,1.2133,False
+Bwari,c.1995–2005,"developable, slope < 15 %",5,1.045,0.878,1.1909,False
+Gwagwalada,c.1995–2005,all land (Phase 2),2,1.0394,0.8252,1.2675,False
+Gwagwalada,c.1995–2005,all land (Phase 2),5,1.0394,0.6983,1.2736,False
+Gwagwalada,c.1995–2005,"developable, slope < 15 %",2,0.9844,0.7802,1.2007,False
+Gwagwalada,c.1995–2005,"developable, slope < 15 %",5,0.9844,0.658,1.2058,False
+Kuje,c.1995–2005,all land (Phase 2),2,0.9647,0.7751,1.2084,False
+Kuje,c.1995–2005,all land (Phase 2),5,0.9647,0.7757,1.3197,False
+Kuje,c.1995–2005,"developable, slope < 15 %",2,0.7597,0.6137,0.9467,True
+Kuje,c.1995–2005,"developable, slope < 15 %",5,0.7597,0.6132,1.024,False
+Kwali,c.1995–2005,all land (Phase 2),2,1.6921,1.41,1.9776,True
+Kwali,c.1995–2005,all land (Phase 2),5,1.6921,1.277,2.0767,True
+Kwali,c.1995–2005,"developable, slope < 15 %",2,1.4758,1.2381,1.7237,True
+Kwali,c.1995–2005,"developable, slope < 15 %",5,1.4758,1.1319,1.7703,True
+AMAC,c.1995–2005,all land (Phase 2),2,0.9835,0.9002,1.0662,False
+AMAC,c.1995–2005,all land (Phase 2),5,0.9835,0.8802,1.0879,False
+AMAC,c.1995–2005,"developable, slope < 15 %",2,0.8719,0.8006,0.9441,True
+AMAC,c.1995–2005,"developable, slope < 15 %",5,0.8719,0.7848,0.954,True
+FCT,c.2005–2015,all land (Phase 2),2,0.9813,0.9215,1.0416,False
+FCT,c.2005–2015,all land (Phase 2),5,0.9813,0.8971,1.0714,False
+FCT,c.2005–2015,"developable, slope < 15 %",2,0.8545,0.8023,0.9072,True
+FCT,c.2005–2015,"developable, slope < 15 %",5,0.8545,0.7817,0.9332,True
+Abaji,c.2005–2015,all land (Phase 2),2,0.8128,0.6274,1.0379,False
+Abaji,c.2005–2015,all land (Phase 2),5,0.8128,0.634,1.0602,False
+Abaji,c.2005–2015,"developable, slope < 15 %",2,0.7244,0.559,0.9279,True
+Abaji,c.2005–2015,"developable, slope < 15 %",5,0.7244,0.5694,0.9437,True
+Bwari,c.2005–2015,all land (Phase 2),2,1.2145,1.0236,1.4138,True
+Bwari,c.2005–2015,all land (Phase 2),5,1.2145,1.0435,1.3568,True
+Bwari,c.2005–2015,"developable, slope < 15 %",2,1.1223,0.9363,1.3105,False
+Bwari,c.2005–2015,"developable, slope < 15 %",5,1.1223,0.9538,1.2691,False
+Gwagwalada,c.2005–2015,all land (Phase 2),2,1.0835,0.9229,1.247,False
+Gwagwalada,c.2005–2015,all land (Phase 2),5,1.0835,0.8008,1.2937,False
+Gwagwalada,c.2005–2015,"developable, slope < 15 %",2,1.0315,0.8788,1.1861,False
+Gwagwalada,c.2005–2015,"developable, slope < 15 %",5,1.0315,0.7629,1.2274,False
+Kuje,c.2005–2015,all land (Phase 2),2,1.0216,0.8675,1.1824,False
+Kuje,c.2005–2015,all land (Phase 2),5,1.0216,0.8194,1.2214,False
+Kuje,c.2005–2015,"developable, slope < 15 %",2,0.8059,0.6876,0.9303,True
+Kuje,c.2005–2015,"developable, slope < 15 %",5,0.8059,0.6495,0.9537,True
+Kwali,c.2005–2015,all land (Phase 2),2,1.4926,1.2309,1.7466,True
+Kwali,c.2005–2015,all land (Phase 2),5,1.4926,1.2019,1.7857,True
+Kwali,c.2005–2015,"developable, slope < 15 %",2,1.2944,1.0681,1.5195,True
+Kwali,c.2005–2015,"developable, slope < 15 %",5,1.2944,1.0419,1.5248,True
+AMAC,c.2005–2015,all land (Phase 2),2,1.0631,0.9769,1.1541,False
+AMAC,c.2005–2015,all land (Phase 2),5,1.0631,0.9409,1.1915,False
+AMAC,c.2005–2015,"developable, slope < 15 %",2,0.9359,0.8638,1.0132,False
+AMAC,c.2005–2015,"developable, slope < 15 %",5,0.9359,0.8338,1.0385,False
+FCT,c.2015–2025,all land (Phase 2),2,0.9963,0.9352,1.057,False
+FCT,c.2015–2025,all land (Phase 2),5,0.9963,0.9209,1.0763,False
+FCT,c.2015–2025,"developable, slope < 15 %",2,0.8878,0.8335,0.9387,True
+FCT,c.2015–2025,"developable, slope < 15 %",5,0.8878,0.8208,0.9593,True
+Abaji,c.2015–2025,all land (Phase 2),2,0.8948,0.7208,1.0943,False
+Abaji,c.2015–2025,all land (Phase 2),5,0.8948,0.7244,1.1078,False
+Abaji,c.2015–2025,"developable, slope < 15 %",2,0.8044,0.6462,0.9785,True
+Abaji,c.2015–2025,"developable, slope < 15 %",5,0.8044,0.6605,0.9796,True
+Bwari,c.2015–2025,all land (Phase 2),2,1.2651,1.0881,1.4413,True
+Bwari,c.2015–2025,all land (Phase 2),5,1.2651,0.993,1.5168,False
+Bwari,c.2015–2025,"developable, slope < 15 %",2,1.2298,1.0583,1.4147,True
+Bwari,c.2015–2025,"developable, slope < 15 %",5,1.2298,0.9592,1.4824,False
+Gwagwalada,c.2015–2025,all land (Phase 2),2,0.9218,0.7982,1.0604,False
+Gwagwalada,c.2015–2025,all land (Phase 2),5,0.9218,0.768,1.0978,False
+Gwagwalada,c.2015–2025,"developable, slope < 15 %",2,0.8834,0.763,1.019,False
+Gwagwalada,c.2015–2025,"developable, slope < 15 %",5,0.8834,0.7319,1.0522,False
+Kuje,c.2015–2025,all land (Phase 2),2,1.2092,0.9759,1.4666,False
+Kuje,c.2015–2025,all land (Phase 2),5,1.2092,0.9301,1.5567,False
+Kuje,c.2015–2025,"developable, slope < 15 %",2,0.9587,0.7703,1.163,False
+Kuje,c.2015–2025,"developable, slope < 15 %",5,0.9587,0.7473,1.2179,False
+Kwali,c.2015–2025,all land (Phase 2),2,1.1993,1.0233,1.3926,True
+Kwali,c.2015–2025,all land (Phase 2),5,1.1993,0.9981,1.4205,False
+Kwali,c.2015–2025,"developable, slope < 15 %",2,1.0562,0.9011,1.2205,False
+Kwali,c.2015–2025,"developable, slope < 15 %",5,1.0562,0.8887,1.224,False
+AMAC,c.2015–2025,all land (Phase 2),2,1.0719,0.9801,1.1626,False
+AMAC,c.2015–2025,all land (Phase 2),5,1.0719,0.9759,1.1805,False
+AMAC,c.2015–2025,"developable, slope < 15 %",2,0.9713,0.8916,1.0525,False
+AMAC,c.2015–2025,"developable, slope < 15 %",5,0.9713,0.883,1.067,False

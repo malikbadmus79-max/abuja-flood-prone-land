@@ -23,12 +23,29 @@ EPOCHS = [1986, 2001, 2014, 2024]
 GHSL_FOR = {1986: 1985, 2001: 2000, 2014: 2015, 2024: 2025}
 SENSOR = {1986: "TM", 2001: "ETM+", 2014: "OLI", 2024: "OLI"}
 THRS = (0.25, 0.30, 0.35)
+NEAR_ZERO_M2 = 100.0  # < 1 % of the 100 m cell
+DELTA = 0.05  # NDVI change counted as a fall / rise
+
+
+def ndvi_direction(a, b, ok, new_b, U, delta=DELTA):
+    """Direction and location of NDVI change (no areas): median change and share of land falling / rising by > delta,
+    overall, on land that became built-up and elsewhere."""
+    rows = []
+    d = b - a
+    for u, m in U:
+        for where, w in (("all land", m & ok), ("became built-up", m & ok & new_b), ("not built-up", m & ok & ~new_b)):
+            if not w.any():
+                continue
+            rows.append({"unit": u, "cells": where, "median_ndvi_change": round(float(np.median(d[w])), 3),
+                         "share_fell": round(float((d[w] < -delta).mean()), 4), "share_rose": round(float((d[w] > delta).mean()), 4),
+                         "direction": "fell" if np.median(d[w]) < -delta / 2 else ("rose" if np.median(d[w]) > delta / 2 else "about level")})
+    return rows
 
 
 def main():
     U = units()
     nd = {e: read(ND / f"ndvi_c{e}.tif") for e in EPOCHS}
-    rows_area, rows_period, rows_rank = [], [], []
+    rows_area, rows_period, rows_rank, rows_dir = [], [], [], []
     for e in EPOCHS:
         for t in THRS:
             v = nd[e] >= t
@@ -57,18 +74,24 @@ def main():
                     "new_built_vegetated_before_km2": round((nb & va).sum() * 0.01, 2),
                     "share_new_built_vegetated_before": round(float((nb & va).sum() / nb.sum()), 4) if nb.sum() else np.nan,
                     "share_all_land_vegetated_at_start": round(float(va[mm].sum() / mm.sum()), 4)})
-        # threshold-free: within-epoch NDVI percentile rank (among valid FCT land) of the land that became built-up
+        # threshold-free: within-epoch NDVI percentile rank of the land that became built-up. Two versions: ranked among
+        # all valid FCT land, and (Phase 3b) restricted to cells with near-zero built surface at the start (< 1 % of the
+        # cell, GHSL) for both the new built-up cells and the reference, so existing roofs do not depress start NDVI.
         fct = U[0][1]
-        ref = np.sort(nd[a][fct & ok])
-        rank = np.full(G100.shape, np.nan, "float32")
-        rank[ok] = np.searchsorted(ref, nd[a][ok], side="right") / len(ref)
-        for u, m in U:
-            nb = new_b & m & ok
-            rows_rank.append({"period": f"c.{a}–c.{b}", "sensors": f"{SENSOR[a]}→{SENSOR[b]}", "unit": u,
-                              "new_built_km2": round(nb.sum() * 0.01, 2),
-                              "median_start_ndvi_rank_new_built": round(float(np.nanmedian(rank[nb])), 3) if nb.sum() else np.nan,
-                              "share_new_built_in_greenest_half": round(float((rank[nb] > 0.5).mean()), 4) if nb.sum() else np.nan,
-                              "share_new_built_in_greenest_quarter": round(float((rank[nb] > 0.75).mean()), 4) if nb.sum() else np.nan})
+        clear = built_m2(GHSL_FOR[a]) < NEAR_ZERO_M2
+        for variant, base in (("all land", ok), (f"near-zero built at start (< {NEAR_ZERO_M2:.0f} m2)", ok & clear)):
+            ref = np.sort(nd[a][fct & base])
+            rank = np.full(G100.shape, np.nan, "float32")
+            rank[base] = np.searchsorted(ref, nd[a][base], side="right") / len(ref)
+            for u, m in U:
+                nb = new_b & m & base
+                rows_rank.append({"period": f"c.{a}–c.{b}", "sensors": f"{SENSOR[a]}→{SENSOR[b]}", "unit": u, "cells": variant,
+                                  "new_built_km2": round(nb.sum() * 0.01, 2),
+                                  "median_start_ndvi_rank_new_built": round(float(np.nanmedian(rank[nb])), 3) if nb.sum() else np.nan,
+                                  "share_new_built_in_greenest_half": round(float((rank[nb] > 0.5).mean()), 4) if nb.sum() else np.nan,
+                                  "share_new_built_in_greenest_quarter": round(float((rank[nb] > 0.75).mean()), 4) if nb.sum() else np.nan})
+        if (a, b) == (2014, 2024):
+            rows_dir.extend(ndvi_direction(nd[a], nd[b], ok, new_b, U))
         if a == 1986 or a == 2014:
             # change map for the same-sensor periods (central threshold): 1 lost, 2 gained, 3 stable vegetated
             va, vb = (nd[a] >= 0.30), (nd[b] >= 0.30)
@@ -84,6 +107,7 @@ def main():
     rk.to_csv(PROCESSED / "green_cover_new_built_ndvi_rank.csv", index=False)
     print(len(rk), "rank rows")
     per.to_csv(PROCESSED / "green_cover_change_by_period.csv", index=False)
+    pd.DataFrame(rows_dir).to_csv(PROCESSED / "green_cover_2014_2024_direction.csv", index=False)
     print(area[(area.unit == "FCT")].pivot(index="epoch", columns="ndvi_threshold", values="veg_share").to_string())
     print(per[(per.unit == "FCT")][["period", "comparability", "ndvi_threshold", "veg_start_km2", "veg_end_km2", "veg_change_km2",
                                     "new_built_km2", "share_new_built_vegetated_before", "share_all_land_vegetated_at_start"]].to_string(index=False))

@@ -30,14 +30,19 @@ disproportionately onto flood-prone land. Every number comes from a CSV in `data
   within the same unit.
   - **> 1:** new building went disproportionately onto flood-prone land.
   - **< 1:** it avoided flood-prone land.
-- **Robust** = the ratio stays on the same side of 1 in all **9** combinations (built-up 5/10/20 % × flood low/central/high).
+- **Consistent direction** (called "robust" in the first release) = the ratio stays on the same side of 1 in all **9**
+  combinations (built-up 5/10/20 % × flood low/central/high). **Material** = all 9 ratios lie outside 0.9–1.1 on the same
+  side. Consistent direction alone does not make a difference meaningful; Section 3b adds denominator variants and a
+  spatial block bootstrap.
 - **Cumulative:** share of all built-up land in flood v2 zones at each 5-year GHSL epoch, 1975–2030.
 - **Population:**
   - **Low estimate:** GHS-POP R2023A, every 5 years 1985–2025.
   - **High estimate:** WorldPop R2025A, 2020 and 2025.
   - Both were reprojected to the 100 m grid with sum resampling, then rescaled so the FCT total equals the source total inside
     the FCT. The rescale factor was 1.0002–1.0017.
-  - **People in flood zones** = Σ population × flood score v2.
+  - **Estimated people living on flood-prone terrain** ("people in flood zones" in tables) = Σ population × flood score v2
+    (a *fractional* share: a cell with score 0.4 counts 40 % of its people). This is a terrain-based estimate, not a
+    count of people flooded.
 
 ### 1.3 Green cover (E indicator)
 - **Scenes:** Landsat Collection 2 L2 NDVI from one clear **December** scene per epoch, path/row 189/054, with no Landsat 7
@@ -92,7 +97,7 @@ By area council (km², 10 % threshold):
 
 ### 2.2 Growth-into-risk ratio by era (`growth_into_risk_ratio.csv`, `growth_into_risk_robustness.csv`)
 Each cell shows the central ratio (10 % built-up, flood v2 central) and, in brackets, the range across the 9 variant
-combinations. **Bold** = direction robust across all 9.
+combinations. **Bold** = consistent direction across all 9; † = also material (all 9 outside 0.9–1.1).
 
 | Unit | c.1986–1995 | c.1995–2005 | c.2005–2015 | c.2015–2025 |
 |---|---|---|---|---|
@@ -100,21 +105,25 @@ combinations. **Bold** = direction robust across all 9.
 | AMAC | 1.02 (0.72–1.13) | 0.98 (0.78–1.11) | 1.06 (0.79–1.15) | 1.07 (0.92–1.12) |
 | Bwari | **1.36** (1.01–1.49) | 1.16 (0.91–1.37) | 1.22 (0.90–1.34) | 1.26 (0.94–1.26) |
 | Gwagwalada | **1.18** (1.05–1.37) | **1.04** (1.03–1.14) | **1.08** (1.02–1.10) | **0.92** (0.84–0.97) |
-| Kuje | 1.00 (0.32–1.34) | 0.96 (0.82–1.23) | 1.02 (0.78–1.25) | **1.21** (1.21–1.35) |
-| Kwali | **1.56** (1.24–1.59) | **1.69** (1.38–1.87) | **1.49** (1.24–1.67) | 1.20 (0.75–1.29) |
+| Kuje | 1.00 (0.32–1.34) | 0.96 (0.82–1.23) | 1.02 (0.78–1.25) | **1.21**† (1.21–1.35) |
+| Kwali | **1.56**† (1.24–1.59) | **1.69**† (1.38–1.87) | **1.49**† (1.24–1.67) | 1.20 (0.75–1.29) |
 | Abaji | **0.82** (0.51–1.00) | 0.83 (0.53–1.01) | **0.81** (0.54–0.99) | 0.90 (0.70–1.02) |
 
-**What this shows:**
-- **FCT-wide: no.** In every era the central ratio is 0.93–1.00, and the direction is not robust. Taken as a whole, the FCT
-  built on flood-prone land roughly in proportion to how much of its land is flood-prone. It did not build there
+**What this shows** (against *all land* as the denominator; every council result below is **conditional**, because
+none holds under all the denominator variants of Section 3b):
+- **FCT-wide: no.** In every era the central ratio is 0.93–1.00, and the direction is not consistent. Taken as a whole,
+  the FCT built on flood-prone land roughly in proportion to how much of its land is flood-prone. It did not build there
   disproportionately.
-- **Kwali: yes, robustly, for three decades.** New building was 1.49–1.69× as likely to be on flood-prone land as land in
-  general (c.1986–2015). The 2015–2025 era is still above 1 but not robust.
-- **Gwagwalada: yes, robustly, until 2015** (1.04–1.18), then robustly *below* 1 in 2015–2025 (0.92).
-- **Kuje:** robustly above 1 only in 2015–2025 (1.21).
-- **Bwari:** robustly above 1 in c.1986–1995 (1.36). The central ratio stays above 1 afterwards, but the direction is not robust.
-- **AMAC:** close to 1 in every era (0.98–1.07); not robust.
-- **Abaji:** below 1 (0.81–0.90), robustly so in two eras.
+- **Kwali: above 1 for three decades, consistently and materially** (1.49–1.69, c.1986–2015). The 2015–2025 era is still
+  above 1 but not consistent. Under the low flood variant without the Aqueduct overlay, on developable land, the ratio
+  falls below 1 (Section 3b), so this is conditional on the flood definition.
+- **Gwagwalada:** consistently above 1 until 2015 (1.04–1.18), then consistently *below* 1 in 2015–2025 (0.92). Not
+  material in any era (ratios within 0.9–1.1 in some variants).
+- **Kuje:** consistently and materially above 1 only in 2015–2025 (1.21), on all land; on developable land it is about 1.
+- **Bwari:** consistently above 1 in c.1986–1995 (1.36), not material. The central ratio stays above 1 afterwards, but the
+  direction is not consistent.
+- **AMAC:** close to 1 in every era (0.98–1.07); not consistent.
+- **Abaji:** below 1 (0.81–0.90), consistently so in two eras; not material.
 
 ### 2.3 Cumulative: share of built-up land in flood zones (`growth_cumulative_built_in_flood.csv`)
 | Epoch | Built-up km² (10 %) | Share of built-up in flood v2 (central), 5% | Share of built-up in flood v2 (central), 10% | Share of built-up in flood v2 (central), 20% | 10 %, flood low | 10 %, flood high |
@@ -178,11 +187,18 @@ By area council, c.1986 vs 2025 (central, with the low–high flood-variant rang
 | Kwali | 5,588 (33.4 %) | 2,112–11,105 | 88,338 (37.9 %) | 39,135–160,186 | 75,290 (38.0 %) | 38,720–129,821 |
 | Abaji | 5,884 (38.5 %) | 2,836–8,622 | 36,447 (25.2 %) | 17,423–67,237 | 37,231 (28.2 %) | 19,404–65,112 |
 
-- **Central estimate:** about **73,000** people (23.4 %) lived in flood v2 zones c.1986. By 2025 it was **0.77 million**
-  (GHS-POP, 22.7 %) to **1.19 million** (WorldPop, 23.0 %).
-- **Range:** across flood variants, 2025 spans **0.34–2.38 million**.
-- **The number grew about 11-fold on GHS-POP alone** (16-fold if WorldPop 2025 is set against GHS-POP c.1986). **The share stayed about the same:** people in flood zones grew in step with
-  population.
+- **Central estimate:** about **73,000** people (23.4 %) were living on flood-prone terrain c.1986. By 2025 it was
+  **0.77 million** (GHS-POP, 22.7 %) to **1.19 million** (WorldPop, 23.0 %).
+- **Two different shares, both correct.** The 22.7 % above is the *fractional* share (Σ population × score / population).
+  The share of people living in cells with score **≥ 0.5** (the zone used for facilities and in doc 03's baselines) is
+  **17.9 %** (GHS-POP 2025, central; `exposure_baselines.csv`). Always quote which one.
+- **Range:** the low and high flood variants bracket the central estimate (table above). The high variant counts all land up to
+  10 m above the nearest stream (HAND ≤ 10 m), so it is an upper bound, not a headline.
+- **The number grew about 10-fold** (GHS-POP, c.1986 → 2025), because the population grew. Only one product covers
+  c.1986, so the multiple is quoted on GHS-POP alone.
+- **The share stayed about the same, but that is not independent evidence.** GHS-POP distributes census totals onto
+  GHS-BUILT-S, so its people follow built-up land by construction; a flat population share mostly restates the flat
+  built-up share (Section 2.3). The built-up result is the evidence; the population share adds no separate check.
 - **The highest shares are in Kwali** (38 % in 2025, up from 33 %) **and Gwagwalada** (32 %, down from 37 %).
 
 Population totals match the source totals inside the FCT (`growth_population_totals_check.csv`):
@@ -214,13 +230,21 @@ Population totals match the source totals inside the FCT (`growth_population_tot
 1980s droughts, and the Dec 2014 scene is much greener than the other three. On top of that, OLI (2014, 2024) reads systematically higher NDVI
 than TM/ETM+. So:
 
-- **c.1986 → c.2001 (TM → ETM+, similar sensors):** vegetated area rose sharply at every threshold. That is consistent with the
-  post-drought recovery Mahmoud et al. also report for 1986–2001, but the size of the rise reflects the two dates. It is not
-  a measured change in cover.
+- **c.1986 → c.2001 (TM → ETM+, similar sensors):** vegetated area rose sharply at every threshold. Mahmoud et al. (2016,
+  p. 18) also find more vegetation in 2001 and attribute it to "annual variation (in 2001 comparatively high precipitation
+  values were recorded) and increasing precipitation trends after the 1980 drought period". The size of the rise here
+  reflects the two dates. It is not a measured change in cover.
 - **c.2001 → c.2014 (ETM+ → OLI):** crosses sensors; **not interpretable as change**. The figures are in the CSV, flagged.
-- **c.2014 → c.2024 (OLI → OLI, both early December): the only defensible area change.** Vegetated land fell by
-  **323 km²** (95.9 % → 91.7 % of the FCT) at NDVI ≥ 0.30. The range across thresholds is 180–738 km². The loss is
-  concentrated around the expanding city edges in AMAC and Bwari (figure `ndvi_change.png`).
+- **c.2014 → c.2024 (OLI → OLI, both early December): direction and location only.** Two single dry-season dates cannot
+  give a reliable area of loss (the km² change depends strongly on the threshold), so only the direction is reported
+  (`green_cover_2014_2024_direction.csv`; a cell counts as "fell" or "rose" if its NDVI changed by more than 0.05):
+  - **NDVI fell across the FCT:** median change −0.066; 58 % of cells fell and 5 % rose. It fell in every council.
+  - **Largest falls:** AMAC (median −0.103; 72 % of cells fell) and Gwagwalada (−0.084; 73 %).
+  - **Land that became built-up fell more than other land** in AMAC, Bwari and Kuje (Bwari −0.099 vs −0.064; Kuje −0.094
+    vs −0.047), i.e. around the expanding city edges (figure `ndvi_change.png`). In Abaji, Kwali and Gwagwalada it fell
+    less than other land.
+  - The broad FCT-wide fall on unbuilt land suggests the two dates differ in rainfall or senescence timing, so the
+    contrast *between* built-up and other land is more telling than the overall fall.
 
 | Period | Comparability | NDVI threshold | Veg. start km² | Veg. end km² | Change km² | GHSL period | New built-up km² | New built-up that was vegetated at start | All land vegetated at start |
 |---|---|---|---|---|---|---|---|---|---|
@@ -264,6 +288,12 @@ than TM/ETM+. So:
   0.39 (c.1986–2001), 0.16 (c.2001–2014) and 0.19 (c.2014–2024).
 - **Only 9–35 % of it came from the greener half of the land.** Building mostly went onto already cleared or farmed land
   next to existing settlements. This agrees with Mahmoud et al.: most new built-up land came from "bare/arable land".
+- **Restricted test (Phase 3b).** A cell that was already partly built at the start has low NDVI *because* it was partly
+  built, which biases the test. Limited to cells with near-zero built-up at the start (GHS-BUILT-S < 100 m² per cell),
+  the FCT median rank is **0.458** (c.1986–2001), **0.155** (c.2001–2014) and **0.237** (c.2014–2024): still below 0.5 in
+  every period, so the conclusion holds, but much more weakly for 1986–2001. In AMAC in 1986–2001 the restricted rank is
+  **0.546**, i.e. new building there was on *typical-to-greener* land. Table: `green_cover_new_built_ndvi_rank.csv`,
+  rows `cells = near-zero built at start (< 100 m2)`.
 - **By absolute threshold the result looks different.** In c.2014–2024, 89 % of new built-up land had NDVI ≥ 0.30 in Dec 2014,
   but so did 96 % of all land; at that date the threshold says little.
 
@@ -306,13 +336,147 @@ a land-cover class that includes roads, compounds and mixed pixels, and correspo
 surface fraction.
 
 ## 3. Robustness, in brief
-- **FCT-wide "growth into risk":** not supported. The ratio is about 1 (0.93–1.00), with no robust direction in any era.
-  The cumulative share of built-up land in flood zones is flat at 23–24 % (central) from c.1986 to 2025.
-- **Council-level "growth into risk":** robust in **Kwali** (three eras), **Gwagwalada** (three eras, reversing after 2015),
-  **Bwari** (c.1986–1995) and **Kuje** (2015–2025).
-- **Growth away from flood land:** robust in **Abaji** (two eras) and **Gwagwalada** in 2015–2025.
-- **The number of people in flood zones grew about 10-fold** (73k → 0.77–1.19 million, central) because the population grew,
-  not because the share rose.
+- **FCT-wide "growth into risk":** not supported. The ratio is about 1 (0.93–1.00), with no consistent direction in any
+  era. The cumulative share of built-up land in flood zones is flat at 23–24 % (central) from c.1986 to 2025.
+- **Council-level "growth into risk" is conditional.** Consistent direction on all land in **Kwali** (three eras, also
+  material), **Gwagwalada** (three eras, reversing after 2015), **Bwari** (c.1986–1995) and **Kuje** (2015–2025, material).
+  None holds under every denominator variant (Section 3b), so none is reported as a finding.
+- **Growth away from flood land:** consistent in **Abaji** (two eras) and **Gwagwalada** in 2015–2025; not material.
+- **The number of people living on flood-prone terrain grew about 10-fold** (GHS-POP, 73k → 0.77 million, central;
+  WorldPop gives 1.19 million for 2025) because the population grew, not because the share rose.
+
+<!-- phase3b:start -->
+## 3b. Phase 3b: alternative denominators, materiality and spatial bootstrap
+
+*Generated by `src/s39_growth_doc.py` from `data/processed/growth_variants_*.csv` (analysis: `src/s38_growth_variants.py`);
+do not edit by hand. The flood v2 layer is unchanged (frozen, see `docs/04_validation.md`).*
+
+**Why.** The Phase 2 ratio compares new building with *all land*, which includes land nobody could build on (reservoirs,
+steep hills, land already built). The peer review asked whether council results survive a fairer denominator.
+
+**Denominator variants** (each with the 3 built-up thresholds × 3 flood variants of Phase 2):
+- *(a) developable land at the era start*: not built at the start (same threshold), not water (JRC GSW occurrence > 50 %
+  in at least half the cell), mean FABDEM slope < 15 % (variant < 20 %), outside OSM protected areas. New building is
+  counted only inside the same mask.
+- *(b)* (a) limited to land within 2 km, and within 1 km, of built-up land at the era start (where growth can plausibly go).
+- *(c)* all land and (a) **without the Aqueduct RP100 overlay** (the flood share of 30 m fluvial-or-pluvial cells only).
+
+Masks:
+| mask | fct_km2 | features |
+|---|---|---|
+| water (GSW occurrence > 50 % in >= half the cell) | 9.0 |  |
+| OSM protected areas | 0.1 | 2 |
+
+OSM maps almost no protected areas inside the FCT, so that mask has a negligible effect; the slope and "already built"
+exclusions do most of the work. Denominator size:
+| denominator | FCT km², mean over eras (10 %) |
+|---|---|
+| all land (Phase 2) | 7,621 |
+| developable, slope < 15 % | 6,173 |
+| developable, slope < 15 %, within 1 km of built-up | 1,956 |
+| developable, slope < 15 %, within 2 km of built-up | 3,893 |
+| developable, slope < 20 % | 6,523 |
+| developable, slope < 20 %, within 1 km of built-up | 2,016 |
+| developable, slope < 20 %, within 2 km of built-up | 4,053 |
+
+**Statistics.**
+- *Material*: all 9 Phase 2 ratios outside 0.9–1.1 on the same side.
+- *Holds under all alternatives*: every one of the 14 variant sets (7 denominators × with / without Aqueduct, Phase 2's
+  own set included) keeps all 9 combinations on the Phase 2 side of 1.
+- *Spatial block bootstrap*: 2 km and 5 km square blocks resampled with replacement (2,000 resamples, seed 42) for the
+  central ratio, on all land and on developable < 15 %; 95 % percentile interval. Blocks keep spatial autocorrelation
+  inside each resample, so the interval is wider than a cell-level one would be.
+- *Status*: **finding** = consistent direction AND material AND holds under all alternatives AND the 2 km bootstrap
+  interval excludes 1 for both denominators; *conditional* = consistent direction on all land, but some check fails;
+  else *no consistent direction*.
+
+### Central ratio under each denominator (10 % built-up, flood central)
+| unit | era | all land | dev. < 15 % | dev. < 20 % | dev. < 15 %, ≤ 2 km | dev. < 15 %, ≤ 1 km | all land, no Aqueduct | dev. < 15 %, no Aqueduct |
+|---|---|---|---|---|---|---|---|---|
+| FCT | c.1986–1995 | 0.98 | 0.85 | 0.89 | 0.81 | 0.79 | 0.97 | 0.84 |
+| AMAC | c.1986–1995 | 1.02 | 0.90 | 0.93 | 0.86 | 0.84 | 1.02 | 0.91 |
+| Bwari | c.1986–1995 | 1.36 | 1.21 | 1.24 | 1.07 | 1.03 | 1.36 | 1.21 |
+| Gwagwalada | c.1986–1995 | 1.18 | 1.12 | 1.14 | 1.06 | 1.02 | 0.96 | 0.91 |
+| Kuje | c.1986–1995 | 1.00 | 0.79 | 0.85 | 0.76 | 0.71 | 0.87 | 0.68 |
+| Kwali | c.1986–1995 | 1.56 | 1.35 | 1.40 | 1.22 | 1.06 | 1.36 | 1.17 |
+| Abaji | c.1986–1995 | 0.82 | 0.74 | 0.76 | 0.72 | 0.68 | 0.80 | 0.71 |
+| FCT | c.1995–2005 | 0.93 | 0.81 | 0.84 | 0.76 | 0.75 | 0.92 | 0.80 |
+| AMAC | c.1995–2005 | 0.98 | 0.87 | 0.90 | 0.84 | 0.81 | 0.99 | 0.88 |
+| Bwari | c.1995–2005 | 1.16 | 1.04 | 1.07 | 0.96 | 0.92 | 1.16 | 1.04 |
+| Gwagwalada | c.1995–2005 | 1.04 | 0.98 | 1.00 | 0.94 | 0.92 | 0.88 | 0.83 |
+| Kuje | c.1995–2005 | 0.96 | 0.76 | 0.81 | 0.72 | 0.70 | 0.85 | 0.67 |
+| Kwali | c.1995–2005 | 1.69 | 1.48 | 1.53 | 1.32 | 1.16 | 1.53 | 1.34 |
+| Abaji | c.1995–2005 | 0.84 | 0.74 | 0.77 | 0.70 | 0.67 | 0.82 | 0.73 |
+| FCT | c.2005–2015 | 0.98 | 0.85 | 0.89 | 0.82 | 0.80 | 0.99 | 0.86 |
+| AMAC | c.2005–2015 | 1.06 | 0.94 | 0.96 | 0.91 | 0.88 | 1.07 | 0.95 |
+| Bwari | c.2005–2015 | 1.21 | 1.12 | 1.15 | 1.07 | 1.03 | 1.21 | 1.12 |
+| Gwagwalada | c.2005–2015 | 1.08 | 1.03 | 1.05 | 0.98 | 0.95 | 1.03 | 0.97 |
+| Kuje | c.2005–2015 | 1.02 | 0.81 | 0.86 | 0.76 | 0.74 | 0.93 | 0.74 |
+| Kwali | c.2005–2015 | 1.49 | 1.29 | 1.35 | 1.20 | 1.07 | 1.41 | 1.22 |
+| Abaji | c.2005–2015 | 0.81 | 0.72 | 0.75 | 0.71 | 0.68 | 0.80 | 0.71 |
+| FCT | c.2015–2025 | 1.00 | 0.89 | 0.91 | 0.86 | 0.84 | 0.98 | 0.87 |
+| AMAC | c.2015–2025 | 1.07 | 0.97 | 0.99 | 0.95 | 0.92 | 1.08 | 0.98 |
+| Bwari | c.2015–2025 | 1.27 | 1.23 | 1.25 | 1.22 | 1.20 | 1.27 | 1.23 |
+| Gwagwalada | c.2015–2025 | 0.92 | 0.88 | 0.90 | 0.85 | 0.82 | 0.83 | 0.79 |
+| Kuje | c.2015–2025 | 1.21 | 0.96 | 1.02 | 0.91 | 0.86 | 1.11 | 0.88 |
+| Kwali | c.2015–2025 | 1.20 | 1.06 | 1.09 | 1.03 | 0.95 | 1.09 | 0.95 |
+| Abaji | c.2015–2025 | 0.89 | 0.80 | 0.82 | 0.79 | 0.76 | 0.80 | 0.72 |
+
+### Status by council and era
+| unit | era | direction (Phase 2, 9 combos) | material | holds under all alternatives | variant sets not agreeing (of 14) | bootstrap 2 km, all land | bootstrap 2 km, dev. < 15 % | status |
+|---|---|---|---|---|---|---|---|---|
+| FCT | c.1986–1995 | mixed | no | no | 10 | 0.90–1.09 | 0.78–0.94 | no consistent direction |
+| AMAC | c.1986–1995 | mixed | no | no | 6 | 0.92–1.12 | 0.82–0.99 | no consistent direction |
+| Bwari | c.1986–1995 | above | no | no | 12 | 1.11–1.61 | 0.99–1.44 | conditional |
+| Gwagwalada | c.1986–1995 | above | no | no | 11 | 0.85–1.46 | 0.81–1.40 | conditional |
+| Kuje | c.1986–1995 | mixed | no | no | 5 | 0.76–1.38 | 0.60–1.08 | no consistent direction |
+| Kwali | c.1986–1995 | above | yes | no | 9 | 1.16–1.98 | 1.00–1.71 | conditional |
+| Abaji | c.1986–1995 | below | no | no | 1 | 0.64–1.07 | 0.57–0.96 | conditional |
+| FCT | c.1995–2005 | mixed | no | no | 11 | 0.86–1.00 | 0.75–0.87 | no consistent direction |
+| AMAC | c.1995–2005 | mixed | no | no | 6 | 0.90–1.07 | 0.80–0.94 | no consistent direction |
+| Bwari | c.1995–2005 | mixed | no | no | 0 | 0.98–1.35 | 0.87–1.21 | no consistent direction |
+| Gwagwalada | c.1995–2005 | above | no | no | 13 | 0.83–1.27 | 0.78–1.20 | conditional |
+| Kuje | c.1995–2005 | mixed | no | no | 10 | 0.78–1.21 | 0.61–0.95 | no consistent direction |
+| Kwali | c.1995–2005 | above | yes | no | 7 | 1.41–1.98 | 1.24–1.72 | conditional |
+| Abaji | c.1995–2005 | mixed | no | no | 12 | 0.59–1.09 | 0.52–0.97 | no consistent direction |
+| FCT | c.2005–2015 | mixed | no | no | 10 | 0.92–1.04 | 0.80–0.91 | no consistent direction |
+| AMAC | c.2005–2015 | mixed | no | no | 2 | 0.98–1.15 | 0.86–1.01 | no consistent direction |
+| Bwari | c.2005–2015 | mixed | no | no | 0 | 1.02–1.41 | 0.94–1.31 | no consistent direction |
+| Gwagwalada | c.2005–2015 | above | no | no | 13 | 0.92–1.25 | 0.88–1.19 | conditional |
+| Kuje | c.2005–2015 | mixed | no | no | 10 | 0.87–1.18 | 0.69–0.93 | no consistent direction |
+| Kwali | c.2005–2015 | above | yes | no | 8 | 1.23–1.75 | 1.07–1.52 | conditional |
+| Abaji | c.2005–2015 | below | no | yes | 0 | 0.63–1.04 | 0.56–0.93 | conditional |
+| FCT | c.2015–2025 | mixed | no | no | 12 | 0.94–1.06 | 0.83–0.94 | no consistent direction |
+| AMAC | c.2015–2025 | mixed | no | no | 4 | 0.98–1.16 | 0.89–1.05 | no consistent direction |
+| Bwari | c.2015–2025 | mixed | no | no | 0 | 1.09–1.44 | 1.06–1.41 | no consistent direction |
+| Gwagwalada | c.2015–2025 | below | no | yes | 0 | 0.80–1.06 | 0.76–1.02 | conditional |
+| Kuje | c.2015–2025 | above | yes | no | 12 | 0.98–1.47 | 0.77–1.16 | conditional |
+| Kwali | c.2015–2025 | mixed | no | no | 0 | 1.02–1.39 | 0.90–1.22 | no consistent direction |
+| Abaji | c.2015–2025 | mixed | no | no | 13 | 0.72–1.09 | 0.65–0.98 | no consistent direction |
+
+**What changes.**
+- **No council–era result is a finding.** Of the 24 council–era results, 11 are
+  *conditional* and 13 have no consistent direction. 
+- **Conditional results:** Abaji c.1986–1995, Bwari c.1986–1995, Gwagwalada c.1986–1995, Kwali c.1986–1995, Gwagwalada c.1995–2005, Kwali c.1995–2005, Abaji c.2005–2015, Gwagwalada c.2005–2015, Kwali c.2005–2015, Gwagwalada c.2015–2025, Kuje c.2015–2025. These are reported as
+  conditional throughout: they depend on the denominator and the flood definition.
+- **Kwali** (Phase 2's strongest case: consistent and material in 3 eras) stays above 1 on all land and on
+  developable land in the central variant, and its 2 km bootstrap interval excludes 1. It fails "holds under all
+  alternatives": 65 of 378 combinations in these eras fall below 1. Of these,
+  49 use the low flood variant without the Aqueduct overlay, 12
+  the low variant with it, 4 the central variant and
+  0 the high variant (lowest: 0.61,
+  c.1986–1995, developable, slope < 15 %, within 1 km of built-up, without Aqueduct, low flood, 20% built-up).
+  Kwali's excess holds on the high flood definition and on almost every central combination; on the narrowest one (low variant: HAND ≤ 2 m and the
+  wettest TWI cells), especially without the Aqueduct riverine overlay, it does not.
+- **FCT-wide:** on developable land < 15 % the central ratio is 0.81–0.89 across eras, i.e.
+  new building went onto flood-prone land somewhat *less* than developable land in general. With all land as the
+  denominator the ratio is about 1 (Section 2.2).
+- **Block size:** with 5 km instead of 2 km blocks, the "interval excludes 1" verdict on all land changes for
+  3 of 28 unit–era results (`growth_variants_bootstrap.csv`).
+
+Outputs: `growth_variants_ratios.csv` (every unit × era × threshold × flood variant × Aqueduct × denominator),
+`growth_variants_summary.csv`, `growth_variants_bootstrap.csv`, `growth_variants_masks.csv`.
+<!-- phase3b:end -->
 
 ## 4. Limitations
 - **GHSL is modelled.** GHS-BUILT-S is derived from Landsat and Sentinel-2 with a statistical model, its early epochs

@@ -365,10 +365,29 @@ ward's share as an upper-range estimate. Use the low variant (19 % GHS-POP /
   power: the 95 % interval on the headline lift spans 0.68–1.16. Exact-point event data (for example FEMA incident coordinates, if
   released) would allow a sharper test.
 
+## Frozen flood layer (Phase 3b)
+
+The flood v2 layer validated here is **frozen**: Phase 3b and later revisions read it but do not change it. Its files
+(git-ignored, rebuilt by `src/s20_flood_v2.py`) have these SHA-256 hashes (`data/processed/flood_v2_sha256.csv`;
+`tests/test_phase3b.py` checks that the local files still match):
+
+| file | bytes | sha256 |
+|---|---|---|
+| data/interim/flood/flood_score_v2_low_g100.tif | 552,514 | `9161db5f60c48306a66978b0b78fb2064f54ae47d883b5e884fad251826bd839` |
+| data/interim/flood/flood_score_v2_central_g100.tif | 757,500 | `2f92d27f5443c1bde11ffacd93691acebc184cbb281ec9aac5091bff703884f8` |
+| data/interim/flood/flood_score_v2_high_g100.tif | 870,163 | `a2b9d6ccb32aee06d8852860fcb21f864abab801eec9d1211255b1eb08d324fc` |
+| data/interim/flood/flood_share_v2_low_g100.tif | 564,471 | `bb089332f7f6dc4936116aae30d8787b428c4491358ce38bc48073819cdf0608` |
+| data/interim/flood/flood_share_v2_central_g100.tif | 768,957 | `d66df989362c58573798ef04f81b1fcbaa8f7c4a159a66b737177c01a3ee7862` |
+| data/interim/flood/flood_share_v2_high_g100.tif | 878,992 | `1a3296160631e884b846a2bed169cc7ce3f451915c75abc6963e361ab1069a32` |
+| data/interim/flood/zone_flood_v2_low_g30.tif | 642,940 | `af6e57d7c7ef082914cc41bba95493b4dbaff0c3534036b0a8fe87f94d5485ad` |
+| data/interim/flood/zone_flood_v2_central_g30.tif | 865,211 | `fb07f3a812aaf3bcc26875e27f479b0a44b30ce9d5ee45090c4bb1226d8c4d90` |
+| data/interim/flood/zone_flood_v2_high_g30.tif | 1,019,034 | `1ca114987b318607200f18f7c8c18ef8c98928495a55c4ad72c7c363a2862d96` |
+
 ## Outputs
 
 | file | content |
 |---|---|
+| `data/processed/flood_v2_sha256.csv` | SHA-256 of the frozen flood v2 files |
 | `data/processed/flood_events.csv` | event log, one row per place per event |
 | `data/processed/flood_events_rejected.csv` | items read and not kept, with reason |
 | `data/processed/flood_sources_not_accessible.csv` | pages that refused access (not used) |

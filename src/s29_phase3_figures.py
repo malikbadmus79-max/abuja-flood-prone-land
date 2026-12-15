@@ -19,6 +19,7 @@ from matplotlib.patches import Patch  # noqa: E402
 
 from src.config import FCT_BOUNDARY, FCT_COUNCILS, FCT_WARDS, INTERIM, PROCESSED, ROOT  # noqa: E402
 from src.grid import G100, read  # noqa: E402
+from src.s17_phase1_summary import label_point  # noqa: E402
 from src.s28_exposure import short  # noqa: E402
 
 FIG = ROOT / "figures" / "phase3"
@@ -28,6 +29,7 @@ FLOOD_BG = "#cfe2f9"
 SEQ = ["#e8f1fc", "#b6d5f8", "#7fb3f1", "#3f8be6", "#1d64c0", "#0f3f80"]  # single-hue blue, light -> dark
 COUNCILS = ["AMAC", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Abaji"]
 PROD = {"GHS-POP 2025 (projected)": BLUE, "WorldPop R2025A 2025": ORANGE}
+INSET = (316000.0, 984000.0, 350000.0, 1026000.0)  # AMAC / Bwari city area (EPSG:32632)
 PAD = 9000.0  # m added around the FCT + 5 km grid so labels fit outside the outline
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.titlecolor": INK, "axes.edgecolor": GRID_C, "figure.dpi": 120})
 
@@ -79,7 +81,7 @@ def place_outside(ax, keep_out, avoid, fontsize=7.5, gap=800.0, step=600.0):
             ok &= ~shapely.intersects(boxes, p)
         if not ok.any():
             continue
-        d = shapely.distance(boxes, r.geometry)
+        d = shapely.distance(boxes, label_point(r.geometry))  # nearest to the council's main block
         d[~ok] = np.inf
         i = int(np.argmin(d))
         ax.text(xs[i], ys[i], r["name"], fontsize=fontsize, ha="center", va="center", color=INK)
@@ -88,7 +90,7 @@ def place_outside(ax, keep_out, avoid, fontsize=7.5, gap=800.0, step=600.0):
     return placed
 
 
-def furniture(ax, title, legend_box=None, drawn=None):
+def furniture(ax, title, legend_box=None, drawn=None, avoid_extra=()):
     """Boundaries, extent, scale bar (20 km, bottom-left), north arrow (top-right), council labels outside the FCT."""
     fct = gpd.read_file(FCT_BOUNDARY).to_crs(G100.crs)
     gpd.read_file(FCT_COUNCILS).to_crs(G100.crs).boundary.plot(ax=ax, color=INK2, linewidth=0.6)
@@ -109,6 +111,7 @@ def furniture(ax, title, legend_box=None, drawn=None):
     avoid = [shapely.box(sx - 500, sy - 1500, sx + 21000, sy + 4500), shapely.box(x1 - 7000, y1 - 15000, x1, y1)]
     if legend_box is not None:
         avoid.append(legend_box)
+    avoid += list(avoid_extra)
     keep_out = fct.union_all() if drawn is None else shapely.union(fct.union_all(), drawn)
     if legend_box is not None and legend_box.intersects(keep_out):
         print("WARNING: legend overlaps the map in", title)
@@ -163,7 +166,7 @@ def fig_facilities():
     L = layers()
     fac, _, _ = load_facilities()
     fac = tag_facilities(fac, L)
-    fig, ax = plt.subplots(figsize=(9, 9.4))
+    fig, (ax, ins) = plt.subplots(1, 2, figsize=(14, 9.4), gridspec_kw={"width_ratios": [1, 0.62], "wspace": 0.04})
     zone = (L["fs"]["central"] >= 0.5) & L["fct"]
     b = G100.bounds
     ax.imshow(np.where(zone, 1.0, np.nan), extent=(b[0], b[2], b[1], b[3]), cmap=ListedColormap([FLOOD_BG]),
@@ -182,6 +185,24 @@ def fig_facilities():
         Line2D([], [], marker="o", lw=0, color=DOT, ms=3, label=f"other schools and health facilities ({len(rest)})"),
         Patch(color=FLOOD_BG, label="flood zone: cell flood score v2 ≥ 0.5 (central)")],
         loc="lower right", fontsize=7, frameon=True, framealpha=1, edgecolor=GRID_C)
+    # inset: AMAC / Bwari city area, where most facilities are
+    ix0, iy0, ix1, iy1 = INSET
+    ax.add_patch(plt.Rectangle((ix0, iy0), ix1 - ix0, iy1 - iy0, fill=False, ec=INK, lw=0.9, ls="--", zorder=5))
+    ins.imshow(np.where(zone, 1.0, np.nan), extent=(b[0], b[2], b[1], b[3]), cmap=ListedColormap([FLOOD_BG]),
+               interpolation="nearest", zorder=0)
+    gpd.read_file(FCT_COUNCILS).to_crs(G100.crs).boundary.plot(ax=ins, color=INK2, linewidth=0.6)
+    ins.scatter(rest.geometry.x, rest.geometry.y, s=4, color=DOT, lw=0, zorder=2)
+    ins.scatter(sch.geometry.x, sch.geometry.y, s=26, marker="o", color=ORANGE, edgecolor="white", linewidth=0.6, zorder=3)
+    ins.scatter(hl.geometry.x, hl.geometry.y, s=30, marker="s", color=RED, edgecolor="white", linewidth=0.6, zorder=4)
+    ins.set_xlim(ix0, ix1), ins.set_ylim(iy0, iy1)
+    ins.set_aspect("equal")
+    ins.set_xticks([]), ins.set_yticks([])
+    ins.set_xlabel(""), ins.set_ylabel("")
+    for sp in ins.spines.values():
+        sp.set_color(INK)
+    ins.set_title("Enlarged: AMAC / Bwari city area (dashed box on the left)", loc="left", fontsize=9)
+    ins.plot([ix0 + 1500, ix0 + 6500], [iy0 + 1500] * 2, color=INK, lw=2, solid_capstyle="butt")
+    ins.text(ix0 + 4000, iy0 + 2300, "5 km", ha="center", fontsize=7, color=INK)
     furniture(ax, "Schools and health facilities in flood zones (central variant, point in a cell with score ≥ 0.5)",
               legend_box(ax, leg))
     note(fig, "GRID3 NGA schools and health facilities v4.0, cleaned (points outside the FCT and name-variant duplicates within 50 m removed). "
@@ -232,6 +253,14 @@ def fig_roads():
 
 
 # ---------------------------------------------------------------- (d) wards
+CIRCLE_KEYS = (10_000, 40_000, 80_000)
+
+
+def circle_size(people):
+    """Marker area (points^2) proportional to the count: 80k people = 400."""
+    return np.nan_to_num(np.asarray(people, float), nan=0.0) / 80_000 * 400
+
+
 def fig_wards():
     p = pd.read_csv(PROCESSED / "exposure_people.csv")
     p = p[p.level == "ward"]
@@ -250,10 +279,24 @@ def fig_wards():
             g.plot(ax=ax, column=col, cmap=cmap, norm=norm, edgecolor="white", linewidth=0.4)
             x0, y0, x1, y1 = bounds()
             ax.set_xlim(x0, x1), ax.set_ylim(y0, y1)
-            leg = ax.legend(handles=[Patch(color=c, label=lab) for c, lab in zip(SEQ, labels)], title=ltitle,
-                            title_fontsize=7, loc="lower right", fontsize=7, frameon=True, framealpha=1, edgecolor=GRID_C)
+            handles = [Patch(color=c, label=lab) for c, lab in zip(SEQ, labels)]
+            if kind == "share":  # proportional symbols: people in flood zones (count) on top of the share
+                cnt = w.merge(p[p["product"] == prod][["unit", "council", "flood_central"]], left_on=["ward", "council"],
+                              right_on=["unit", "council"], how="left")
+                pts = [label_point(gm) for gm in cnt.geometry]
+                ax.scatter([q.x for q in pts], [q.y for q in pts], s=circle_size(cnt.flood_central), facecolor="none",
+                           edgecolor=INK, linewidth=0.9, zorder=5)
+                ckey = ax.legend(handles=[Line2D([], [], marker="o", ls="", markerfacecolor="none", markeredgecolor=INK,
+                                                 markersize=np.sqrt(circle_size(v)), label=f"{v / 1000:.0f}k")
+                                          for v in CIRCLE_KEYS], title="circles: people in flood zones (central)",
+                                 title_fontsize=7, loc="upper left", fontsize=7, ncol=3, frameon=False,
+                                 columnspacing=2.2, handletextpad=1.1, borderaxespad=0.2)
+                ax.add_artist(ckey)
+            leg = ax.legend(handles=handles, title=ltitle, title_fontsize=7, loc="lower right", fontsize=7, frameon=True,
+                            framealpha=1, edgecolor=GRID_C)
             what = "people in flood zones per ward" if kind == "count" else "share of each ward's people in flood zones"
-            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=w.union_all())
+            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=w.union_all(),
+                      avoid_extra=[legend_box(ax, ckey)] if kind == "share" else [])
     note(fig, "People in flood zones = Σ population × flood score v2 (central) over the ward's 100 m cells; share = that ÷ ward population. "
               "GRID3 operational wards v4.0 (62 wards, CC BY-SA 4.0); FCT cells outside every ward polygon (edge slivers) take the nearest ward. "
               "EPSG:32632.", y=0.06)

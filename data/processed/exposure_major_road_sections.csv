@@ -1,0 +1,654 @@
+section_id,name,ref,road_class,councils,stretches,centreline_km,carriageway_km,dual_carriageway,on_bridge,also_in_low_variant
+1,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,6,0.574,1.149,True,False,True
+2,Murtala Mohammed Expressway,A234,trunk,AMAC,4,0.26,0.52,True,False,True
+3,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,5,1.064,2.128,True,False,True
+4,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,12,0.815,1.629,True,True,True
+5,,,trunk,Bwari,1,0.113,0.187,True,False,True
+6,,A124,trunk,Abaji,3,1.374,1.374,False,True,True
+7,,A124,trunk,Abaji,1,0.1,0.1,False,False,False
+8,,A124,trunk,Abaji,1,0.21,0.21,False,False,False
+9,,A124,trunk,Abaji,1,0.629,0.629,False,False,True
+10,,,trunk,AMAC,1,0.135,0.23,True,False,True
+11,Ahmadu Bello Way,,primary,AMAC,4,1.808,3.615,True,False,True
+12,Ahmadu Bello Way,,primary,AMAC,6,0.501,1.001,True,True,True
+13,,,primary,Bwari,1,0.014,0.014,False,False,True
+14,,,trunk,AMAC,1,0.022,0.044,True,False,True
+15,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,11,0.376,0.752,True,True,True
+16,Abuja-Keffi Expressway,A234,trunk,AMAC,5,0.095,0.19,True,False,False
+17,Abuja-Keffi Expressway,A234,trunk,AMAC,8,1.183,2.366,True,False,True
+18,Shehu Yar'Adua Way,,trunk,AMAC,6,0.4,0.8,True,True,True
+19,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,6,0.395,0.789,True,False,True
+20,Murtala Mohammed Expressway,A234,trunk,AMAC,8,0.199,0.398,True,True,True
+21,Murtala Mohammed Expressway,A234,trunk,AMAC,4,0.2,0.399,True,False,False
+22,Murtala Mohammed Expressway,A234,trunk,Bwari,4,0.2,0.4,True,False,False
+23,Murtala Mohammed Expressway,A234,trunk,Bwari,3,0.15,0.3,True,False,False
+24,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,5,0.315,0.63,True,False,True
+25,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,6,0.465,0.93,True,False,True
+26,Murtala Mohammed Expressway,A234,trunk,Bwari,4,0.22,0.44,True,False,True
+27,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,4,0.45,0.9,True,False,True
+28,Murtala Mohammed Expressway,A234,trunk,AMAC,7,1.119,2.238,True,False,True
+29,Murtala Mohammed Expressway,A234,trunk,AMAC,4,0.755,1.509,True,False,True
+30,Murtala Mohammed Expressway,A234,trunk,AMAC,4,0.8,1.599,True,False,True
+31,Murtala Mohammed Expressway,A234,trunk,AMAC,4,0.155,0.31,True,False,False
+32,Murtala Mohammed Expressway,A234,trunk,AMAC,7,0.555,1.109,True,False,True
+33,,,primary,AMAC,1,0.042,0.065,True,False,False
+34,,,trunk,Bwari,1,0.025,0.05,True,False,True
+35,Goodluck Ebele Jonathan Expressway,,primary,AMAC,5,0.665,0.705,False,True,True
+36,,,primary,AMAC,1,0.1,0.1,False,False,False
+37,,,primary,AMAC,1,0.43,0.43,False,False,True
+38,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,13,1.44,2.88,True,True,True
+39,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,4,0.18,0.36,True,False,False
+40,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,10,1.244,2.488,True,False,True
+41,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,10,0.559,1.118,True,True,True
+42,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,8,0.355,0.709,True,False,False
+43,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,11,0.516,0.983,True,True,True
+44,Ring Road 2,,primary,AMAC,1,0.019,0.019,False,False,False
+45,,,primary,AMAC,1,0.012,0.012,False,False,False
+46,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,12,0.446,0.891,True,True,True
+47,Murtala Mohammed Expressway,A234,trunk,Bwari,9,0.303,0.605,True,False,False
+48,Nnamdi Azikiwe Expressway,,trunk,AMAC,3,0.12,0.24,True,False,False
+49,Murtala Mohammed Expressway,,trunk,Bwari,4,0.255,0.509,True,False,True
+50,,,trunk,Gwagwalada,1,0.51,1.021,True,False,True
+51,,,primary,Bwari,1,0.11,0.22,True,False,True
+52,,,primary,Bwari,1,0.05,0.1,True,False,False
+53,,,primary,Bwari,1,0.055,0.11,True,False,True
+54,,,primary,Bwari,1,0.055,0.11,True,False,False
+55,,,primary,Bwari,1,0.08,0.16,True,False,True
+56,,,primary,Bwari,1,0.01,0.02,True,False,True
+57,,,primary,Bwari,1,0.021,0.043,True,True,True
+58,Constitution Avenue,,primary,AMAC,4,0.128,0.255,True,True,True
+59,,,primary,AMAC,1,0.065,0.065,False,False,False
+60,Sani Abacha Way North,,trunk,AMAC,5,0.287,0.287,False,True,True
+61,,,trunk,AMAC,1,0.02,0.039,True,False,False
+62,Murtala Mohammed Expressway,,trunk,AMAC,9,0.407,0.814,True,False,True
+63,Murtala Mohammed Expressway,,trunk,AMAC,3,0.13,0.259,True,False,False
+64,Murtala Mohammed Expressway,,trunk,AMAC,3,0.399,0.799,True,False,True
+65,Murtala Mohammed Expressway,,trunk,AMAC,2,0.04,0.08,True,False,False
+66,Murtala Mohammed Expressway,,trunk,AMAC,6,0.399,0.797,True,True,True
+67,,,trunk,AMAC,1,0.012,0.024,True,False,False
+68,,,trunk,AMAC,1,0.025,0.05,True,False,True
+69,,A124,trunk,Abaji,1,0.33,0.33,False,False,True
+70,,A124,trunk,Abaji,1,0.12,0.12,False,False,False
+71,,A124,trunk,Abaji,1,0.35,0.35,False,False,True
+72,,A124,trunk,Abaji,2,3.008,3.008,False,False,True
+73,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,7,0.585,1.169,True,False,True
+74,,,trunk,AMAC,1,0.029,0.058,True,False,False
+75,Abuja-Keffi Expressway,A234,trunk,AMAC,3,0.379,0.759,True,False,True
+76,,,primary,Bwari,1,0.013,0.026,True,False,False
+77,,,trunk,AMAC,1,0.08,0.11,True,False,True
+78,Murtala Mohammed Expressway,,trunk,AMAC; Bwari,4,0.295,0.399,True,False,False
+79,Murtala Mohammed Expressway,,trunk,Bwari,4,1.013,2.027,True,False,True
+80,Murtala Mohammed Expressway,,trunk,AMAC; Bwari,4,0.205,0.409,True,False,True
+81,,,trunk,AMAC,1,0.054,0.109,True,False,True
+82,,,trunk,AMAC,1,0.044,0.089,True,False,True
+83,,,trunk,AMAC,1,0.079,0.099,False,False,True
+84,Yakubu Gowon Crescent,,trunk,AMAC,2,0.137,0.186,True,False,True
+85,Abuja-Keffi Expressway,A234,trunk,AMAC,7,0.444,0.888,True,False,True
+86,Abuja-Keffi Expressway,A234,trunk,AMAC,2,0.105,0.21,True,False,True
+87,Abuja-Keffi Expressway,A234,trunk,AMAC,2,0.1,0.2,True,False,False
+88,,,trunk,AMAC,1,0.042,0.085,True,False,True
+89,,,trunk,AMAC,1,0.144,0.228,True,False,True
+90,Abuja-Keffi Expressway,,trunk,AMAC,4,0.411,0.821,True,False,True
+91,Sani Abacha Way,,trunk,AMAC,8,0.591,1.183,True,True,True
+92,,,trunk,AMAC,1,0.005,0.01,True,False,False
+93,,,primary,Gwagwalada,1,0.054,0.054,False,True,True
+94,,,trunk,Bwari,1,0.015,0.02,True,False,False
+95,,,trunk,Bwari,1,0.11,0.219,True,False,True
+96,,,trunk,AMAC,1,0.015,0.03,True,False,False
+97,,,primary,Bwari,1,0.06,0.12,True,False,True
+98,,,primary,Bwari,1,0.179,0.358,True,False,True
+99,,,primary,AMAC,1,0.084,0.084,False,False,False
+100,,A2,trunk,Gwagwalada,9,2.909,5.818,True,True,True
+101,,A2,trunk,Gwagwalada,1,0.015,0.03,True,False,False
+102,,A2,trunk,AMAC; Gwagwalada,2,0.465,0.93,True,False,True
+103,,A2,trunk,AMAC,2,0.11,0.22,True,False,False
+104,,A2,trunk,Gwagwalada,2,0.18,0.36,True,False,False
+105,,A2,trunk,Gwagwalada,2,0.15,0.3,True,False,False
+106,,A2,trunk,Gwagwalada,2,0.77,1.54,True,False,True
+107,,A2,trunk,Gwagwalada,4,0.535,1.07,True,False,True
+108,,A2,trunk,Gwagwalada,2,0.415,0.83,True,False,True
+109,,A2,trunk,AMAC,3,0.41,0.82,True,False,True
+110,,A2,trunk,AMAC,2,0.05,0.1,True,False,False
+111,,A2,trunk,AMAC,4,0.58,1.16,True,False,True
+112,,A2,trunk,Gwagwalada,2,0.03,0.06,True,False,False
+113,,A2,trunk,Gwagwalada,1,0.01,0.02,True,False,False
+114,,A2,trunk,Gwagwalada,2,0.595,1.19,True,False,True
+115,,A2,trunk,AMAC,4,0.735,1.47,True,False,True
+116,,,primary,Bwari,1,0.008,0.016,True,True,False
+117,,,primary,Bwari,1,0.567,1.134,True,False,True
+118,Murtala Mohammed Expressway,,trunk,AMAC,4,0.324,0.648,True,False,True
+119,,,trunk,AMAC,1,0.025,0.049,True,False,True
+120,Murtala Mohammed Expressway,,trunk,AMAC,9,0.557,1.114,True,False,True
+121,,,primary,Bwari,1,0.014,0.029,True,False,False
+122,Abdulsalami Abubakar Road,,primary,AMAC,1,0.1,0.1,False,False,False
+123,,,trunk,AMAC,1,0.044,0.089,True,False,False
+124,,,trunk,AMAC,1,0.01,0.02,True,False,False
+125,,,primary,AMAC,1,0.03,0.06,True,False,False
+126,Ahmadu Bello Way,,primary,AMAC,8,0.287,0.575,True,True,True
+127,,,trunk,AMAC,1,0.039,0.078,True,False,False
+128,,,primary,AMAC,1,0.029,0.029,False,False,False
+129,,,primary,AMAC,1,0.087,0.106,False,False,False
+130,Murtala Mohammed Expressway,A234,trunk,AMAC,7,1.056,1.811,True,False,True
+131,Constitution Avenue,,primary,AMAC,4,0.229,0.458,True,True,True
+132,Goodluck Ebele Jonathan Expressway,,primary,AMAC,12,1.148,1.231,False,False,True
+133,Independence Avenue,,primary,AMAC,6,0.527,1.055,True,False,True
+134,Murtala Mohammed Expressway,,primary,AMAC,3,0.399,0.399,False,True,True
+135,Murtala Mohammed Expressway,,primary,AMAC,1,0.401,0.406,False,False,True
+136,Goodluck Ebele Jonathan Expressway,,primary,AMAC,4,0.732,0.797,False,False,True
+137,,A2,trunk,Gwagwalada,1,0.015,0.03,True,False,False
+138,,,trunk,AMAC,1,0.005,0.01,True,False,False
+139,,,trunk,AMAC,1,0.03,0.03,False,False,False
+140,Shehu Yar'Adua Way,,trunk,AMAC,2,0.199,0.398,True,False,False
+141,Shehu Yar'Adua Way,,trunk,AMAC,1,0.01,0.02,True,False,False
+142,Shehu Yar'Adua Way,,trunk,AMAC,9,0.684,1.368,True,True,False
+143,Murtala Mohammed Expressway,A234,trunk,AMAC,8,1.58,3.16,True,False,True
+144,,,trunk,AMAC,1,0.036,0.073,True,False,True
+145,,,primary,AMAC,1,0.04,0.04,False,False,False
+146,Bill Clinton Drive,,primary,AMAC,1,0.063,0.078,False,False,False
+147,Abuja-Keffi Expressway,A234,trunk,AMAC,14,0.483,0.967,True,True,True
+148,,,trunk,AMAC,1,0.093,0.107,False,False,True
+149,,,primary,AMAC,1,0.475,0.475,False,False,True
+150,Independence Avenue,,primary,AMAC,7,0.772,1.544,True,True,True
+151,,,primary,AMAC,1,0.133,0.267,True,False,True
+152,,,trunk,AMAC,1,0.045,0.09,True,False,False
+153,Murtala Mohammed Expressway,A234,trunk,AMAC; Bwari,5,0.949,1.897,True,False,True
+154,,,primary,AMAC,1,0.556,0.556,False,False,True
+155,Abdulsalami Abubakar Road,,primary,AMAC,5,0.352,0.704,True,False,True
+156,Goodluck Ebele Jonathan Expressway,,primary,AMAC,1,0.04,0.04,False,False,False
+157,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,8,0.29,0.58,True,True,True
+158,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,4,0.25,0.5,True,False,False
+159,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,2,0.57,1.14,True,False,True
+160,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,2,0.465,0.93,True,False,True
+161,,,trunk,AMAC,1,0.065,0.12,True,False,False
+162,,,trunk,AMAC,1,0.215,0.26,False,False,True
+163,,,trunk,AMAC,1,0.044,0.089,True,False,True
+164,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,5,0.469,0.938,True,False,True
+165,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,12,0.591,1.181,True,True,True
+166,Constitution Avenue,,primary,AMAC,2,0.558,1.116,True,False,True
+167,Constitution Avenue,,primary,AMAC,2,0.125,0.249,True,False,False
+168,Constitution Avenue,,primary,AMAC,1,0.01,0.02,True,False,False
+169,Constitution Avenue,,primary,AMAC,6,0.199,0.397,True,True,True
+170,Sani Abacha Way,,trunk,AMAC,3,0.114,0.227,True,False,True
+171,Independence Avenue,,primary,AMAC,2,0.254,0.507,True,False,True
+172,Independence Avenue,,primary,AMAC,2,0.204,0.408,True,False,True
+173,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,11,0.377,0.753,True,True,True
+174,Ahmadu Bello Way,,primary,AMAC,6,0.336,0.672,True,True,True
+175,Ahmadu Bello Way,,primary,AMAC,6,0.304,0.609,True,True,True
+176,,,primary,AMAC,1,0.163,0.188,False,False,True
+177,Sani Abacha Way South,,trunk,AMAC,4,0.177,0.177,False,True,True
+178,,,trunk,AMAC,1,0.005,0.01,True,False,False
+179,,,primary,Bwari,1,0.047,0.066,True,False,True
+180,,,primary,Bwari,1,0.07,0.141,True,False,True
+181,,,trunk,AMAC,1,0.106,0.202,True,False,True
+182,,,trunk,AMAC,1,0.044,0.089,True,False,True
+183,Independence Avenue,,primary,AMAC,4,0.122,0.243,True,True,False
+184,Ahmadu Bello Way,,primary,AMAC,2,0.563,1.127,True,False,True
+185,Ahmadu Bello Way,,primary,AMAC,6,0.233,0.466,True,True,True
+186,Nnamdi Azikiwe Expressway,,trunk,AMAC,12,0.412,0.824,True,True,False
+187,Sani Abacha Way,,trunk,AMAC,2,0.135,0.269,True,False,True
+188,Sani Abacha Way,,primary,AMAC,6,1.135,1.135,False,False,True
+189,,,primary,Bwari,1,0.01,0.02,True,False,False
+190,,,primary,Bwari,1,0.029,0.059,True,False,False
+191,,,primary,Bwari,1,0.049,0.098,True,False,True
+192,,,primary,AMAC,1,0.072,0.081,False,False,True
+193,,,trunk,AMAC,1,0.004,0.009,True,True,False
+194,,,trunk,AMAC,1,0.046,0.055,False,False,False
+195,,,trunk,AMAC,1,0.046,0.091,True,False,True
+196,Constitution Avenue,,primary,AMAC,10,0.522,1.044,True,True,True
+197,Abaji to Nassarawa Road,F124,primary,Abaji,2,0.081,0.105,True,False,True
+198,Ahmadu Bello Way,,primary,AMAC,2,0.05,0.099,True,False,False
+199,,,primary,AMAC,1,0.008,0.016,True,False,False
+200,,,trunk,AMAC,1,0.019,0.038,True,False,False
+201,,,primary,AMAC,1,0.009,0.019,True,False,False
+202,,,primary,AMAC,1,0.024,0.038,True,False,False
+203,,,trunk,AMAC,1,0.006,0.013,True,False,False
+204,,,primary,AMAC,1,0.049,0.049,False,False,True
+205,,,trunk,AMAC,1,0.032,0.064,True,False,True
+206,,,trunk,AMAC,1,0.009,0.018,True,False,True
+207,,,primary,AMAC,1,0.01,0.01,False,False,False
+208,,,trunk,AMAC,1,0.038,0.076,True,False,True
+209,,,primary,AMAC,1,0.158,0.158,False,False,True
+210,,,trunk,AMAC,1,0.054,0.109,True,False,False
+211,,,primary,AMAC,1,0.28,0.28,False,False,True
+212,,,trunk,AMAC,1,0.049,0.099,True,False,False
+213,,,trunk,AMAC,1,0.03,0.061,True,False,False
+214,,,primary,Bwari,1,0.021,0.043,True,True,True
+215,,,trunk,AMAC,1,0.054,0.099,True,False,False
+216,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,2,0.548,1.097,True,False,True
+217,,A124,trunk,Bwari,1,0.043,0.048,False,False,False
+218,,,trunk,Gwagwalada,1,0.105,0.209,True,False,True
+219,,,primary,Gwagwalada,1,0.26,0.26,False,False,True
+220,,,primary,Gwagwalada,1,0.1,0.1,False,False,False
+221,,,primary,Gwagwalada,1,0.43,0.43,False,False,True
+222,,,primary,Gwagwalada,1,0.02,0.02,False,False,False
+223,,,primary,Gwagwalada,1,0.16,0.16,False,False,True
+224,,,primary,Gwagwalada,1,0.14,0.14,False,False,False
+225,,,primary,Gwagwalada,1,0.22,0.22,False,False,True
+226,,,primary,AMAC,1,0.194,0.194,False,False,True
+227,,,trunk,AMAC,1,0.0,0.001,True,False,False
+228,,,trunk,AMAC,1,0.018,0.018,False,False,True
+229,,,trunk,AMAC,1,0.024,0.049,True,False,False
+230,,,trunk,AMAC,1,0.031,0.062,True,False,True
+231,,,trunk,AMAC,1,0.016,0.032,True,False,True
+232,,,primary,AMAC,1,0.144,0.169,False,False,False
+233,,,trunk,Bwari,1,0.079,0.099,False,False,True
+234,,,trunk,Kwali,1,0.018,0.018,False,False,True
+235,,,primary,AMAC,1,0.046,0.046,False,False,False
+236,,,primary,Kuje,1,0.029,0.029,False,False,False
+237,,A2,trunk,Abaji,4,0.297,0.594,True,True,True
+238,,A2,trunk,Abaji,3,0.505,1.01,True,False,True
+239,,A2,trunk,Abaji,5,1.874,3.748,True,False,True
+240,,A2,trunk,Abaji,3,0.285,0.57,True,False,True
+241,,A2,trunk,Kwali,4,0.669,1.339,True,False,True
+242,,A2,trunk,Kwali,2,0.265,0.53,True,False,False
+243,,A2,trunk,Kwali,2,0.205,0.41,True,False,True
+244,,A2,trunk,Kwali,6,1.019,2.038,True,True,True
+245,,A124,trunk,Abaji; Gwagwalada,4,1.25,2.105,True,True,True
+246,,,trunk,Gwagwalada,1,0.097,0.194,True,False,True
+247,,,primary,Gwagwalada,1,0.035,0.035,False,False,True
+248,,,trunk,Gwagwalada,1,0.043,0.086,True,True,False
+249,,,trunk,Gwagwalada,1,0.035,0.07,True,True,False
+250,,,trunk,Gwagwalada,1,0.01,0.02,True,False,True
+251,,,trunk,Gwagwalada,1,0.005,0.01,True,False,False
+252,,,trunk,Gwagwalada,1,0.015,0.03,True,False,False
+253,,,trunk,Bwari,1,0.01,0.02,True,False,False
+254,,,trunk,AMAC,1,0.01,0.02,True,False,True
+255,,,trunk,AMAC,1,0.015,0.03,True,False,False
+256,,,primary,AMAC,1,0.018,0.018,False,True,True
+257,,,primary,AMAC,1,0.34,0.34,False,False,True
+258,,,primary,AMAC,1,0.05,0.05,False,False,False
+259,Sani Abacha Way,,trunk,AMAC,8,0.608,1.215,True,True,True
+260,Sani Abacha Way,,trunk,AMAC,2,0.11,0.219,True,False,False
+261,,,primary,AMAC,1,0.148,0.297,True,False,True
+262,,,trunk,AMAC,1,0.047,0.094,True,False,False
+263,Nyanya-Karshi Road,,primary,AMAC,6,0.44,0.881,True,True,True
+264,,,primary,AMAC,1,0.01,0.02,True,False,False
+265,,,primary,Bwari,1,0.567,1.134,True,False,True
+266,,,primary,Bwari,1,0.025,0.05,True,False,False
+267,,,primary,Bwari,1,0.16,0.32,True,False,True
+268,,,trunk,AMAC,1,0.122,0.176,True,False,True
+269,,,trunk,AMAC,1,0.034,0.059,True,False,False
+270,,,trunk,AMAC,1,0.047,0.047,False,False,False
+271,,,primary,AMAC,1,0.06,0.119,True,False,False
+272,,,primary,AMAC,1,0.019,0.038,True,True,False
+273,,,primary,AMAC,1,0.016,0.033,True,True,False
+274,,,primary,AMAC,1,0.017,0.034,True,True,False
+275,Goodluck Ebele Jonathan Expressway,A234,trunk,AMAC,2,0.104,0.209,True,False,False
+276,Goodluck Ebele Jonathan Expressway,A234,trunk,AMAC,2,0.557,1.114,True,False,True
+277,Ahmadu Bello Way,,primary,AMAC,3,0.071,0.142,True,True,True
+278,,,primary,Bwari,1,0.16,0.32,True,False,True
+279,,,primary,Bwari,1,0.005,0.01,True,False,False
+280,,,primary,Bwari,1,0.005,0.01,True,False,False
+281,,,primary,Bwari,1,0.01,0.02,True,False,False
+282,,,trunk,AMAC,1,0.005,0.01,True,False,False
+283,,,trunk,AMAC,1,0.05,0.099,True,False,False
+284,Umaru Musa Yar'Adua Expressway,,trunk,Gwagwalada,5,0.199,0.398,True,True,True
+285,,,trunk,Gwagwalada,1,0.01,0.02,True,False,False
+286,,,primary,AMAC,1,0.3,0.3,False,False,False
+287,,,primary,AMAC,1,0.7,0.7,False,False,True
+288,,,primary,AMAC,1,0.25,0.25,False,False,True
+289,,,trunk,Bwari,1,0.257,0.347,True,False,True
+290,,,trunk,AMAC,1,0.004,0.009,True,False,True
+291,,,primary,Gwagwalada,1,0.11,0.11,False,False,False
+292,,,primary,Gwagwalada,1,0.219,0.219,False,False,True
+293,Abdulsalami Abubakar Road,,primary,AMAC,2,0.104,0.208,True,False,False
+294,,,primary,AMAC,1,0.01,0.01,False,False,True
+295,Nyanya-Karshi Road,,primary,AMAC,2,0.1,0.2,True,False,False
+296,Nyanya-Karshi Road,,primary,AMAC,4,0.275,0.549,True,False,True
+297,,,trunk,AMAC,1,0.041,0.083,True,False,True
+298,,,trunk,AMAC,1,0.045,0.09,True,False,False
+299,,,primary,AMAC,1,0.01,0.02,True,False,False
+300,,,trunk,AMAC,1,0.032,0.064,True,False,True
+301,,,trunk,AMAC,1,0.018,0.036,True,False,False
+302,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,2,0.05,0.1,True,False,False
+303,,,trunk,Gwagwalada,1,0.01,0.02,True,False,False
+304,,,primary,Gwagwalada,1,0.068,0.068,False,True,True
+305,,,primary,AMAC,1,0.1,0.1,False,False,False
+306,,,primary,AMAC,1,0.068,0.136,True,False,True
+307,Independence Avenue,,trunk,AMAC,2,0.108,0.217,True,False,False
+308,,,trunk,AMAC,1,0.015,0.03,True,False,False
+309,Independence Avenue,,trunk,AMAC,2,0.08,0.16,True,False,False
+310,,,trunk,Kwali,1,0.019,0.019,False,False,False
+311,,A2,trunk,Kwali,2,1.15,2.3,True,False,True
+312,,A2,trunk,Kwali,2,0.125,0.25,True,False,False
+313,,A2,trunk,Kwali,3,0.385,0.77,True,False,True
+314,,A2,trunk,Kwali,2,0.655,1.31,True,False,True
+315,,A2,trunk,Kwali,2,0.41,0.82,True,False,True
+316,,A2,trunk,Kwali,2,0.42,0.84,True,False,True
+317,,A2,trunk,Kwali,2,0.105,0.21,True,False,False
+318,,A2,trunk,Kwali,2,0.41,0.82,True,False,True
+319,,A2,trunk,Kwali,2,0.44,0.88,True,False,True
+320,,A2,trunk,Kwali,4,0.19,0.38,True,False,True
+321,,A2,trunk,Kwali,2,0.235,0.47,True,False,True
+322,,A2,trunk,Kwali,2,0.205,0.41,True,False,True
+323,,A2,trunk,Kwali,2,0.19,0.38,True,False,False
+324,,A2,trunk,Kwali,2,0.17,0.34,True,False,True
+325,,A2,trunk,Kwali,3,0.99,1.98,True,False,True
+326,,A2,trunk,Kwali,3,0.46,0.92,True,False,True
+327,,A2,trunk,Kwali,4,0.51,1.02,True,False,True
+328,,A2,trunk,Kwali,9,0.58,1.16,True,False,True
+329,,A2,trunk,Kwali,2,0.645,1.29,True,False,True
+330,,A2,trunk,Kwali,7,1.325,2.65,True,False,True
+331,,A2,trunk,Kwali,2,0.105,0.21,True,False,False
+332,,A2,trunk,Kwali,2,0.165,0.33,True,False,True
+333,,A2,trunk,Kwali,6,0.308,0.616,True,True,True
+334,,,primary,Bwari,1,0.035,0.07,True,False,True
+335,,,primary,Bwari,1,0.08,0.159,True,False,False
+336,,,primary,Bwari,1,0.05,0.1,True,False,False
+337,,,primary,Bwari,1,0.05,0.1,True,False,False
+338,,,primary,Bwari,1,0.055,0.11,True,False,False
+339,Abaji to Nassarawa Road,F124,primary,Abaji,1,0.31,0.31,False,False,True
+340,Abaji to Nassarawa Road,F124,primary,Kuje,1,0.1,0.1,False,False,False
+341,Abaji to Nassarawa Road,F124,primary,Kuje,1,0.51,0.51,False,False,True
+342,Abaji to Nassarawa Road,F124,primary,Kuje,1,0.42,0.42,False,False,True
+343,Abaji to Nassarawa Road,F124,primary,Kuje,1,0.03,0.03,False,False,False
+344,Abaji to Nassarawa Road,F124,primary,Kuje,3,1.19,1.19,False,False,True
+345,Abaji to Nassarawa Road,F124,primary,Kuje,2,1.33,1.33,False,False,True
+346,,,primary,Bwari,1,0.008,0.015,True,True,False
+347,,,primary,Bwari,1,0.007,0.013,True,True,False
+348,,,primary,Bwari,1,0.006,0.013,True,True,False
+349,,,primary,Bwari,1,0.021,0.042,True,True,True
+350,,,primary,Bwari,1,0.039,0.078,True,False,False
+351,,,primary,Bwari,1,0.026,0.053,True,False,True
+352,Gwagwalada Road,,primary,Gwagwalada,3,0.41,0.41,False,True,True
+353,Gwagwalada Road,,primary,Gwagwalada,1,0.13,0.229,True,False,True
+354,,,trunk,Kwali,1,0.009,0.009,False,False,False
+355,,,primary,Gwagwalada,1,0.27,0.27,False,False,False
+356,,,primary,Gwagwalada,1,0.31,0.31,False,False,True
+357,,,primary,Gwagwalada,1,0.06,0.06,False,False,False
+358,,,primary,Gwagwalada,1,0.33,0.33,False,False,True
+359,,,primary,Gwagwalada,1,0.01,0.01,False,False,False
+360,,,primary,Gwagwalada,1,0.51,0.51,False,False,True
+361,,,primary,Gwagwalada,1,0.13,0.13,False,False,False
+362,,,primary,Gwagwalada,1,0.39,0.39,False,False,True
+363,,,primary,Gwagwalada,1,0.05,0.05,False,False,False
+364,,,primary,Gwagwalada,1,0.21,0.21,False,False,False
+365,,,trunk,Kwali,1,0.02,0.02,False,False,True
+366,,,primary,Bwari,1,0.055,0.11,True,False,True
+367,,,primary,Bwari,1,0.05,0.1,True,False,False
+368,,,primary,Bwari,1,0.199,0.399,True,False,True
+369,,,primary,Bwari,1,0.105,0.209,True,False,True
+370,,,primary,Bwari,1,0.318,0.318,False,False,True
+371,,,primary,Bwari,1,0.013,0.025,True,False,False
+372,,,primary,Bwari,1,0.011,0.021,True,False,False
+373,,,primary,Bwari,1,0.014,0.027,True,False,False
+374,,,trunk,AMAC,1,0.039,0.077,True,False,False
+375,,A124,trunk,Gwagwalada,1,0.01,0.01,False,False,False
+376,,A124,trunk,Gwagwalada,1,0.1,0.1,False,False,True
+377,,,trunk,AMAC,1,0.038,0.076,True,False,False
+378,Sani Abacha Way North,,trunk,AMAC,2,0.446,0.446,False,False,True
+379,Sani Abacha Way South,,trunk,AMAC,1,0.12,0.12,False,False,False
+380,Sani Abacha Way South,,trunk,AMAC,1,0.06,0.06,False,False,False
+381,Goodluck Ebele Jonathan Expressway,A234,trunk,AMAC,2,0.089,0.178,True,True,False
+382,,,trunk,AMAC,1,0.159,0.318,True,False,True
+383,,,trunk,AMAC,1,0.042,0.084,True,False,True
+384,Gwagwalada Road,,primary,Gwagwalada,1,0.14,0.14,False,False,True
+385,Gwagwalada Road,,primary,Gwagwalada,1,0.69,0.69,False,False,True
+386,Gwagwalada Road,,primary,Gwagwalada,1,0.36,0.36,False,False,True
+387,Gwagwalada Road,,primary,Gwagwalada,3,0.484,0.484,False,True,True
+388,Bill Clinton Drive,,primary,AMAC,1,0.005,0.01,True,False,False
+389,,,trunk,AMAC,1,0.029,0.058,True,False,True
+390,,,trunk,AMAC,1,0.034,0.069,True,False,False
+391,Gwagwalada Road,,primary,Gwagwalada,1,0.1,0.1,False,False,False
+392,Ahmadu Bello Way,,primary,AMAC,1,0.01,0.02,True,False,False
+393,Murtala Mohammed Expressway,,trunk,AMAC,4,0.13,0.261,True,True,False
+394,Old Karu Road,,primary,AMAC,4,0.469,0.469,False,True,True
+395,Sani Abacha Way,,primary,AMAC,3,0.287,0.287,False,False,True
+396,,,primary,AMAC,1,0.01,0.02,True,False,False
+397,,,trunk,AMAC,1,0.014,0.027,True,False,False
+398,,,trunk,AMAC,1,0.042,0.074,True,False,True
+399,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,2,0.045,0.09,True,False,False
+400,,,trunk,Gwagwalada,1,0.15,0.3,True,False,True
+401,Aso Roundabout,,trunk,AMAC,2,0.081,0.114,True,False,False
+402,,,primary,AMAC,1,0.222,0.222,False,False,True
+403,,,trunk,Bwari,1,0.042,0.083,True,False,False
+404,,,trunk,Bwari,1,0.042,0.084,True,False,False
+405,Murtala Mohammed Expressway,,trunk,AMAC,2,0.125,0.25,True,False,False
+406,,,trunk,Bwari,1,0.005,0.01,True,False,False
+407,,,primary,Bwari,1,0.128,0.167,False,False,True
+408,,,primary,Bwari,1,0.199,0.398,True,False,True
+409,,,primary,Bwari,1,0.07,0.139,True,False,True
+410,,,primary,Bwari,1,0.022,0.044,True,True,True
+411,,,primary,Bwari,1,0.009,0.018,True,False,False
+412,,,trunk,AMAC,1,0.018,0.035,True,False,False
+413,,,primary,AMAC,1,0.059,0.068,False,False,True
+414,,,primary,AMAC,1,0.077,0.09,False,False,True
+415,,,primary,AMAC,1,0.017,0.017,False,False,False
+416,,,primary,AMAC,1,0.036,0.036,False,False,False
+417,,,primary,AMAC,1,0.17,0.17,False,False,True
+418,,,trunk,AMAC,1,0.004,0.009,True,False,False
+419,,,trunk,Bwari,1,0.005,0.01,True,False,False
+420,Ahmadu Bello Way,,primary,AMAC,2,0.344,0.688,True,False,True
+421,,,trunk,Bwari,1,0.039,0.078,True,True,False
+422,,,trunk,Bwari,1,0.01,0.02,True,False,False
+423,,,trunk,AMAC,1,0.044,0.089,True,False,False
+424,Murtala Mohammed Expressway,,trunk,Bwari,1,0.005,0.01,True,False,False
+425,Murtala Mohammed Expressway,,trunk,AMAC; Bwari,6,0.624,1.249,True,False,True
+426,,,trunk,Bwari,1,0.182,0.226,False,False,True
+427,,,primary,AMAC,1,0.05,0.05,False,False,False
+428,,,primary,AMAC,1,0.785,0.785,False,False,True
+429,,,primary,AMAC,1,0.045,0.045,False,True,True
+430,Ring Road 2,,primary,AMAC,1,0.1,0.1,False,False,False
+431,Ring Road 2,,primary,AMAC,1,0.1,0.1,False,False,False
+432,Ring Road 2,,primary,AMAC,2,0.729,0.729,False,False,True
+433,Ring Road 2,,primary,AMAC,2,0.63,0.63,False,False,True
+434,Ring Road 2,,primary,AMAC,1,0.34,0.34,False,False,True
+435,,,trunk,AMAC,1,0.019,0.038,True,False,True
+436,,,trunk,AMAC,1,0.005,0.01,True,False,False
+437,,,primary,AMAC,1,0.01,0.01,False,False,False
+438,Umaru Musa Yar'Adua Expressway,,trunk,Gwagwalada,2,0.139,0.277,True,False,False
+439,,,trunk,Bwari,1,0.014,0.028,True,False,False
+440,,,trunk,AMAC,1,0.041,0.083,True,False,False
+441,,,primary,Bwari,1,0.334,0.669,True,False,True
+442,,,primary,Bwari,1,0.014,0.028,True,False,False
+443,,,trunk,Bwari,1,0.039,0.078,True,True,False
+444,,,trunk,Gwagwalada,1,0.02,0.02,False,False,True
+445,,,trunk,Gwagwalada,1,0.098,0.167,True,False,True
+446,,,trunk,Gwagwalada,1,0.154,0.277,True,False,True
+447,,,primary,Gwagwalada,1,0.077,0.154,True,False,True
+448,,,primary,Bwari,1,0.38,0.759,True,False,True
+449,,,primary,Bwari,1,0.05,0.1,True,False,True
+450,,,primary,Bwari,1,0.11,0.219,True,False,True
+451,,,primary,Bwari,1,0.199,0.398,True,False,True
+452,,,primary,Bwari,1,0.05,0.1,True,False,False
+453,,,primary,Bwari,1,0.06,0.119,True,False,True
+454,,,primary,Bwari,1,0.055,0.11,True,False,False
+455,,,primary,Bwari,1,0.06,0.12,True,False,True
+456,,,primary,Bwari,1,0.01,0.02,True,False,False
+457,,,primary,Bwari,1,0.05,0.1,True,False,False
+458,,,primary,Bwari,1,0.085,0.17,True,False,False
+459,,,primary,Bwari,1,0.035,0.07,True,False,True
+460,,,primary,Bwari,1,0.01,0.02,True,False,True
+461,,,primary,Bwari,1,0.065,0.13,True,False,True
+462,,,primary,Bwari,1,0.07,0.14,True,False,False
+463,,,primary,Bwari,1,0.005,0.01,True,False,True
+464,,,primary,Bwari,1,0.05,0.1,True,False,True
+465,,,primary,Bwari,1,0.025,0.05,True,False,False
+466,,,primary,Bwari,1,0.03,0.06,True,False,False
+467,,,primary,Bwari,1,0.105,0.21,True,False,True
+468,Nyanya-Karshi Road,,primary,AMAC,6,0.199,0.398,True,True,True
+469,Nyanya-Karshi Road,,primary,AMAC,2,0.51,1.02,True,False,False
+470,Nyanya-Karshi Road,,primary,AMAC,4,0.245,0.49,True,False,True
+471,Nyanya-Karshi Road,,primary,AMAC,1,0.005,0.01,True,False,False
+472,Nyanya-Karshi Road,,primary,AMAC,2,0.235,0.47,True,False,True
+473,Nyanya-Karshi Road,,primary,AMAC,4,0.195,0.39,True,False,True
+474,Nyanya-Karshi Road,,primary,AMAC,3,0.51,1.02,True,False,True
+475,Nyanya-Karshi Road,,primary,AMAC,3,0.32,0.64,True,False,True
+476,Nyanya-Karshi Road,,primary,AMAC,1,0.02,0.04,True,False,False
+477,Nyanya-Karshi Road,,primary,AMAC,2,0.345,0.69,True,False,True
+478,Nyanya-Karshi Road,,primary,AMAC,2,0.54,1.08,True,False,True
+479,Nyanya-Karshi Road,,primary,AMAC,2,0.105,0.21,True,False,True
+480,,,trunk,AMAC,1,0.079,0.119,True,False,False
+481,,,trunk,AMAC,1,0.04,0.079,True,False,False
+482,,,trunk,AMAC,1,0.03,0.059,True,False,False
+483,,,trunk,Bwari,1,0.094,0.188,True,False,True
+484,,,trunk,Bwari,1,0.089,0.168,True,False,True
+485,,,trunk,Bwari,1,0.235,0.323,True,False,True
+486,,,trunk,AMAC,1,0.136,0.233,True,False,True
+487,Indepedence Avenue,,primary,AMAC,1,0.042,0.084,True,False,False
+488,Independence Avenue,,primary,AMAC,2,0.01,0.02,True,False,False
+489,,,primary,AMAC,1,0.03,0.059,True,False,False
+490,,,primary,AMAC,1,0.035,0.069,True,False,False
+491,,,primary,AMAC,1,0.04,0.07,True,False,True
+492,,,primary,AMAC,1,0.054,0.054,False,False,False
+493,,,primary,AMAC,1,0.086,0.086,False,True,True
+494,,,trunk,AMAC,1,0.019,0.019,False,False,False
+495,,,primary,AMAC,1,0.052,0.061,False,False,False
+496,,,primary,AMAC,1,0.036,0.036,False,False,False
+497,,,trunk,Gwagwalada,1,0.104,0.209,True,False,True
+498,,,trunk,Gwagwalada,1,0.08,0.159,True,False,False
+499,,,trunk,Gwagwalada,1,0.155,0.309,True,False,True
+500,,,trunk,Gwagwalada,1,0.01,0.02,True,False,False
+501,,,trunk,AMAC,1,0.009,0.018,True,False,False
+502,,,trunk,Gwagwalada,1,0.03,0.06,True,False,False
+503,,A124,trunk,Gwagwalada,3,0.225,0.45,True,False,True
+504,Umaru Musa Yar'Adua Expressway,,trunk,AMAC,1,0.01,0.02,True,False,False
+505,,,trunk,AMAC,1,0.029,0.029,False,False,False
+506,,,trunk,AMAC,1,0.037,0.037,False,False,False
+507,,,trunk,AMAC,1,0.097,0.097,False,False,False
+508,,,trunk,AMAC,1,0.14,0.17,False,False,True
+509,,,trunk,AMAC,1,0.202,0.256,False,False,True
+510,,,trunk,AMAC,1,0.134,0.159,False,False,False
+511,,,trunk,AMAC,1,0.029,0.058,True,False,True
+512,,,primary,AMAC,1,0.013,0.026,True,False,False
+513,,,primary,AMAC,1,0.004,0.009,True,True,False
+514,,,primary,AMAC,1,0.083,0.166,True,False,True
+515,,,primary,AMAC,1,0.085,0.17,True,False,True
+516,,,trunk,AMAC,1,0.02,0.04,True,False,False
+517,,,primary,AMAC,1,0.016,0.032,True,True,False
+518,,,primary,AMAC,1,0.038,0.075,True,True,True
+519,Abuja-Keffi Expressway,,primary,AMAC,6,0.288,0.576,True,False,True
+520,,,trunk,AMAC,1,0.02,0.02,False,False,False
+521,,,trunk,AMAC,1,0.228,0.457,True,False,True
+522,,,trunk,AMAC,1,0.004,0.009,True,False,False
+523,,,trunk,AMAC,1,0.015,0.03,True,False,False
+524,,,trunk,AMAC,1,0.113,0.122,False,False,False
+525,,,trunk,Bwari,1,0.024,0.047,True,False,True
+526,,,trunk,Gwagwalada,1,0.2,0.4,True,False,True
+527,,,trunk,Gwagwalada,1,0.115,0.23,True,False,True
+528,,,trunk,Gwagwalada,1,0.09,0.18,True,False,False
+529,,,trunk,Gwagwalada,1,0.025,0.05,True,False,False
+530,,,primary,AMAC,1,0.379,0.379,False,False,True
+531,,,primary,AMAC,1,0.379,0.379,False,False,True
+532,,,trunk,AMAC,1,0.01,0.02,True,False,False
+533,,,primary,Bwari,1,0.035,0.07,True,False,False
+534,,,primary,Bwari,1,0.03,0.06,True,False,False
+535,,,primary,Bwari,1,0.03,0.059,True,False,False
+536,,,primary,Bwari,1,0.04,0.079,True,False,False
+537,,,primary,AMAC,1,0.369,0.369,False,False,True
+538,,,primary,AMAC,1,0.1,0.1,False,False,False
+539,,,primary,AMAC,1,0.072,0.072,False,True,True
+540,,,primary,AMAC,1,0.018,0.027,True,False,False
+541,Sani Abacha Way South,,trunk,AMAC,1,0.399,0.499,False,False,True
+542,,,primary,AMAC,1,0.11,0.11,False,False,False
+543,,,trunk,AMAC,1,0.05,0.099,True,False,True
+544,,,primary,AMAC,1,0.009,0.009,False,False,False
+545,,,primary,AMAC,1,0.32,0.32,False,False,True
+546,,,trunk,AMAC,1,0.02,0.039,True,False,True
+547,,,trunk,AMAC,1,0.053,0.106,True,False,True
+548,,,trunk,Gwagwalada,1,0.019,0.019,False,False,True
+549,,,trunk,Bwari,1,0.188,0.247,False,False,True
+550,,,trunk,AMAC,1,0.039,0.078,True,False,True
+551,,,trunk,AMAC,1,0.022,0.044,True,False,False
+552,Sani Abacha Way North,,trunk,AMAC,1,0.304,0.398,False,False,True
+553,,,trunk,AMAC,1,0.029,0.057,True,False,False
+554,Shehu Yar'Adua Way,,trunk,AMAC,1,0.029,0.059,True,True,False
+555,,,trunk,AMAC,1,0.009,0.019,True,False,False
+556,,,trunk,AMAC,1,0.089,0.089,False,False,False
+557,,,primary,AMAC,1,0.138,0.138,False,False,False
+558,Nyanya-Karshi Road,,primary,AMAC,1,0.005,0.01,True,False,False
+559,,,primary,AMAC,1,0.168,0.168,False,False,True
+560,,,primary,AMAC,1,0.109,0.109,False,False,False
+561,,,trunk,Abaji,1,0.07,0.139,True,True,True
+562,,,trunk,AMAC,1,0.045,0.063,True,False,False
+563,Murtala Mohammed Expressway,,trunk,AMAC,1,0.03,0.06,True,False,False
+564,Murtala Mohammed Expressway,,primary,AMAC,1,0.5,0.5,False,False,True
+565,,,trunk,AMAC,1,0.03,0.059,True,False,False
+566,,,trunk,AMAC,1,0.022,0.044,True,False,False
+567,,,trunk,AMAC,1,0.035,0.07,True,False,False
+568,Goodluck Ebele Jonathan Expressway,,primary,AMAC,1,0.015,0.03,True,False,True
+569,,,trunk,AMAC,1,0.095,0.191,True,False,False
+570,,,trunk,AMAC,1,0.037,0.074,True,False,True
+571,Nyanya-Karshi Road,,primary,AMAC,2,0.105,0.21,True,False,False
+572,,,trunk,AMAC,1,0.005,0.01,True,False,True
+573,,,trunk,AMAC,1,0.051,0.102,True,False,False
+574,,,primary,AMAC,1,0.059,0.059,False,False,True
+575,,,trunk,AMAC,1,0.014,0.028,True,False,False
+576,,,trunk,AMAC,1,0.019,0.039,True,False,False
+577,,,trunk,AMAC,1,0.05,0.1,True,False,True
+578,,,trunk,AMAC,1,0.009,0.018,True,False,True
+579,,,primary,Bwari,1,0.004,0.009,True,False,False
+580,,,trunk,AMAC,1,0.004,0.009,True,False,False
+581,Sani Abacha Way,,trunk,AMAC,1,0.004,0.009,True,True,True
+582,,,trunk,Abaji,1,0.016,0.016,False,False,False
+583,,,primary,Kwali,1,0.12,0.12,False,False,True
+584,,,primary,Kwali,1,0.42,0.42,False,False,True
+585,,,primary,Kwali,1,0.33,0.33,False,False,True
+586,,,primary,Kwali,1,0.18,0.18,False,False,True
+587,,,primary,Kwali,1,0.08,0.08,False,False,True
+588,,,primary,Kwali,1,0.18,0.18,False,False,False
+589,,,primary,Kwali,1,0.1,0.1,False,False,False
+590,,,primary,Kwali,1,0.31,0.31,False,False,True
+591,,,primary,Kwali,1,0.11,0.11,False,False,False
+592,,,primary,Kwali,1,0.11,0.11,False,False,False
+593,,,primary,Kwali,1,0.12,0.12,False,False,False
+594,,,primary,Kwali,1,0.2,0.2,False,False,True
+595,,,primary,Kwali,1,0.1,0.1,False,False,True
+596,,,primary,Kwali,1,0.13,0.13,False,False,False
+597,,,primary,Kwali,1,0.24,0.24,False,False,True
+598,,,primary,Kwali,1,0.03,0.03,False,False,False
+599,,,primary,Kwali,1,0.22,0.22,False,False,True
+600,,,primary,Kwali,1,0.22,0.22,False,False,True
+601,,,primary,Kwali,1,0.06,0.06,False,False,True
+602,,,primary,Kuje,1,0.25,0.25,False,False,True
+603,,,primary,Kuje,1,0.11,0.11,False,False,False
+604,,,primary,Kuje,1,0.31,0.31,False,False,True
+605,,,primary,Kuje,1,0.1,0.1,False,False,False
+606,,,primary,Kuje,1,0.5,0.5,False,False,True
+607,,,primary,Kuje,1,0.29,0.29,False,False,False
+608,,,primary,Kuje,1,1.52,1.52,False,False,True
+609,,,primary,Kuje,1,0.41,0.41,False,False,True
+610,,,primary,Kuje,1,0.16,0.16,False,False,False
+611,,,primary,Kuje,1,0.31,0.31,False,False,False
+612,,,primary,Kuje,1,0.03,0.03,False,False,False
+613,,,primary,Kuje,1,0.3,0.3,False,False,True
+614,,,primary,Kuje,1,0.02,0.02,False,False,False
+615,,,primary,Kuje,1,0.17,0.17,False,False,True
+616,,,primary,Kuje,1,0.34,0.34,False,False,True
+617,,,primary,AMAC,1,0.08,0.08,False,False,False
+618,,,primary,Kuje,1,0.1,0.1,False,False,True
+619,,,primary,Kuje,1,0.07,0.07,False,False,False
+620,,,primary,Kuje,1,0.22,0.22,False,False,True
+621,,,primary,Kuje,1,0.34,0.34,False,False,True
+622,,,primary,Kuje,1,0.41,0.41,False,False,True
+623,,,primary,Kuje,1,0.09,0.09,False,False,False
+624,,,primary,Kuje,1,0.09,0.09,False,False,False
+625,,,primary,Kuje,1,0.22,0.22,False,False,False
+626,,,primary,Kuje,1,0.05,0.05,False,False,False
+627,,,primary,Kuje,1,0.1,0.1,False,False,False
+628,,,primary,Kuje,1,0.03,0.03,False,False,False
+629,,,primary,Kuje,1,0.1,0.1,False,False,False
+630,,,primary,Kuje,1,0.03,0.03,False,False,False
+631,,,primary,Kuje,1,0.06,0.06,False,False,True
+632,,,primary,Kuje,1,0.03,0.03,False,False,False
+633,,,primary,Kuje,1,0.16,0.16,False,False,True
+634,Abaji to Nassarawa Road,F124,primary,Kuje,2,0.178,0.178,False,True,True
+635,,,primary,AMAC,1,0.048,0.048,False,False,False
+636,,,primary,AMAC,1,0.314,0.402,False,False,True
+637,,,trunk,AMAC,1,0.069,0.129,True,False,False
+638,,,trunk,AMAC,1,0.025,0.05,True,False,False
+639,,,trunk,AMAC,1,0.02,0.04,True,False,False
+640,,,trunk,AMAC,1,0.015,0.03,True,False,False
+641,,,trunk,AMAC,1,0.025,0.05,True,False,False
+642,,,trunk,AMAC,1,0.068,0.137,True,False,True
+643,,,trunk,AMAC,1,0.036,0.072,True,False,False
+644,,,trunk,AMAC,1,0.019,0.039,True,False,False
+645,,A2,trunk,Kwali,4,0.63,1.259,True,False,True
+646,,A2,trunk,Kwali,3,0.11,0.22,True,False,False
+647,,A2,trunk,Kwali,1,0.03,0.06,True,False,False
+648,,,trunk,Kwali,1,0.018,0.018,False,False,True
+649,,,trunk,AMAC,1,0.048,0.095,True,False,False
+650,,,trunk,AMAC,1,0.045,0.091,True,False,True
+651,,,trunk,AMAC,1,0.037,0.073,True,False,False
+652,,,primary,AMAC,1,0.158,0.158,False,False,False
+653,,,primary,AMAC,1,0.109,0.109,False,False,True

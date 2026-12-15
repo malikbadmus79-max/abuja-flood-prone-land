@@ -236,10 +236,10 @@ Phase 3 reuses files already listed above. The terms that apply to its outputs:
 ### 14b. OpenStreetMap roads (section 8)
 | | |
 |---|---|
-| **Used for** | Road km in flood zones (`exposure_roads_km.csv`) and trunk / primary stretches in flood zones (`exposure_major_roads_flood.geojson`) |
+| **Used for** | Road km in flood zones (`exposure_roads_km.csv`) and major road sections crossing flood-prone terrain (`exposure_major_road_sections.csv`: name, ref, class, council, km; no geometry) |
 | **Licence** | Open Database License (ODbL) 1.0. https://opendatacommons.org/licenses/odbl/1-0/ |
-| **Attribution (required)** | "© OpenStreetMap contributors", with a link to https://www.openstreetmap.org/copyright, on every map, figure and web page that shows these data. Every Phase 3 road figure carries it, and every GeoJSON feature has a `source` field with it. |
-| **Share-alike** | `exposure_major_roads_flood.geojson` is a Derivative Database of OSM: it may be shared only under ODbL 1.0. The road-km tables are summary statistics (a Produced Work); credit OSM there too. |
+| **Attribution (required)** | "© OpenStreetMap contributors", with a link to https://www.openstreetmap.org/copyright, on every map, figure and web page that shows these data. Every Phase 3 road figure carries it. |
+| **Share-alike (Phase 3b)** | A GeoJSON joining OSM road geometry (ODbL, share-alike) to flood scores (FABDEM-derived, CC BY-NC-SA 4.0) would carry two incompatible share-alike terms. The first-release `exposure_major_roads_flood.geojson` has therefore been **removed from the repository**; the section geometry is written only locally to `data/interim/roads/major_road_sections_flood.geojson` (git-ignored) and is not published. The road-km and section tables are summary statistics (a Produced Work of OSM): credit OSM, and see 16b for the flood columns. |
 | **Snapshot** | HOT Raw Data API, 13 Dec 2026 |
 
 ### 14c. Population (sections 4 and 13b)
@@ -359,7 +359,35 @@ reports (centroid of the facilities named after the village). Credit as in 14a.
 | **Licence** | Copernicus Sentinel data terms: free, full and open; attribution "Contains modified Copernicus Sentinel data 2026". |
 | **Used** | Two scenes of tile 32PKQ (12 Dec 2026 and 28 Oct 2026), ward window only (`data/interim/kutunku/`, git-ignored); `figures/phase4/kutunku_check.jpg`. |
 
-## 16. Planned, not yet downloaded
+## 16. Phase 3b additions (peer-review revisions)
+
+### 16a. OpenStreetMap protected areas
+| | |
+|---|---|
+| **Dataset** | OSM polygons tagged `boundary=protected_area`, `boundary=national_park` or `leisure=nature_reserve` in the FCT + 5 km, HOT Raw Data API snapshot (same service as section 8). |
+| **Licence** | ODbL 1.0, "© OpenStreetMap contributors" |
+| **Used for** | Excluding protected land from the "developable land" denominator (`src/s38_growth_variants.py`). OSM maps only 0.1 km² inside the FCT, so the effect is negligible (`growth_variants_masks.csv`). |
+| **Files** | `data/raw/places/osm_protected_fct.zip`, `data/interim/places/osm_protected_fct.gpkg` (git-ignored) |
+
+### 16b. Licence of flood-derived outputs
+The flood v2 zones and scores are derived from FABDEM V1-2 (**CC BY-NC-SA 4.0**, section 12b). **All flood-derived
+outputs inherit CC BY-NC-SA 4.0**: non-commercial use only, with attribution, and adaptations under the same licence.
+This covers:
+- every flood column of `data/processed/` tables: `growth_*`, `exposure_*` (people, **ward rows**, facilities, the named
+  facility list, roads km, **major road sections**), `heat_elev_flood_dependence.csv`, `validation/*`, `flood_*`;
+- every figure that shows flood zones or flood-based counts (`figures/phase1b`–`phase4`);
+- any GeoJSON or web layer carrying flood scores (such as the local road sections file), which is why no such file is
+  published.
+Where a table also carries a share-alike term from another source (GRID3 wards: CC BY-SA 4.0; OSM: ODbL), the outputs are
+kept as summary tables and the stricter non-commercial share-alike terms of FABDEM apply to the flood columns. Heat-only
+and growth-only outputs (no flood column) keep the terms of their own sources.
+
+### 16c. Literature page reference
+Mahmoud et al. (2016), section 10 above: the statement that more vegetation in 2001 reflects "annual variation (in 2001
+comparatively high precipitation values were recorded) and increasing precipitation trends after the 1980 drought
+period" is on **p. 18** of the open-access PDF in `docs/literature/`.
+
+## 17. Planned, not yet downloaded
 - 2026 FCT budget and Ecological Fund figures (context only).
 
 ---
@@ -392,6 +420,7 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | Literature: Zenodo 24742574 (CC BY 4.0) | 1 | 15.8 | 2026-12-13 | — |
 | OSM named points and polygons via HOT Raw Data API (name=*, FCT+5km polygon) | 1 | 0.3 | 2026-12-14 | 14 Dec 2026 |
 | OSM places via HOT Raw Data API (place=* points/polygons, landuse=residential polygons) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
+| OSM protected areas via HOT Raw Data API (boundary=protected_area/national_park, leisure=nature_reserve) | 1 | 0.0 | 2026-12-15 | 15 Dec 2026 |
 | OSM roads via HOT Raw Data API (highway=* lines, FCT+5km polygon) | 1 | 7.3 | 2026-12-13 | 13 Dec 2026 |
 | OSM waterways via HOT Raw Data API (waterway=* lines, FCT+5km polygon) | 1 | 0.2 | 2026-12-13 | 13 Dec 2026 |
 | Sentinel-2 L2A S2B_MSIL2A_20261212T095329_R079_T32PKQ_20261212T122116 (Kutunku window, Planetary Computer) | 1 | 7.0 | 2026-12-14 | — |
@@ -401,5 +430,5 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | WorldPop Global2 R2025A NGA constrained 2025 | 1 | 157.0 | 2026-12-13 | 08 Aug 2025 |
 | geoBoundaries NGA ADM1 (NGA-ADM1-27671186) | 1 | 2.3 | 2026-12-13 | — |
 | geoBoundaries NGA ADM2 (NGA-ADM2-84004449) | 1 | 9.4 | 2026-12-13 | — |
-| **Total** | 85 | 1026.1 | | |
+| **Total** | 86 | 1026.1 | | |
 <!-- FILES:END -->

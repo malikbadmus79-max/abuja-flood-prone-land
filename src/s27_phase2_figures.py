@@ -91,7 +91,7 @@ def fig_ratio():
         x = np.arange(len(eras))
         ax.axhline(1, color=INK2, lw=0.8, ls="--")
         ax.vlines(x, g.ratio_min, g.ratio_max, color=BLUE, lw=2, alpha=0.45)
-        filled = g.robust.values
+        filled = g.consistent_direction.values
         ax.scatter(x[filled], g.ratio_central.values[filled], s=46, color=BLUE, zorder=3)
         ax.scatter(x[~filled], g.ratio_central.values[~filled], s=46, facecolor="white", edgecolor=BLUE, lw=1.6, zorder=3)
         ax.set_xticks(x, [e.replace("c.", "").replace("–", "–\n") for e in eras], fontsize=7)
@@ -103,8 +103,8 @@ def fig_ratio():
     axes.flat[0].set_ylabel("growth-into-risk ratio\n(share of new built-up in flood zones ÷ share of all land)")
     ax = axes.flat[7]
     ax.axis("off")
-    ax.text(0, 0.98, "● central (10 % built, flood v2 central),\n    direction robust across 9 variants", fontsize=7.5, color=INK, va="top")
-    ax.text(0, 0.70, "○ central, direction NOT robust", fontsize=7.5, color=INK, va="top")
+    ax.text(0, 0.98, "● central (10 % built, flood v2 central),\n    consistent direction across 9 variants", fontsize=7.5, color=INK, va="top")
+    ax.text(0, 0.70, "○ central, direction not consistent", fontsize=7.5, color=INK, va="top")
     ax.text(0, 0.50, "│ range across built-up 5/10/20 %\n   × flood v2 low/central/high", fontsize=7.5, color=INK, va="top")
     ax.text(0, 0.22, "- - ratio = 1: new building on flood-prone\n    land in proportion to the land", fontsize=7.5, color=INK, va="top")
     note(fig, "GHS-BUILT-S R2023A (2025 projected) and flood score v2; data in data/processed/growth_into_risk_ratio.csv.")

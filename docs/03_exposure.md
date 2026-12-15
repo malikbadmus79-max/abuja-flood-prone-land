@@ -20,7 +20,8 @@ up to the FCT exactly.
 **People (2025).** GHS-POP R2023A 2025 (a **projection**, labelled "projected" throughout) and WorldPop R2025A 2025,
 both on the 100 m grid with sum-preserving resampling and rescaled to the source FCT total (Phase 2 files). The two
 products disagree strongly on the FCT total (3,393k vs 5,170k), so both are shown side by side.
-- People in flood zones = Σ population × flood score (fractional, as in Phase 2).
+- *Estimated people living on flood-prone terrain* ("people in flood zones" in table headings) = Σ population × flood
+  score (fractional, as in Phase 2). This is a terrain-based estimate, not a count of people flooded.
 - People in heat hotspots = Σ population in hotspot cells.
 - People in both = Σ population × flood score × hotspot (central flood, top-20 % heat).
 
@@ -37,18 +38,25 @@ service, track. Excluded (460 km): construction, corridor, footway, path, pedest
 flood zones (cells with score ≥ 0.5 among settled cells of the same unit), and checked against the share of **people**
 living in flood-zone cells (both products). Ratio > 1 = services more exposed than where people live.
 
-**Robustness rule.** A result is *robust* only if its direction (above / below the reference) is the same for all
-three flood variants **and** both population products (for heat: all three hotspot thresholds and both products).
-- People: reference = the FCT-wide share for the same product and variant.
-- Facilities: reference = the settled-land share and the people share (both products), for all three variants.
-Non-robust results are reported as "mixed".
+**Consistent direction, materiality and tests (Phase 3b).** The first release called a result "robust" when all
+variants agreed on its direction. That rule is now named *consistent direction*: the direction (above / below the
+reference) is the same for all three flood variants **and** both population products (for heat: all three hotspot
+thresholds and both products); otherwise "mixed". Agreement alone does not make a difference meaningful, so:
+- *Material*: every ratio (unit share / reference share) lies outside the band 0.9–1.1, on the same side.
+- *Facilities*: an exact binomial test of the central share against the settled-land share, with Benjamini–Hochberg
+  FDR q-values across **all 90 tests** in the family (45 groups × flood and heat), and
+  Benjamini–Yekutieli false-coverage-rate (FCR) intervals (Wilson, level 0.9889).
+- *Status* of a facility group: **finding** = consistent direction AND q < 0.05 AND the FCR interval excludes the
+  baseline; groups with n < 30 are *indicative only* whatever the test says; otherwise *no finding*.
+- People: reference = the FCT-wide share for the same product and variant. Facilities: reference = the settled-land
+  share (the people share for both products is kept in the CSV as a cross-check).
 
 ## 1. People
 
 Totals check: GHS-POP 3,393k, WorldPop 5,170k; councils and wards each sum to the FCT total
 (`exposure_people_totals_check.csv`).
 
-### In flood zones (central; low–high flood variant in brackets)
+### Estimated people living on flood-prone terrain (central; low–high flood variant in brackets)
 | unit | GHS-POP: people (low–high) | GHS-POP: share | WorldPop: people (low–high) | WorldPop: share |
 |---|---|---|---|---|
 | FCT | 769k (337k–1,599k) | 22.7 % | 1,188k (565k–2,376k) | 23.0 % |
@@ -58,6 +66,12 @@ Totals check: GHS-POP 3,393k, WorldPop 5,170k; councils and wards each sum to th
 | Kuje | 52k (21k–122k) | 16.6 % | 65k (32k–136k) | 20.0 % |
 | Kwali | 88k (39k–160k) | 37.9 % | 75k (39k–130k) | 38.0 % |
 | Abaji | 36k (17k–67k) | 25.2 % | 37k (19k–65k) | 28.2 % |
+
+**Two flood shares.** The shares in this table are *fractional* (Σ population × score / population: FCT
+22.7 % GHS-POP, 23.0 % WorldPop). The share of people living in cells with
+score **≥ 0.5** (the zone used for facilities and in section 4) is lower: 17.9 %
+(GHS-POP) / 18.6 % (WorldPop) (`exposure_baselines.csv`). Quote which one is meant.
+The high variant (HAND ≤ 10 m) is an upper bound, not a headline.
 
 ### In heat hotspots (top 20 % of settled cells; top 10 %–top 30 % in brackets)
 | unit | GHS-POP: people (top 10–30 %) | GHS-POP: share | WorldPop: people (top 10–30 %) | WorldPop: share |
@@ -86,49 +100,53 @@ Totals check: GHS-POP 3,393k, WorldPop 5,170k; councils and wards each sum to th
 | Kwali | 51k (22k–91k) | 21.9 % | 35k (18k–58k) | 17.9 % |
 | Abaji | 13k (5.2k–28k) | 9.1 % | 7.2k (2.8k–15k) | 5.5 % |
 
-### Robustness: council share compared with the FCT-wide share
-| council | flood vs FCT share | heat vs FCT share | both vs FCT share | flood share range |
-|---|---|---|---|---|
-| AMAC | **below** (robust) | **below** (robust) | **below** (robust) | 8.0 %–43.5 % |
-| Bwari | **below** (robust) | mixed | mixed | 8.6 %–43.3 % |
-| Gwagwalada | **above** (robust) | **above** (robust) | **above** (robust) | 15.6 %–61.4 % |
-| Kuje | **below** (robust) | **below** (robust) | **below** (robust) | 6.6 %–42.0 % |
-| Kwali | **above** (robust) | **above** (robust) | **above** (robust) | 16.8 %–68.7 % |
-| Abaji | mixed | mixed | mixed | 12.0 %–49.4 % |
+### Council share compared with the FCT-wide share (direction across all variants; ratio range in brackets)
+| council | flood vs FCT share (ratio range) | heat vs FCT share (ratio range) | both vs FCT share (ratio range) |
+|---|---|---|---|
+| AMAC | below (consistent, not material) (0.81–0.95) | **below** (consistent, material) (0.21–0.73) | **below** (consistent, material) (0.12–0.41) |
+| Bwari | below (consistent, not material) (0.87–0.94) | mixed (0.96–1.30) | mixed (0.46–1.08) |
+| Gwagwalada | **above** (consistent, material) (1.30–1.95) | **above** (consistent, material) (2.12–4.21) | **above** (consistent, material) (3.08–6.01) |
+| Kuje | below (consistent, not material) (0.67–0.92) | **below** (consistent, material) (0.26–0.87) | **below** (consistent, material) (0.20–0.54) |
+| Kwali | **above** (consistent, material) (1.43–1.79) | **above** (consistent, material) (1.57–2.40) | **above** (consistent, material) (2.82–4.20) |
+| Abaji | mixed (0.99–1.35) | mixed (0.83–1.70) | mixed (0.95–1.38) |
 
-- **Gwagwalada and Kwali** are robustly above the FCT share for flood, heat and both. Together they hold
+- **Gwagwalada and Kwali** are above the FCT share for flood, heat and both, consistently and materially (every ratio
+  above 1.1). Heat here is the original hotspot definition; section 5 shows how much of it is low ground. Together they hold
   73 % (GHS-POP) / 61 % (WorldPop) of all people in both hazards, with
   22 % /
   14 % of the FCT population.
 - **AMAC** has the most people in flood zones (321k
-  GHS-POP, 633k WorldPop) but is robustly *below*
-  the FCT share for flood, heat and both. Large numbers there come from population size, not from a high share.
+  GHS-POP, 633k WorldPop) but is consistently
+  *below* the FCT share for flood (not material: ratios 0.81–0.95),
+  heat and both. Large numbers there come from population size, not from a high share.
 - The two products differ most in AMAC and Bwari (WorldPop nearly double), but the **shares** agree closely, so
   the directions above hold under both.
 
 ### Wards
 | wards (of 62) | flood | heat | both |
 |---|---|---|---|
-| robustly above the FCT share | 16 | 15 | 16 |
-| robustly below | 31 | 32 | 39 |
-| mixed (not robust) | 15 | 15 | 7 |
+| consistently above the FCT share | 16 | 15 | 16 |
+| consistently below | 31 | 32 | 39 |
+| mixed (direction not consistent) | 15 | 15 | 7 |
+| of the consistent ones: material (all ratios outside 0.9–1.1) | 29 | 42 | 52 |
 
 Wards with the most people in flood zones (central; ranked by GHS-POP):
-| ward | council | GHS-POP: people in flood (share) | WorldPop: people in flood (share) | robust vs FCT |
+| ward | council | GHS-POP: people in flood (share) | WorldPop: people in flood (share) | direction vs FCT |
 |---|---|---|---|---|
 | Gwarinpa | AMAC | 82k (20.9 %) | 149k (22.4 %) | mixed |
-| Kutunku | Gwagwalada | 63k (39.1 %) | 48k (49.8 %) | above |
-| Kabusa | AMAC | 54k (18.5 %) | 104k (18.6 %) | below |
-| Garki 1 | AMAC | 39k (19.6 %) | 65k (20.2 %) | below |
-| City Center 1 | AMAC | 38k (19.0 %) | 64k (21.6 %) | below |
-| Wuse | AMAC | 33k (18.9 %) | 45k (20.8 %) | below |
-| Kwali | Kwali | 32k (49.7 %) | 19k (47.8 %) | above |
-| Dutse | Bwari | 31k (17.8 %) | 58k (19.5 %) | below |
+| Kutunku | Gwagwalada | 63k (39.1 %) | 48k (49.8 %) | **above** (consistent, material) |
+| Kabusa | AMAC | 54k (18.5 %) | 104k (18.6 %) | below (consistent, not material) |
+| Garki 1 | AMAC | 39k (19.6 %) | 65k (20.2 %) | below (consistent, not material) |
+| City Center 1 | AMAC | 38k (19.0 %) | 64k (21.6 %) | below (consistent, not material) |
+| Wuse | AMAC | 33k (18.9 %) | 45k (20.8 %) | below (consistent, not material) |
+| Kwali | Kwali | 32k (49.7 %) | 19k (47.8 %) | **above** (consistent, material) |
+| Dutse | Bwari | 31k (17.8 %) | 58k (19.5 %) | **below** (consistent, material) |
 
-Wards robustly above the FCT flood share: Gui (AMAC), Alu Mamagi (Abaji), Gurdi (Abaji), North East (Abaji), Usuma (Bwari), Central-Gwa (Gwagwalada), Dobi (Gwagwalada), Gwako (Gwagwalada), Kutunku (Gwagwalada), Paiko (Gwagwalada), Dafa (Kwali), Kinlakwa (Kwali), Kundu 1 (Kwali), Kwali (Kwali), Pai (Kwali), Yangoji (Kwali).
+Wards consistently and materially above the FCT flood share: Gurdi (Abaji), Usuma (Bwari), Central-Gwa (Gwagwalada), Dobi (Gwagwalada), Gwako (Gwagwalada), Kutunku (Gwagwalada), Paiko (Gwagwalada), Dafa (Kwali), Kinlakwa (Kwali), Kundu 1 (Kwali), Kwali (Kwali), Pai (Kwali), Yangoji (Kwali).
 
-**Kutunku** (Gwagwalada town) stands out. 39 % (GHS-POP) /
-50 % (WorldPop) of its people are in flood zones, and most of them are also in heat hotspots:
+**Kutunku** (Gwagwalada town) stands out. On the cautious (low) flood variant, 19 %
+(GHS-POP) / 32 % (WorldPop) of its people live on flood-prone terrain (central
+39 % / 50 %); and most of them are also in heat hotspots:
 56k of 63k (GHS-POP). It holds
 25 % of everyone in both hazards in the FCT.
 
@@ -171,7 +189,61 @@ that differs from the council polygon they fall in. They are kept and assigned b
 The 100 m buffer variant roughly doubles the counts: the flood zone is a fine network of valleys and pluvial cells, and
 many facilities sit within one cell of it. The point rule is the headline; the buffer is an upper bound on "near a
 flood zone". 80 % of schools and 77 % of
-health facilities sit in a settled cell (only those can be in a heat hotspot).
+health facilities sit in a settled cell. Only those can be in a heat hotspot, so heat shares use them as the
+denominator (section 4).
+
+Facilities outside settled cells (GHS-BUILT-S 2020 < 1,000 m² per 100 m cell), by council:
+| unit | group | n | in a settled cell | outside settled cells | share outside |
+|---|---|---|---|---|---|
+| FCT | all schools | 1234 | 992 | 242 | 20 % |
+| FCT | all health facilities | 676 | 522 | 154 | 23 % |
+| AMAC | all schools | 390 | 359 | 31 | 8 % |
+| AMAC | all health facilities | 256 | 234 | 22 | 9 % |
+| Abaji | all schools | 104 | 67 | 37 | 36 % |
+| Abaji | all health facilities | 58 | 34 | 24 | 41 % |
+| Bwari | all schools | 316 | 286 | 30 | 9 % |
+| Bwari | all health facilities | 121 | 104 | 17 | 14 % |
+| Gwagwalada | all schools | 171 | 135 | 36 | 21 % |
+| Gwagwalada | all health facilities | 87 | 64 | 23 | 26 % |
+| Kuje | all schools | 107 | 55 | 52 | 49 % |
+| Kuje | all health facilities | 81 | 49 | 32 | 40 % |
+| Kwali | all schools | 146 | 90 | 56 | 38 % |
+| Kwali | all health facilities | 73 | 37 | 36 | 49 % |
+
+The rural councils have many facilities outside the settled mask (village schools and clinics in sparse settlement
+that the 2020 built-up layer does not reach). Dividing their hotspot counts by *all* facilities would understate
+their heat share.
+
+### Positional uncertainty: jitter test
+Each point is moved 50 m or 100 m in a random direction (200 repetitions) and the flood flag (central, point rule)
+is recomputed:
+| unit | group | n | in flood (central) | 50 m: 95 % range | 50 m: flags changed | 100 m: 95 % range | 100 m: flags changed |
+|---|---|---|---|---|---|---|---|
+| FCT | all schools | 1234 | 182 | 170–192 | 5.1 % | 176–209 | 9.4 % |
+| FCT | all health facilities | 676 | 124 | 114–132 | 6.0 % | 118–141 | 10.1 % |
+| AMAC | all schools | 390 | 31 | 22–35 | 4.5 % | 24–39 | 7.7 % |
+| AMAC | all health facilities | 256 | 35 | 29–40 | 6.6 % | 29–43 | 10.4 % |
+| Abaji | all schools | 104 | 21 | 18–25 | 6.2 % | 18–27 | 11.2 % |
+| Abaji | all health facilities | 58 | 18 | 14–19 | 5.0 % | 13–20 | 9.3 % |
+| Bwari | all schools | 316 | 45 | 40–53 | 5.2 % | 41–58 | 9.3 % |
+| Bwari | all health facilities | 121 | 14 | 12–18 | 3.6 % | 11–20 | 6.2 % |
+| Gwagwalada | all schools | 171 | 33 | 29–37 | 5.7 % | 28–41 | 10.7 % |
+| Gwagwalada | all health facilities | 87 | 28 | 25–34 | 8.8 % | 24–34 | 12.8 % |
+| Kuje | all schools | 107 | 9 | 7–13 | 4.2 % | 7–16 | 7.9 % |
+| Kuje | all health facilities | 81 | 6 | 5–10 | 4.2 % | 5–14 | 8.1 % |
+| Kwali | all schools | 146 | 43 | 37–46 | 5.7 % | 35–48 | 12.7 % |
+| Kwali | all health facilities | 73 | 23 | 18–24 | 7.1 % | 17–28 | 14.9 % |
+
+At FCT level 5 %–6 % of flags change at 50 m and
+9 %–10 % at 100 m, but they change in both directions,
+so totals stay close to the original. Single named facilities near a zone edge are uncertain; group shares are stable.
+
+### Coverage of the school dataset
+Schools per 10,000 people (GHS-POP / WorldPop): FCT 3.6 / 2.4, AMAC 2.4 / 1.3, Bwari 6.1 / 3.4, Gwagwalada 3.3 / 3.4, Kuje 3.4 / 3.3, Kwali 6.3 / 7.4, Abaji 7.2 / 7.9
+(`exposure_facilities_coverage.csv`). AMAC has about a third of the rate of Abaji or Kwali. A city with more people
+per school is plausible, but a gap this large more likely means the dataset misses many city schools (for example
+private ones, which this project cannot check). School results for AMAC (and the FCT, which AMAC dominates) describe
+the schools in the dataset, not all schools.
 
 ### By council (point rule)
 | council | schools: n | health: n | schools: flood (low/central/high) | health: flood (low/central/high) | schools: heat | health: heat | schools: both | health: both |
@@ -208,37 +280,44 @@ all three variants and the heat flag). Of these, 133 are also in the low variant
 | Kwali | 13.5 | 3.3 | 3.5 | 183.7 | 25.3 % (11.3 %–55.8 %) |
 | Abaji | 9.8 | 0.4 | 1.4 | 114.3 | 24.1 % (12.4 %–45.9 %) |
 
-### Trunk and primary stretches in flood zones: possible access cut-off points
-Saved as `data/processed/exposure_major_roads_flood.geojson` (EPSG:4326, for the web map). Each feature is a
-continuous stretch of one OSM way inside flood-zone cells (central), with name, ref, class, council, length, maximum
-score and whether it is also in the low variant (= robust, because the variants are nested).
-| council | stretches | centreline_km | carriageway km | of which also in the low variant (robust) |
+### Major road sections crossing flood-prone terrain (candidates for field checks)
+Trunk and primary roads only. A *stretch* is a continuous run of one OSM way inside flood-zone cells (central).
+Stretches of the same class and the same name (else the same ref) that lie within 150 m of each other
+are merged into one *section*; stretches with neither name nor ref stay separate. Result: 1,289 stretches →
+653 sections (`exposure_major_road_sections.csv`), 353 of them also in the low variant (the variants
+are nested). **Centreline km is the headline everywhere**; carriageway km is kept for reference.
+| council | centreline km (headline) | stretches | of which also in the low variant | carriageway km (reference) |
 |---|---|---|---|---|
-| AMAC | 830 | 69.5 | 118.4 | 428 |
-| Bwari | 167 | 13.5 | 25.7 | 89 |
-| Gwagwalada | 101 | 15.9 | 25.3 | 62 |
-| Kuje | 43 | 10.7 | 10.7 | 21 |
-| Kwali | 115 | 16.4 | 29.6 | 72 |
-| Abaji | 33 | 10.0 | 13.1 | 25 |
+| AMAC | 69.5 | 830 | 428 | 118.4 |
+| Bwari | 13.5 | 167 | 89 | 25.7 |
+| Gwagwalada | 15.9 | 101 | 62 | 25.3 |
+| Kuje | 10.7 | 43 | 21 | 10.7 |
+| Kwali | 16.4 | 115 | 72 | 29.6 |
+| Abaji | 10.0 | 33 | 25 | 13.1 |
 
-Named roads with the most length in flood zones:
-| name | stretches | centreline_km | carriageway_km |
-|---|---|---|---|
-| Murtala Mohammed Expressway | 204 | 19.4 | 37.0 |
-| Umaru Musa Yar'Adua Expressway | 137 | 9.1 | 18.2 |
-| Ahmadu Bello Way | 46 | 4.5 | 9.0 |
-| Nyanya-Karshi Road | 47 | 4.2 | 8.3 |
-| Abaji to Nassarawa Road | 14 | 4.1 | 4.2 |
-| Abuja-Keffi Expressway | 51 | 3.5 | 7.0 |
-| Goodluck Ebele Jonathan Expressway | 29 | 3.4 | 4.3 |
-| Sani Abacha Way | 33 | 3.0 | 4.5 |
+Roads with the most centreline km on flood-prone terrain (sections summed by name, else ref):
+| road (name, else ref) | class | sections | centreline_km | longest_section_km |
+|---|---|---|---|---|
+| A2 | trunk | 51 | 24.0 | 2.91 |
+| Murtala Mohammed Expressway | trunk | 39 | 18.1 | 1.58 |
+| Umaru Musa Yar'Adua Expressway | trunk | 21 | 9.1 | 1.44 |
+| A124 | trunk | 13 | 7.7 | 3.01 |
+| Ahmadu Bello Way | primary | 11 | 4.5 | 1.81 |
+| Nyanya-Karshi Road | primary | 17 | 4.2 | 0.54 |
+| Abaji to Nassarawa Road | primary | 9 | 4.1 | 1.33 |
+| Abuja-Keffi Expressway | trunk | 8 | 3.2 | 1.18 |
+| Goodluck Ebele Jonathan Expressway | primary | 5 | 2.6 | 1.15 |
+| Gwagwalada Road | primary | 7 | 2.3 | 0.69 |
+
+These are places where a major road crosses low ground flagged by the terrain model, i.e. where a field check is
+worthwhile. They are not observed closures.
 
 - **Dual carriageways counted once.** OSM maps each direction of a dual carriageway as its own way. *Centreline km*
   (used in all road tables and the figure) counts such a road once: a 10 m piece of a one-way road that has an
   opposite-direction piece of another way of the same class within 60 m gets weight ½. *Carriageway km* (the
-  Phase 3 first-release figure) adds both directions and is kept for reference. The stretches stay one per
-  carriageway in the GeoJSON (1,018 of 1,289 are flagged `dual_carriageway`).
-- **Bridges.** 136 stretches are on OSM bridges; their decks may stand above the flood level. They stay in the list,
+  Phase 3 first-release figure) adds both directions and is kept for reference. 441 of 653 sections
+  are flagged `dual_carriageway`.
+- **Bridges.** 76 sections include an OSM bridge; their decks may stand above the flood level. They stay in the list,
   because the approaches can still flood.
 - **Embankments.** Roads are usually raised on embankments. The terrain-based zones flag low ground, not the road
   surface, so these are places worth checking, not observed closures.
@@ -246,77 +325,198 @@ Named roads with the most length in flood zones:
 ## 4. Baseline: are services more or less exposed than where people live?
 
 FCT, all groups:
-| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | 95 % CI excludes settled share |
-|---|---|---|---|---|---|---|---|
-| FCT | all schools | 1234 | 6.2 % / 14.8 % / 36.0 % | 8.6 % / 18.5 % / 40.9 % | 0.72 / 0.80 / 0.88 | **under-exposed (robust)** | yes |
-| FCT | all health facilities | 676 | 8.3 % / 18.3 % / 37.4 % | 8.6 % / 18.5 % / 40.9 % | 0.96 / 0.99 / 0.92 | not robust | no |
-| FCT | health: primary | 516 | 9.1 % / 19.0 % / 37.8 % | 8.6 % / 18.5 % / 40.9 % | 1.06 / 1.03 / 0.92 | not robust | no |
-| FCT | health: secondary | 99 | 7.1 % / 19.2 % / 43.4 % | 8.6 % / 18.5 % / 40.9 % | 0.82 / 1.04 / 1.06 | not robust | no |
-| FCT | health: tertiary | 8 | 0.0 % / 12.5 % / 12.5 % | 8.6 % / 18.5 % / 40.9 % | 0.00 / 0.68 / 0.31 | **under-exposed (robust)** | no |
-| FCT | school: primary | 871 | 7.2 % / 15.5 % / 35.9 % | 8.6 % / 18.5 % / 40.9 % | 0.84 / 0.84 / 0.88 | **under-exposed (robust)** | yes |
-| FCT | school: secondary | 329 | 4.0 % / 12.8 % / 35.3 % | 8.6 % / 18.5 % / 40.9 % | 0.46 / 0.69 / 0.86 | **under-exposed (robust)** | yes |
+| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FCT | all schools | 1234 | 6.2 % / 14.8 % / 36.0 % | 8.6 % / 18.5 % / 40.9 % | 0.72 / 0.80 / 0.88 | under-exposed | yes | 0.005 | 0.124–0.175 | **finding** |
+| FCT | all health facilities | 676 | 8.3 % / 18.3 % / 37.4 % | 8.6 % / 18.5 % / 40.9 % | 0.96 / 0.99 / 0.92 | not consistent | no | 1.000 | 0.149–0.224 | no finding |
+| FCT | health: primary | 516 | 9.1 % / 19.0 % / 37.8 % | 8.6 % / 18.5 % / 40.9 % | 1.06 / 1.03 / 0.92 | not consistent | no | 1.000 | 0.150–0.237 | no finding |
+| FCT | health: secondary | 99 | 7.1 % / 19.2 % / 43.4 % | 8.6 % / 18.5 % / 40.9 % | 0.82 / 1.04 / 1.06 | not consistent | no | 1.000 | 0.112–0.310 | no finding |
+| FCT | health: tertiary | 8 | 0.0 % / 12.5 % / 12.5 % | 8.6 % / 18.5 % / 40.9 % | 0.00 / 0.68 / 0.31 | under-exposed | yes | 1.000 | 0.015–0.570 | indicative only (n < 30) |
+| FCT | school: primary | 871 | 7.2 % / 15.5 % / 35.9 % | 8.6 % / 18.5 % / 40.9 % | 0.84 / 0.84 / 0.88 | under-exposed | yes | 0.095 | 0.126–0.189 | no finding |
+| FCT | school: secondary | 329 | 4.0 % / 12.8 % / 35.3 % | 8.6 % / 18.5 % / 40.9 % | 0.46 / 0.69 / 0.86 | under-exposed | yes | 0.031 | 0.088–0.182 | **finding** |
 
 Councils, all schools / all health facilities:
-| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | 95 % CI excludes settled share |
-|---|---|---|---|---|---|---|---|
-| AMAC | all schools | 390 | 2.1 % / 8.0 % / 23.1 % | 7.2 % / 16.5 % / 37.9 % | 0.28 / 0.48 / 0.61 | **under-exposed (robust)** | yes |
-| AMAC | all health facilities | 256 | 5.1 % / 13.7 % / 31.6 % | 7.2 % / 16.5 % / 37.9 % | 0.70 / 0.83 / 0.84 | **under-exposed (robust)** | no |
-| Abaji | all schools | 104 | 9.6 % / 20.2 % / 41.3 % | 10.2 % / 21.5 % / 44.6 % | 0.95 / 0.94 / 0.93 | not robust | no |
-| Abaji | all health facilities | 58 | 19.0 % / 31.0 % / 39.7 % | 10.2 % / 21.5 % / 44.6 % | 1.86 / 1.44 / 0.89 | not robust | no |
-| Bwari | all schools | 316 | 6.7 % / 14.2 % / 36.4 % | 7.3 % / 17.0 % / 37.3 % | 0.91 / 0.84 / 0.98 | not robust | no |
-| Bwari | all health facilities | 121 | 5.0 % / 11.6 % / 28.1 % | 7.3 % / 17.0 % / 37.3 % | 0.68 / 0.68 / 0.75 | **under-exposed (robust)** | no |
-| Gwagwalada | all schools | 171 | 9.4 % / 19.3 % / 47.9 % | 17.1 % / 28.5 % / 56.4 % | 0.55 / 0.68 / 0.85 | **under-exposed (robust)** | yes |
-| Gwagwalada | all health facilities | 87 | 19.5 % / 32.2 % / 56.3 % | 17.1 % / 28.5 % / 56.4 % | 1.14 / 1.13 / 1.00 | not robust | no |
-| Kuje | all schools | 107 | 0.9 % / 8.4 % / 31.8 % | 6.5 % / 14.3 % / 36.6 % | 0.14 / 0.59 / 0.87 | **under-exposed (robust)** | no |
-| Kuje | all health facilities | 81 | 2.5 % / 7.4 % / 28.4 % | 6.5 % / 14.3 % / 36.6 % | 0.38 / 0.52 / 0.78 | **under-exposed (robust)** | no |
-| Kwali | all schools | 146 | 14.4 % / 29.4 % / 54.8 % | 15.6 % / 32.6 % / 64.6 % | 0.92 / 0.90 / 0.85 | **under-exposed (robust)** | no |
-| Kwali | all health facilities | 73 | 9.6 % / 31.5 % / 58.9 % | 15.6 % / 32.6 % / 64.6 % | 0.61 / 0.97 / 0.91 | **under-exposed (robust)** | no |
+| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AMAC | all schools | 390 | 2.1 % / 8.0 % / 23.1 % | 7.2 % / 16.5 % / 37.9 % | 0.28 / 0.48 / 0.61 | under-exposed | yes | 0.000 | 0.051–0.121 | **finding** |
+| AMAC | all health facilities | 256 | 5.1 % / 13.7 % / 31.6 % | 7.2 % / 16.5 % / 37.9 % | 0.70 / 0.83 / 0.84 | under-exposed | yes | 0.449 | 0.091–0.200 | no finding |
+| Abaji | all schools | 104 | 9.6 % / 20.2 % / 41.3 % | 10.2 % / 21.5 % / 44.6 % | 0.95 / 0.94 / 0.93 | not consistent | no | 1.000 | 0.121–0.318 | no finding |
+| Abaji | all health facilities | 58 | 19.0 % / 31.0 % / 39.7 % | 10.2 % / 21.5 % / 44.6 % | 1.86 / 1.44 / 0.89 | not consistent | no | 0.216 | 0.182–0.477 | no finding |
+| Bwari | all schools | 316 | 6.7 % / 14.2 % / 36.4 % | 7.3 % / 17.0 % / 37.3 % | 0.91 / 0.84 / 0.98 | not consistent | no | 0.398 | 0.100–0.199 | no finding |
+| Bwari | all health facilities | 121 | 5.0 % / 11.6 % / 28.1 % | 7.3 % / 17.0 % / 37.3 % | 0.68 / 0.68 / 0.75 | under-exposed | yes | 0.263 | 0.061–0.210 | no finding |
+| Gwagwalada | all schools | 171 | 9.4 % / 19.3 % / 47.9 % | 17.1 % / 28.5 % / 56.4 % | 0.55 / 0.68 / 0.85 | under-exposed | yes | 0.031 | 0.128–0.280 | **finding** |
+| Gwagwalada | all health facilities | 87 | 19.5 % / 32.2 % / 56.3 % | 17.1 % / 28.5 % / 56.4 % | 1.14 / 1.13 / 1.00 | not consistent | no | 0.710 | 0.211–0.457 | no finding |
+| Kuje | all schools | 107 | 0.9 % / 8.4 % / 31.8 % | 6.5 % / 14.3 % / 36.6 % | 0.14 / 0.59 / 0.87 | under-exposed | yes | 0.228 | 0.037–0.178 | no finding |
+| Kuje | all health facilities | 81 | 2.5 % / 7.4 % / 28.4 % | 6.5 % / 14.3 % / 36.6 % | 0.38 / 0.52 / 0.78 | under-exposed | yes | 0.216 | 0.028–0.183 | no finding |
+| Kwali | all schools | 146 | 14.4 % / 29.4 % / 54.8 % | 15.6 % / 32.6 % / 64.6 % | 0.92 / 0.90 / 0.85 | under-exposed | no | 0.710 | 0.209–0.397 | no finding |
+| Kwali | all health facilities | 73 | 9.6 % / 31.5 % / 58.9 % | 15.6 % / 32.6 % / 64.6 % | 0.61 / 0.97 / 0.91 | under-exposed | no | 1.000 | 0.197–0.463 | no finding |
 
-Other robust results within councils (by level or category): AMAC health: primary (under, n = 187), AMAC health: tertiary (under, n = 7), AMAC school: primary (under, n = 241), AMAC school: secondary (under, n = 140), Bwari health: primary (under, n = 81), Bwari health: secondary (over, n = 26), Gwagwalada health: primary (over, n = 69), Gwagwalada health: secondary (under, n = 8), Gwagwalada health: tertiary (under, n = 1), Gwagwalada school: primary (under, n = 118), Gwagwalada school: secondary (under, n = 48), Kuje health: secondary (under, n = 13), Kuje school: primary (under, n = 82), Kuje school: secondary (under, n = 19), Kwali health: primary (under, n = 65).
+Other findings within councils (by level or category): AMAC school: primary (under, n = 241), Bwari health: primary (under, n = 81).
+All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 
 **Findings.**
-- **Schools are robustly under-exposed to flood across the FCT.** 14.8 % of schools are in flood
+- **Flood findings** (consistent, q < 0.05, FCR interval excludes the baseline): FCT all schools (under-exposed, ratio 0.80, n = 1234); FCT school: secondary (under-exposed, ratio 0.69, n = 329); AMAC all schools (under-exposed, ratio 0.48, n = 390); AMAC school: primary (under-exposed, ratio 0.40, n = 241); Bwari health: primary (under-exposed, ratio 0.29, n = 81); Gwagwalada all schools (under-exposed, ratio 0.68, n = 171).
+  All are *under*-exposure: no group is a finding for over-exposure.
+- **Schools are under-exposed to flood across the FCT.** 14.8 % of schools are in flood
   zones, against 18.5 % of settled land (ratio 0.80,
   range over variants 0.72–0.88).
-  The 95 % interval excludes the settled share. The effect is strongest in AMAC (ratio 0.48).
-- **Health facilities overall track settled land** (18.3 % vs 18.5 %; not robust).
-- **Over-exposed groups (robust)**: Bwari health: secondary (ratio 2.04, n = 26), Gwagwalada health: primary (ratio 1.37, n = 69).
-  Bwari's secondary health facilities are the clearest case: 35 % in flood zones, against
-  17 % of Bwari's settled land; the 95 % interval excludes the baseline.
-- **Small groups** (tertiary facilities, n = 8; secondary facilities in Abaji or Kwali, n = 3) have very wide intervals.
-  A "robust" direction there only means the variants agree, not that the difference is meaningful.
+  The FCR interval excludes the settled share. The effect is strongest in AMAC (ratio 0.48),
+  where school coverage is also weakest (section 2).
+- **Health facilities overall track settled land** (18.3 % vs 18.5 %; no finding).
+  Bwari's primary health facilities are under-exposed (4.9 % vs 17.0 %; finding).
+- **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
+  Bwari health: secondary (ratio 2.04, n = 26).
+  Bwari's secondary health facilities (called "the clearest case" in the first release) are 35 %
+  in flood zones against 17 % of Bwari's settled land, but with n = 26 and
+  q = 0.12 this is a lead for a field check, not a finding.
 
 ### Heat hotspots: facilities compared with settled land
-| unit | group | n | in hotspots | settled land in hotspots | direction (top 10/20/30 %) |
-|---|---|---|---|---|---|
-| FCT | all schools | 1234 | 26.0 % | 20.0 % | **above** (robust) |
-| FCT | all health facilities | 676 | 25.1 % | 20.0 % | **above** (robust) |
-| AMAC | all schools | 390 | 16.4 % | 9.0 % | **above** (robust) |
-| AMAC | all health facilities | 256 | 15.6 % | 9.0 % | **above** (robust) |
-| Abaji | all schools | 104 | 27.9 % | 43.9 % | **below** (robust) |
-| Abaji | all health facilities | 58 | 32.8 % | 43.9 % | **below** (robust) |
-| Bwari | all schools | 316 | 29.4 % | 23.7 % | **above** (robust) |
-| Bwari | all health facilities | 121 | 24.8 % | 23.7 % | mixed |
-| Gwagwalada | all schools | 171 | 41.5 % | 59.7 % | **below** (robust) |
-| Gwagwalada | all health facilities | 87 | 52.9 % | 59.7 % | **below** (robust) |
-| Kuje | all schools | 107 | 6.5 % | 14.8 % | **below** (robust) |
-| Kuje | all health facilities | 81 | 14.8 % | 14.8 % | mixed |
-| Kwali | all schools | 146 | 39.0 % | 54.0 % | **below** (robust) |
-| Kwali | all health facilities | 73 | 31.5 % | 54.0 % | **below** (robust) |
+| unit | group | n | n in settled cells | in hotspots (of those in settled cells) | settled land in hotspots | direction (top 10/20/30 %) | q (BH) | status |
+|---|---|---|---|---|---|---|---|---|
+| FCT | all schools | 1234 | 992 | 32.4 % | 20.0 % | **above** (consistent, material) | 0.000 | **finding** |
+| FCT | all health facilities | 676 | 522 | 32.6 % | 20.0 % | **above** (consistent, material) | 0.000 | **finding** |
+| AMAC | all schools | 390 | 359 | 17.8 % | 9.0 % | **above** (consistent, material) | 0.000 | **finding** |
+| AMAC | all health facilities | 256 | 234 | 17.1 % | 9.0 % | **above** (consistent, material) | 0.001 | **finding** |
+| Abaji | all schools | 104 | 67 | 43.3 % | 43.9 % | mixed | 1.000 | no finding |
+| Abaji | all health facilities | 58 | 34 | 55.9 % | 43.9 % | mixed | 0.340 | no finding |
+| Bwari | all schools | 316 | 286 | 32.5 % | 23.7 % | **above** (consistent, material) | 0.006 | **finding** |
+| Bwari | all health facilities | 121 | 104 | 28.8 % | 23.7 % | above (consistent, not material) | 0.449 | no finding |
+| Gwagwalada | all schools | 171 | 135 | 52.6 % | 59.7 % | **below** (consistent, material) | 0.228 | no finding |
+| Gwagwalada | all health facilities | 87 | 64 | 71.9 % | 59.7 % | **above** (consistent, material) | 0.178 | no finding |
+| Kuje | all schools | 107 | 55 | 12.7 % | 14.8 % | mixed | 1.000 | no finding |
+| Kuje | all health facilities | 81 | 49 | 24.5 % | 14.8 % | **above** (consistent, material) | 0.196 | no finding |
+| Kwali | all schools | 146 | 90 | 63.3 % | 54.0 % | **above** (consistent, material) | 0.225 | no finding |
+| Kwali | all health facilities | 73 | 37 | 62.2 % | 54.0 % | mixed | 0.671 | no finding |
 
-At FCT level, facilities sit in heat hotspots more often than settled land does
-(26.0 % of schools and 25.1 % of health facilities, against 20 % of settled land by
-definition). Within councils the direction varies: above in AMAC, Bwari; below in Abaji, Gwagwalada, Kuje, Kwali; mixed in Bwari, Kuje. The FCT-level excess is mostly a between-council
-effect. Facilities per km² of settled land: AMAC 2.0, Bwari 4.6, Gwagwalada 4.8, Kuje 4.6, Kwali 8.8, Abaji 9.6. Share of settled land in hotspots: AMAC 9 %, Bwari 24 %, Gwagwalada 60 %, Kuje 15 %, Kwali 54 %, Abaji 44 %. Kwali and Abaji have
-large hotspot shares and the most facilities per km² of settled land; AMAC has the smallest hotspot share and the
-fewest facilities per km².
+**Denominator (Phase 3b).** Only a facility in a settled cell can be in a hotspot, so the heat share is now
+*facilities in hotspots / facilities in settled cells*, compared with the share of settled land in hotspots. The first
+release divided by all facilities, which understated the share in councils with many facilities outside the settled
+mask (section 2), and its conclusion that the FCT-level excess was "mostly a between-council effect" does not hold.
+
+At FCT level, facilities in settled cells sit in hotspots more often than settled land does: 32.4 %
+of schools and 32.6 % of health facilities, against 20 % of settled land by definition (both
+findings). **The excess also holds within councils**: within AMAC (schools 17.8 % vs
+9.0 % of AMAC's settled land; finding) and within Bwari for schools. Heat findings:
+FCT all schools, FCT all health facilities, FCT health: primary, FCT health: secondary, FCT school: primary, FCT school: secondary, AMAC all schools, AMAC all health facilities, AMAC health: primary, AMAC school: primary, AMAC school: secondary, Bwari all schools, Bwari school: primary.
+
+Direction within councils, top 10 / 20 / 30 % (each council listed once per group):
+- all schools: above in AMAC, Bwari, Kwali; below in Gwagwalada; mixed in Abaji, Kuje.
+- all health facilities: above in AMAC, Bwari, Gwagwalada, Kuje; mixed in Abaji, Kwali.
+
+Facilities tend to sit where buildings are densest within a settlement, and denser built-up cells are warmer
+(section 5), so some excess is expected. Facilities per km² of settled land: AMAC 2.0, Bwari 4.6, Gwagwalada 4.8, Kuje 4.6, Kwali 8.8, Abaji 9.6. Share of settled land in
+hotspots: AMAC 9 %, Bwari 24 %, Gwagwalada 60 %, Kuje 15 %, Kwali 54 %, Abaji 44 %.
+
+## 5. Heat and elevation: how much of the hotspot pattern is low ground?
+
+The heat v2 score and its day and night parts are correlated with FABDEM elevation and with built density (GHS-BUILT-S
+2020 m² per cell), within settled cells (Spearman ρ; `heat_elev_correlations.csv`):
+| unit | heat score v2 vs elevation | day relative heat vs elevation | night relative heat vs elevation | heat score v2 vs built density | day relative heat vs built density | night relative heat vs built density |
+|---|---|---|---|---|---|---|
+| FCT | -0.37 | -0.47 | -0.09 | +0.32 | +0.29 | +0.18 |
+| AMAC | -0.08 | -0.47 | +0.36 | +0.37 | +0.30 | +0.15 |
+| Bwari | -0.63 | -0.31 | -0.73 | +0.40 | +0.48 | +0.23 |
+| Gwagwalada | -0.14 | -0.18 | +0.02 | +0.55 | +0.48 | +0.42 |
+| Kuje | -0.28 | -0.13 | -0.39 | +0.45 | +0.47 | +0.27 |
+| Kwali | +0.07 | +0.01 | +0.09 | +0.33 | +0.36 | +0.17 |
+| Abaji | +0.23 | +0.35 | -0.03 | +0.21 | +0.28 | +0.03 |
+
+Day relative heat falls by 0.55 °C per 100 m of elevation
+and night relative heat by 0.15 °C per 100 m (OLS within
+settled cells, `heat_elev_regression.csv`). The day signal is clearly tied to elevation; the night signal much less.
+Low ground in the south-west of the FCT is also the relatively hot ground.
+
+**Two variants** (`src/s37_heat_elevation.py`):
+- *(a) elevation-adjusted*: regress day and night relative heat on elevation within settled cells, rank the residuals,
+  and take the top 20 % of the mean rank. This keeps heat that height does not explain.
+- *(b) ranked within each council*: the top 20 % of settled cells by the original score *within each council*, so every
+  council has 20 % hotspot land. This removes between-council differences entirely.
+
+People in heat hotspots (top 20 %) and in both hazards (central flood) under each definition:
+| variant | unit | GHS-POP: heat (share) | GHS-POP: both (share) | WorldPop: heat (share) | WorldPop: both (share) |
+|---|---|---|---|---|---|
+| original hotspots | FCT | 914k (26.9 %) | 225k (6.6 %) | 1,029k (19.9 %) | 234k (4.5 %) |
+| original hotspots | AMAC | 180k (10.8 %) | 21k (1.2 %) | 336k (10.9 %) | 41k (1.3 %) |
+| original hotspots | Bwari | 146k (28.0 %) | 22k (4.3 %) | 236k (25.4 %) | 38k (4.0 %) |
+| original hotspots | Gwagwalada | 360k (69.5 %) | 113k (21.9 %) | 291k (57.6 %) | 107k (21.1 %) |
+| original hotspots | Kuje | 43k (13.7 %) | 4.3k (1.4 %) | 56k (17.2 %) | 6.0k (1.9 %) |
+| original hotspots | Kwali | 119k (50.9 %) | 51k (21.9 %) | 75k (37.6 %) | 35k (17.9 %) |
+| original hotspots | Abaji | 66k (45.8 %) | 13k (9.1 %) | 36k (27.2 %) | 7.2k (5.5 %) |
+| elevation-adjusted | FCT | 801k (23.6 %) | 146k (4.3 %) | 1,138k (22.0 %) | 204k (4.0 %) |
+| elevation-adjusted | AMAC | 333k (20.1 %) | 38k (2.3 %) | 580k (18.8 %) | 70k (2.3 %) |
+| elevation-adjusted | Bwari | 182k (35.0 %) | 29k (5.6 %) | 295k (31.7 %) | 49k (5.2 %) |
+| elevation-adjusted | Gwagwalada | 205k (39.5 %) | 56k (10.9 %) | 193k (38.1 %) | 67k (13.3 %) |
+| elevation-adjusted | Kuje | 21k (6.6 %) | 1.3k (0.4 %) | 30k (9.3 %) | 2.2k (0.7 %) |
+| elevation-adjusted | Kwali | 47k (20.1 %) | 20k (8.7 %) | 31k (15.9 %) | 15k (7.8 %) |
+| elevation-adjusted | Abaji | 14k (9.5 %) | 1.8k (1.3 %) | 7.6k (5.7 %) | 1.2k (0.9 %) |
+| ranked within each council | FCT | 789k (23.3 %) | 145k (4.3 %) | 1,145k (22.1 %) | 205k (4.0 %) |
+| ranked within each council | AMAC | 393k (23.6 %) | 49k (3.0 %) | 681k (22.1 %) | 90k (2.9 %) |
+| ranked within each council | Bwari | 126k (24.2 %) | 18k (3.5 %) | 205k (22.0 %) | 31k (3.3 %) |
+| ranked within each council | Gwagwalada | 132k (25.5 %) | 42k (8.0 %) | 137k (27.1 %) | 55k (10.8 %) |
+| ranked within each council | Kuje | 59k (18.7 %) | 6.6k (2.1 %) | 72k (22.3 %) | 9.0k (2.8 %) |
+| ranked within each council | Kwali | 58k (24.8 %) | 25k (10.6 %) | 37k (18.7 %) | 18k (9.0 %) |
+| ranked within each council | Abaji | 22k (15.1 %) | 3.8k (2.6 %) | 12k (8.9 %) | 2.3k (1.7 %) |
+
+**Do Gwagwalada and Kwali still lead?** (`heat_elev_leaders.csv`)
+| variant | product | measure | councils by share of people | Gwagwalada | Kwali | both in top 2 |
+|---|---|---|---|---|---|---|
+| original hotspots | GHS-POP | heat (top 20 %) | Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC | 1 | 2 | yes |
+| original hotspots | GHS-POP | both (central x top 20 %) | Kwali > Gwagwalada > Abaji > Bwari > Kuje > AMAC | 2 | 1 | yes |
+| original hotspots | WorldPop | heat (top 20 %) | Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC | 1 | 2 | yes |
+| original hotspots | WorldPop | both (central x top 20 %) | Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC | 1 | 2 | yes |
+| elevation-adjusted | GHS-POP | heat (top 20 %) | Gwagwalada > Bwari > Kwali > AMAC > Abaji > Kuje | 1 | 3 | no |
+| elevation-adjusted | GHS-POP | both (central x top 20 %) | Gwagwalada > Kwali > Bwari > AMAC > Abaji > Kuje | 1 | 2 | yes |
+| elevation-adjusted | WorldPop | heat (top 20 %) | Gwagwalada > Bwari > AMAC > Kwali > Kuje > Abaji | 1 | 4 | no |
+| elevation-adjusted | WorldPop | both (central x top 20 %) | Gwagwalada > Kwali > Bwari > AMAC > Abaji > Kuje | 1 | 2 | yes |
+| ranked within each council | GHS-POP | heat (top 20 %) | Gwagwalada > Kwali > Bwari > AMAC > Kuje > Abaji | 1 | 2 | yes |
+| ranked within each council | GHS-POP | both (central x top 20 %) | Kwali > Gwagwalada > Bwari > AMAC > Abaji > Kuje | 2 | 1 | yes |
+| ranked within each council | WorldPop | heat (top 20 %) | Gwagwalada > Kuje > AMAC > Bwari > Kwali > Abaji | 1 | 5 | no |
+| ranked within each council | WorldPop | both (central x top 20 %) | Gwagwalada > Kwali > Bwari > AMAC > Kuje > Abaji | 1 | 2 | yes |
+
+- **Gwagwalada stays first on heat** under the elevation-adjusted definition (both products).
+- **Kwali drops** to rank 3 (GHS-POP) / 4
+  (WorldPop) on elevation-adjusted heat: much of its heat lead is low ground. The higher, denser councils move up:
+  AMAC's share of people in hotspots goes from 10.8 % to 20.1 %
+  (GHS-POP) and Bwari becomes second.
+- **On both hazards, Gwagwalada and Kwali still lead** under both variants and both products, because the flood part
+  is unchanged and is large in both.
+- **Ranked within each council**, every council has 20 % hotspot land by construction, so a lead comes only from
+  where people live relative to the hottest fifth of their own council's settled land. Gwagwalada stays first on heat
+  in both products; Kwali is rank 2 (GHS-POP) but
+  5 (WorldPop): the two population products place Kwali's people differently within
+  the council.
+- **Answer.** Gwagwalada's lead holds under every heat definition. Kwali's heat lead does not survive the elevation
+  check; its lead on *both* hazards does, carried by the flood part.
+
+**Flood and heat are not independent, but the link is regional, not cell by cell.** Both scores are higher on low
+ground: within settled cells, Spearman ρ with elevation is -0.37
+for heat and -0.18 for flood, and original hotspots have a median elevation of 365 m against
+428 m for all settled land. So the low south-west councils (Gwagwalada, Kwali, Abaji) hold large shares
+of *both* hazards, which is why they lead the "both" tables. Cell by cell, though, the two barely co-vary (ρ =
++0.02). The share of settled cells in both, compared with the product of the two shares (what independence
+would give):
+| variant | settled land in flood zone | in hotspot | in both (observed) | expected if independent | observed / expected | median elevation of hotspots (m) |
+|---|---|---|---|---|---|---|
+| original hotspots | 0.1848 | 0.2 | 0.0354 | 0.037 | 0.959 | 364.7 |
+| elevation-adjusted | 0.1848 | 0.2 | 0.023 | 0.037 | 0.622 | 434.8 |
+| ranked within each council | 0.1848 | 0.2 | 0.0235 | 0.037 | 0.636 | 420.3 |
+
+By council, observed / expected is AMAC 0.42, Bwari 0.57, Gwagwalada 1.00, Kuje 0.58, Kwali 1.06, Abaji 0.61 (original hotspots):
+about 1 in Gwagwalada and Kwali, below 1 elsewhere, where hotspots sit on built-up ground beside, not in, the narrow
+flood-prone valleys. Reading: the "both" counts are high where a whole area is low-lying. They are not two independent
+hazards adding up, and they are not the same cells counted twice either.
+
+**Wording.** Hotspots are the *relatively hottest settled land* in the FCT (or in a council, for variant b), measured
+by satellite land surface temperature. They are not a measure of an urban heat island, of air temperature, or of
+heat stress.
 
 ## Limitations
 
 - **Modelled population.** GHS-POP 2025 is a projection and WorldPop R2025A is an alpha release; the FCT totals
   differ by 52 %. Counts carry that uncertainty; shares are more stable.
-- **Static heat measure.** Heat hotspots are relative (top X % of settled cells), use the GHSL 2020 settled mask and
-  describe 2014–2026 conditions. They mark where it is hottest within the FCT, not an absolute temperature threshold.
+- **Static, relative heat measure.** Heat hotspots are the relatively hottest settled land (top X % of settled cells),
+  use the GHSL 2020 settled mask and describe 2014–2026 land surface temperature. Part of the pattern is elevation
+  (section 5). They are not an absolute temperature threshold.
 - **Terrain-based flood zones.** The zones come from a 30 m bare-earth DEM, with no drainage network, culverts or
   embankments. They mark land prone to flooding, not flood depth or frequency.
 - **Facility data.** GRID3 points have variable positional accuracy (many come from survey or crowd-sourced
@@ -325,23 +525,40 @@ fewest facilities per km².
 - **OSM roads.** Completeness varies, with residential and service roads denser in AMAC. Kuje has no trunk road in OSM.
 - **Neutral framing.** Results describe where exposure is today. They do not score or rank administrations.
 
+## Licence of these outputs
+
+The flood zones are derived from FABDEM (CC BY-NC-SA 4.0). **Every flood-derived output inherits that licence**: the
+flood columns of all `exposure_*.csv` tables (people, wards, facilities, roads, sections), the named facility list,
+and every figure that shows flood zones. They may be shared for non-commercial use with attribution, under the same
+licence. Road geometry comes from OSM (ODbL); a GeoJSON that joins OSM geometry to flood scores would mix the two
+licences, so the section GeoJSON is kept local (`data/interim/roads/`, git-ignored) and not published. The CSV lists
+sections by name, ref and length only. Heat-only outputs follow the Landsat / MODIS / GHSL terms (`docs/sources.md`).
+
 ## Figures (figures/phase3/)
 - `people_flood_heat_by_council.png`: people in flood zones, heat hotspots and both, by council, GHS-POP and WorldPop.
-- `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central).
+- `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central), with an inset for the
+  AMAC / Bwari city area.
 - `roads_in_flood_zones_by_class.png`: road km in flood zones by class and council.
 - `wards_people_in_flood_zones.png`: per ward, GHS-POP and WorldPop: people in flood zones (top row, count) and the
-  share of the ward's people in flood zones (bottom row). The count map highlights large urban wards; the share map
-  highlights wards where most residents live on flood-prone land, whatever the ward's size.
+  share of the ward's people in flood zones (bottom row, with circles sized by the count). The count map highlights
+  large urban wards; the share map highlights wards where most residents live on flood-prone land, whatever the ward's
+  size.
 
 ## Outputs (data/processed/)
 | file | content |
 |---|---|
 | `exposure_people.csv` | people, flood / heat / both, FCT, councils, wards, both products, all variants |
-| `exposure_people_robustness.csv` | council and ward share vs FCT share, robust flags |
+| `exposure_people_robustness.csv` | council and ward share vs FCT share: direction, consistent, ratio range, material |
 | `exposure_people_totals_check.csv` | totals and ward coverage check |
 | `exposure_facilities_cleaning.csv`, `exposure_facilities_removed.csv`, `exposure_facilities_attribute_check.csv` | cleaning |
 | `exposure_facilities.csv` | counts by council, group, variant (point and 100 m buffer), heat, both |
 | `exposure_facilities_in_flood_central.csv` | named facilities in flood zones (central) |
-| `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, robustness, 95 % intervals |
+| `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, consistent / material, p, BH q, 95 % and FCR intervals, status |
+| `exposure_facilities_outside_settled.csv` | facilities in and outside settled cells (heat denominator) |
+| `exposure_facilities_jitter.csv` | 50 m / 100 m jitter test |
+| `exposure_facilities_coverage.csv` | schools per 10,000 people (coverage check) |
+| `exposure_major_road_sections.csv` | merged trunk / primary sections on flood-prone terrain (no geometry) |
+| `heat_elev_correlations.csv`, `heat_elev_regression.csv` | heat vs elevation and built density |
+| `heat_elev_people.csv`, `heat_elev_leaders.csv`, `heat_elev_flood_dependence.csv` | heat variants, leaders, flood–heat dependence |
 | `exposure_roads_km.csv`, `exposure_roads_excluded_classes.csv` | road km by class and council |
-| `exposure_major_roads_flood.geojson`, `exposure_major_roads_flood_summary.csv` | trunk / primary stretches in flood zones (ODbL) |
+| `exposure_major_roads_flood_summary.csv` | trunk / primary stretches on flood-prone terrain by council and class (centreline km headline, carriageway km reference) |

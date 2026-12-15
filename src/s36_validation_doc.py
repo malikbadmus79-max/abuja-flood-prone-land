@@ -1,7 +1,37 @@
-"""Write docs/04_validation.md from the Phase 4 CSVs (every number in the document is read from a file here)."""
+"""Write docs/04_validation.md from the Phase 4 CSVs (every number in the document is read from a file here).
+
+Phase 3b: the flood v2 layer is frozen for validation. `freeze_flood_hashes()` records the SHA-256 of its files once in
+data/processed/flood_v2_sha256.csv (never overwritten); tests/test_phase3b.py checks the files still match.
+"""
+import hashlib
+
 import pandas as pd
 
-from src.config import DOCS, PROCESSED
+from src.config import DOCS, INTERIM, PROCESSED
+
+FLOOD_DIR = INTERIM / "flood"
+FROZEN = [f"flood_score_v2_{v}_g100.tif" for v in ("low", "central", "high")] + \
+         [f"flood_share_v2_{v}_g100.tif" for v in ("low", "central", "high")] + \
+         [f"zone_flood_v2_{v}_g30.tif" for v in ("low", "central", "high")]
+HASHES = PROCESSED / "flood_v2_sha256.csv"
+
+
+def sha256(path, chunk=1 << 20):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(chunk), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def freeze_flood_hashes():
+    """Write the hash manifest once; later calls only read it."""
+    if HASHES.exists():
+        return pd.read_csv(HASHES)
+    df = pd.DataFrame([{"file": f"data/interim/flood/{f}", "bytes": (FLOOD_DIR / f).stat().st_size,
+                        "sha256": sha256(FLOOD_DIR / f)} for f in FROZEN])
+    df.to_csv(HASHES, index=False)
+    return df
 from src.s30_exposure_doc import md, pct
 from src.s33_validation import BUFFERS, MAIN_BUFFER, MAIN_VARIANT, N_BOOT, N_RANDOM, OUT
 
@@ -17,6 +47,7 @@ def iv(lo, hi, f=f2):
 
 
 def main():
+    hz = freeze_flood_hashes()
     ev = pd.read_csv(PROCESSED / "flood_events.csv")
     rej = pd.read_csv(PROCESSED / "flood_events_rejected.csv")
     na = pd.read_csv(PROCESSED / "flood_sources_not_accessible.csv")
@@ -290,10 +321,19 @@ ward's share as an upper-range estimate. Use the low variant ({pct(kp.loc[ghs, '
   power: the 95 % interval on the headline lift spans {f2(H.lift_lo)}–{f2(H.lift_hi)}. Exact-point event data (for example FEMA incident coordinates, if
   released) would allow a sharper test.
 
+## Frozen flood layer (Phase 3b)
+
+The flood v2 layer validated here is **frozen**: Phase 3b and later revisions read it but do not change it. Its files
+(git-ignored, rebuilt by `src/s20_flood_v2.py`) have these SHA-256 hashes (`data/processed/flood_v2_sha256.csv`;
+`tests/test_phase3b.py` checks that the local files still match):
+
+{md(hz.assign(sha256=hz.sha256.map(lambda h: f"`{h}`"), bytes=hz.bytes.map(lambda b: f"{b:,}")))}
+
 ## Outputs
 
 | file | content |
 |---|---|
+| `data/processed/flood_v2_sha256.csv` | SHA-256 of the frozen flood v2 files |
 | `data/processed/flood_events.csv` | event log, one row per place per event |
 | `data/processed/flood_events_rejected.csv` | items read and not kept, with reason |
 | `data/processed/flood_sources_not_accessible.csv` | pages that refused access (not used) |

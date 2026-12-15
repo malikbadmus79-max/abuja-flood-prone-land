@@ -1,0 +1,57 @@
+unit,heat_measure,against,spearman_rho,settled_cells
+FCT,heat score v2,FABDEM elevation,-0.368,55127
+FCT,heat score v2,built density,0.317,55127
+FCT,day relative heat,FABDEM elevation,-0.466,55127
+FCT,day relative heat,built density,0.295,55127
+FCT,night relative heat,FABDEM elevation,-0.086,55127
+FCT,night relative heat,built density,0.182,55127
+FCT,flood score v2 (central),heat score v2,0.016,55127
+FCT,flood score v2 (central),FABDEM elevation,-0.181,55127
+Abaji,heat score v2,FABDEM elevation,0.229,1682
+Abaji,heat score v2,built density,0.212,1682
+Abaji,day relative heat,FABDEM elevation,0.351,1682
+Abaji,day relative heat,built density,0.275,1682
+Abaji,night relative heat,FABDEM elevation,-0.026,1682
+Abaji,night relative heat,built density,0.026,1682
+Abaji,flood score v2 (central),heat score v2,-0.143,1682
+Abaji,flood score v2 (central),FABDEM elevation,-0.056,1682
+Bwari,heat score v2,FABDEM elevation,-0.633,9490
+Bwari,heat score v2,built density,0.401,9490
+Bwari,day relative heat,FABDEM elevation,-0.31,9490
+Bwari,day relative heat,built density,0.483,9490
+Bwari,night relative heat,FABDEM elevation,-0.735,9490
+Bwari,night relative heat,built density,0.233,9490
+Bwari,flood score v2 (central),heat score v2,0.022,9490
+Bwari,flood score v2 (central),FABDEM elevation,-0.25,9490
+Gwagwalada,heat score v2,FABDEM elevation,-0.135,5393
+Gwagwalada,heat score v2,built density,0.548,5393
+Gwagwalada,day relative heat,FABDEM elevation,-0.177,5393
+Gwagwalada,day relative heat,built density,0.476,5393
+Gwagwalada,night relative heat,FABDEM elevation,0.024,5393
+Gwagwalada,night relative heat,built density,0.424,5393
+Gwagwalada,flood score v2 (central),heat score v2,0.046,5393
+Gwagwalada,flood score v2 (central),FABDEM elevation,-0.368,5393
+Kuje,heat score v2,FABDEM elevation,-0.284,4090
+Kuje,heat score v2,built density,0.447,4090
+Kuje,day relative heat,FABDEM elevation,-0.128,4090
+Kuje,day relative heat,built density,0.473,4090
+Kuje,night relative heat,FABDEM elevation,-0.386,4090
+Kuje,night relative heat,built density,0.274,4090
+Kuje,flood score v2 (central),heat score v2,-0.036,4090
+Kuje,flood score v2 (central),FABDEM elevation,-0.211,4090
+Kwali,heat score v2,FABDEM elevation,0.072,2498
+Kwali,heat score v2,built density,0.326,2498
+Kwali,day relative heat,FABDEM elevation,0.013,2498
+Kwali,day relative heat,built density,0.363,2498
+Kwali,night relative heat,FABDEM elevation,0.087,2498
+Kwali,night relative heat,built density,0.166,2498
+Kwali,flood score v2 (central),heat score v2,0.085,2498
+Kwali,flood score v2 (central),FABDEM elevation,-0.011,2498
+AMAC,heat score v2,FABDEM elevation,-0.078,31974
+AMAC,heat score v2,built density,0.373,31974
+AMAC,day relative heat,FABDEM elevation,-0.468,31974
+AMAC,day relative heat,built density,0.299,31974
+AMAC,night relative heat,FABDEM elevation,0.358,31974
+AMAC,night relative heat,built density,0.154,31974
+AMAC,flood score v2 (central),heat score v2,-0.105,31974
+AMAC,flood score v2 (central),FABDEM elevation,-0.106,31974

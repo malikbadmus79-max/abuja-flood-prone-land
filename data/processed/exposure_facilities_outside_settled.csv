@@ -1,0 +1,15 @@
+unit,group,n,in_settled_cell,outside_settled_cell,share_outside_settled
+FCT,all schools,1234,992,242,0.1961
+FCT,all health facilities,676,522,154,0.2278
+AMAC,all schools,390,359,31,0.0795
+AMAC,all health facilities,256,234,22,0.0859
+Abaji,all schools,104,67,37,0.3558
+Abaji,all health facilities,58,34,24,0.4138
+Bwari,all schools,316,286,30,0.0949
+Bwari,all health facilities,121,104,17,0.1405
+Gwagwalada,all schools,171,135,36,0.2105
+Gwagwalada,all health facilities,87,64,23,0.2644
+Kuje,all schools,107,55,52,0.486
+Kuje,all health facilities,81,49,32,0.3951
+Kwali,all schools,146,90,56,0.3836
+Kwali,all health facilities,73,37,36,0.4932

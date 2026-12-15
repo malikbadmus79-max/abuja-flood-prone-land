@@ -155,7 +155,11 @@ def test_people_nested_and_bounded(ppl):
 
 def test_people_robustness_consistent(ppl):
     rob = pd.read_csv(PROCESSED / "exposure_people_robustness.csv")
-    assert (rob.flood_robust == (rob.flood_vs_fct != "mixed")).all()
+    assert (rob.flood_consistent == (rob.flood_vs_fct != "mixed")).all()
+    for w in ("flood", "heat", "both"):  # material implies consistent and the whole ratio range outside 0.9-1.1
+        m = rob[f"{w}_material"].astype(bool)
+        assert (rob.loc[m, f"{w}_consistent"].astype(bool)).all()
+        assert ((rob.loc[m, f"{w}_ratio_min"] > 1.1) | (rob.loc[m, f"{w}_ratio_max"] < 0.9)).all()
     fct = ppl[ppl.level == "FCT"].set_index("product")
     for _, r in rob[rob.level == "council"].iterrows():
         g = ppl[(ppl.unit == r.unit) & (ppl.level == "council")].set_index("product")
@@ -209,7 +213,7 @@ def test_baseline_ratio():
         ok = b[f"settled_flood_share_{v}"] > 0
         r = b.loc[ok, f"flood_share_{v}"] / b.loc[ok, f"settled_flood_share_{v}"]
         assert np.allclose(r, b.loc[ok, f"ratio_vs_settled_{v}"], atol=0.002)
-    rob = b.flood_robust.astype(bool)
+    rob = b.flood_consistent.astype(bool)
     assert (b.loc[rob, "direction_vs_settled"] != "mixed").all()
     assert (b.loc[rob, "direction_vs_settled"] == b.loc[rob, "direction_vs_people"]).all()
     base = pd.read_csv(PROCESSED / "exposure_baselines.csv").set_index("unit")
@@ -235,18 +239,24 @@ def test_roads():
     assert np.isclose(cs, f.loc["all roads", "km_total"], rtol=0.001)
 
 
-def test_cutoff_geojson():
-    g = gpd.read_file(PROCESSED / "exposure_major_roads_flood.geojson")
-    assert g.crs.to_epsg() == 4326 and len(g) > 0
-    assert set(g.road_class) <= set(ex.CUTOFF_CLASSES)
-    assert (g.max_score_central >= 0.5).all() and g.geometry.is_valid.all()
-    assert g.source.str.contains("OpenStreetMap").all()
+def test_major_road_outputs_consistent():
+    """Phase 3b: no flood-scored GeoJSON in data/processed; summary, sections and road-km tables agree."""
+    assert not (PROCESSED / "exposure_major_roads_flood.geojson").exists()
+    assert not list(PROCESSED.glob("*.geojson"))
     s = pd.read_csv(PROCESSED / "exposure_major_roads_flood_summary.csv")
-    assert s.stretches.sum() == len(g)
+    assert {"stretches", "centreline_km", "carriageway_km", "stretches_also_in_low"} <= set(s.columns) and "km" not in s
+    assert set(s.road_class) <= set(ex.CUTOFF_CLASSES)
+    sec = pd.read_csv(PROCESSED / "exposure_major_road_sections.csv", keep_default_na=False)
+    assert sec.section_id.is_unique and set(sec.road_class) <= set(ex.CUTOFF_CLASSES)
+    assert sec.stretches.sum() == s.stretches.sum()
+    assert np.isclose(sec.centreline_km.sum(), s.centreline_km.sum(), atol=0.5)
+    assert np.isclose(sec.carriageway_km.sum(), s.carriageway_km.sum(), atol=0.5)
+    assert (sec.centreline_km <= sec.carriageway_km + 0.002).all()
+    assert (sec.centreline_km >= 0.5 * sec.carriageway_km - 0.002).all()
     km = pd.read_csv(PROCESSED / "exposure_roads_km.csv")
-    km = km[(km.unit == "FCT") & km.road_class.isin(ex.CUTOFF_CLASSES)].km_in_flood_central.sum()
-    assert np.isclose(g.length_m.sum() / 1000, km, rtol=0.01)
-    assert (g.centreline_m <= g.length_m + 0.1).all() and (g.centreline_m >= 0.5 * g.length_m - 0.1).all()  # 0.1 m rounding
+    km = km[(km.unit == "FCT") & km.road_class.isin(ex.CUTOFF_CLASSES)]
+    assert np.isclose(s.carriageway_km.sum(), km.km_in_flood_central.sum(), rtol=0.01)
+    assert np.isclose(s.centreline_km.sum(), km.centreline_km_in_flood_central.sum(), rtol=0.01)
 
 
 def test_place_outside_labels_clear():

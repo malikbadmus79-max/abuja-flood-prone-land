@@ -61,7 +61,7 @@ def test_flood_variants_nested():
 def test_robustness_flag_consistent():
     rob = pd.read_csv(P / "growth_into_risk_robustness.csv")
     assert (rob.combos == 9).all()
-    assert (rob.robust == rob.combos_above_1.isin([0, 9])).all()
+    assert (rob.consistent_direction == rob.combos_above_1.isin([0, 9])).all()
 
 
 def test_population_totals_match_source():

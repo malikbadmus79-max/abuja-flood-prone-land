@@ -13,7 +13,9 @@ B. Flood exposure uses flood score v2 (baseline; 0-1 = share of the 100 m cell i
    (area-weighted share of their land that is flood-prone).
    Growth-into-risk ratio = share of NEW built-up land in flood zones / share of ALL land in flood zones, both within the
    same unit (FCT or council). > 1 = new building disproportionately on flood-prone land.
-   Robust = the ratio is on the same side of 1 for all 9 combinations (3 built-up thresholds x 3 flood variants).
+   Consistent direction (called "robust" before Phase 3b) = the ratio is on the same side of 1 for all 9 combinations
+   (3 built-up thresholds x 3 flood variants). Material = all 9 ratios outside 0.9-1.1. Alternative denominators,
+   the no-Aqueduct overlay and a spatial block bootstrap are in src/s38_growth_variants.py.
    Cumulative: share of all built-up land in flood zones at each epoch 1975-2030 (5-year steps).
    Population: GHS-POP R2023A epochs (low estimate) and WorldPop R2025A 2020/2025 (high estimate) -> G100 with sum
    resampling, rescaled so the FCT total equals the source total inside the FCT; people in flood zones = sum(pop x score).
@@ -110,7 +112,8 @@ def growth_tables(U, fs):
                     "combos": len(r), "combos_above_1": above,
                     "direction": "above 1 (into flood land)" if above == len(r) else
                                  ("below 1 (away from flood land)" if above == 0 else "mixed"),
-                    "robust": above in (0, len(r)) and len(r) == 9})
+                    "consistent_direction": above in (0, len(r)) and len(r) == 9,
+                    "material": bool(len(r) == 9 and ((r > 1.1).all() or (r < 0.9).all()))})
     rob = pd.DataFrame(rob)
     area.to_csv(PROCESSED / "growth_built_area_by_era.csv", index=False)
     ratio.to_csv(PROCESSED / "growth_into_risk_ratio.csv", index=False)

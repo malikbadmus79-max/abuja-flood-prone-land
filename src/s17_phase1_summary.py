@@ -64,12 +64,21 @@ def extent(grid):
     return (b[0], b[2], b[1], b[3])
 
 
+def label_point(geom, tol=100.0):
+    """Label anchor: the point deepest inside the (largest part of the) polygon (pole of inaccessibility). Unlike a
+    representative point it sits in the council's main block, so a thin arm (Abaji's northern strip) does not pull the
+    label away from where the council mostly is."""
+    from shapely.ops import polylabel
+    g = max(geom.geoms, key=lambda q: q.area) if geom.geom_type == "MultiPolygon" else geom
+    return polylabel(g, tol)
+
+
 def decorate(ax, grid, title):
     gpd.read_file(FCT_COUNCILS).to_crs(grid.crs).boundary.plot(ax=ax, color=INK2, linewidth=0.5)
     gpd.read_file(FCT_BOUNDARY).to_crs(grid.crs).boundary.plot(ax=ax, color=INK, linewidth=1.0)
     c = gpd.read_file(FCT_COUNCILS).to_crs(grid.crs)
     for _, r in c.iterrows():
-        p = r.geometry.representative_point()
+        p = label_point(r.geometry)
         ax.annotate(r["shapeName"].replace("Municipal Area Council", "AMAC"), (p.x, p.y), ha="center", fontsize=6.5,
                     color=INK, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.7))
     b = grid.bounds

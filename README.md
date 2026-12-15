@@ -75,8 +75,8 @@ The historical analysis uses flood v2 only. Heat is present-day exposure only an
 .venv/Scripts/python -m pytest -q
 ```
 Needs the Phase 1b flood and heat v2 rasters and the Phase 2 population grids (`data/interim/growth/pop_*_2025_g100.tif`).
-Road outputs are derived from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0
-(`data/processed/exposure_major_roads_flood.geojson` is shared under ODbL).
+Road outputs are derived from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0. The road section geometry is kept
+local (`data/interim/roads/`, git-ignored) because it combines OSM geometry with FABDEM-derived flood scores (see Licences).
 
 ## Reproduce Phase 4 (validation against reported flood events)
 ```bash
@@ -91,6 +91,29 @@ Road outputs are derived from OpenStreetMap: © OpenStreetMap contributors, ODbL
 The event rows, quotes and source URLs are written out in `src/s32_flood_events.py`. Each was read on the source page
 in December 2026; pages that refused access are listed and were not used. Outputs: `data/processed/validation/`.
 Headline: flood score v2 central, zone within 250 m, places used in tuning (Phase 1b sanity places) left out.
+
+## Reproduce Phase 3b (peer-review revisions)
+```bash
+.venv/Scripts/python -m src.s28_exposure          # facility heat denominator, FDR / FCR statuses, jitter, coverage, road sections
+.venv/Scripts/python -m src.s37_heat_elevation    # heat vs elevation and built density; elevation-adjusted and within-council hotspots
+.venv/Scripts/python -m src.s38_growth_variants   # developable-land denominators, no-Aqueduct runs, spatial block bootstrap (slow)
+.venv/Scripts/python -m src.s26_green_cover       # NDVI 2014-24 direction table, restricted rank test
+.venv/Scripts/python -c "import src.s25_growth as g; g.growth_tables()"   # consistent direction / material flags
+.venv/Scripts/python -m src.s27_phase2_figures    # figures/phase2/
+.venv/Scripts/python -m src.s29_phase3_figures    # figures/phase3/
+.venv/Scripts/python -m src.s30_exposure_doc      # docs/03_exposure.md
+.venv/Scripts/python -m src.s39_growth_doc        # generated Phase 3b section of docs/02_growth.md
+.venv/Scripts/python -m src.s36_validation_doc    # docs/04_validation.md, incl. the frozen flood v2 SHA-256 hashes
+.venv/Scripts/python -m pytest -q
+```
+The flood v2 layer is frozen: Phase 3b reads it and does not change it (`data/processed/flood_v2_sha256.csv`).
+
+## Licences
+- **All flood-derived outputs inherit FABDEM's CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike): every flood
+  column in `data/processed/` (including ward rows and the road section table), every figure showing flood zones or
+  flood-based counts, and any layer carrying flood scores. No GeoJSON with flood scores is published.
+- Ward rows also carry GRID3's CC BY-SA 4.0; road tables credit © OpenStreetMap contributors (ODbL 1.0).
+- Details and citations: [`docs/sources.md`](docs/sources.md), section 16b.
 
 ## Framing
 The outputs form an exposure index, not a full risk index (see the plan). Eras are by decade, and no administration is scored.

@@ -1,0 +1,29 @@
+unit,era,ratio_central,range_min,range_max,consistent_direction,material,dev15_central,dev15_range,no_aqueduct_central,holds_under_alternatives,variants_not_agreeing,first_failing,boot2km_all_land,boot2km_dev15,boot_excludes_1,status
+FCT,c.1986–1995,0.9847,0.775,1.1179,mixed,False,0.8543,0.67–0.98,0.9687,False,10,"developable, slope < 15 % / with Aqueduct",0.90–1.09,0.78–0.94,False,no consistent direction
+Abaji,c.1986–1995,0.8235,0.5108,0.9999,below,False,0.7383,0.46–0.90,0.7973,False,1,all land (Phase 2) / without Aqueduct,0.64–1.07,0.57–0.96,False,conditional
+Bwari,c.1986–1995,1.3627,1.0096,1.4935,above,False,1.2111,0.90–1.31,1.3627,False,12,"developable, slope < 15 % / with Aqueduct",1.11–1.61,0.99–1.44,False,conditional
+Gwagwalada,c.1986–1995,1.1771,1.0512,1.3684,above,False,1.1177,1.00–1.31,0.9611,False,11,all land (Phase 2) / without Aqueduct,0.85–1.46,0.81–1.40,False,conditional
+Kuje,c.1986–1995,1.0049,0.3153,1.3415,mixed,False,0.7908,0.25–1.07,0.8697,False,5,"developable, slope < 15 %, within 1 km of built-up / with Aqueduct",0.76–1.38,0.60–1.08,False,no consistent direction
+Kwali,c.1986–1995,1.5573,1.237,1.5886,above,True,1.3468,1.06–1.38,1.3574,False,9,all land (Phase 2) / without Aqueduct,1.16–1.98,1.00–1.71,True,conditional
+AMAC,c.1986–1995,1.016,0.7212,1.1335,mixed,False,0.9004,0.63–1.02,1.0246,False,6,"developable, slope < 15 %, within 1 km of built-up / with Aqueduct",0.92–1.12,0.82–0.99,False,no consistent direction
+FCT,c.1995–2005,0.9297,0.7404,1.0991,mixed,False,0.8087,0.64–0.96,0.9205,False,11,"developable, slope < 15 % / with Aqueduct",0.86–1.00,0.75–0.87,True,no consistent direction
+Abaji,c.1995–2005,0.8351,0.5263,1.0152,mixed,False,0.7437,0.47–0.91,0.8231,False,12,"developable, slope < 15 % / with Aqueduct",0.59–1.09,0.52–0.97,False,no consistent direction
+Bwari,c.1995–2005,1.1631,0.9116,1.3708,mixed,False,1.045,0.81–1.25,1.1631,False,0,,0.98–1.35,0.87–1.21,False,no consistent direction
+Gwagwalada,c.1995–2005,1.0394,1.0314,1.1346,above,False,0.9844,0.98–1.07,0.8778,False,13,all land (Phase 2) / without Aqueduct,0.83–1.27,0.78–1.20,False,conditional
+Kuje,c.1995–2005,0.9647,0.818,1.2328,mixed,False,0.7597,0.64–0.98,0.8487,False,10,"developable, slope < 15 % / with Aqueduct",0.78–1.21,0.61–0.95,False,no consistent direction
+Kwali,c.1995–2005,1.6921,1.3793,1.8682,above,True,1.4758,1.19–1.62,1.5349,False,7,"developable, slope < 15 % / without Aqueduct",1.41–1.98,1.24–1.72,True,conditional
+AMAC,c.1995–2005,0.9835,0.7794,1.115,mixed,False,0.8719,0.68–1.00,0.9935,False,6,"developable, slope < 15 %, within 1 km of built-up / with Aqueduct",0.90–1.07,0.80–0.94,False,no consistent direction
+FCT,c.2005–2015,0.9813,0.7296,1.112,mixed,False,0.8545,0.63–0.98,0.9879,False,10,"developable, slope < 15 % / with Aqueduct",0.92–1.04,0.80–0.91,False,no consistent direction
+Abaji,c.2005–2015,0.8128,0.536,0.986,below,False,0.7244,0.48–0.88,0.8026,True,0,,0.63–1.04,0.56–0.93,False,conditional
+Bwari,c.2005–2015,1.2145,0.8997,1.3361,mixed,False,1.1223,0.81–1.23,1.2145,False,0,,1.02–1.41,0.94–1.31,False,no consistent direction
+Gwagwalada,c.2005–2015,1.0835,1.0165,1.1029,above,False,1.0315,0.97–1.05,1.0322,False,13,all land (Phase 2) / without Aqueduct,0.92–1.25,0.88–1.19,False,conditional
+Kuje,c.2005–2015,1.0216,0.7844,1.2485,mixed,False,0.8059,0.61–0.99,0.9342,False,10,"developable, slope < 15 % / with Aqueduct",0.87–1.18,0.69–0.93,False,no consistent direction
+Kwali,c.2005–2015,1.4926,1.2433,1.6717,above,True,1.2944,1.08–1.46,1.4108,False,8,"developable, slope < 15 % / without Aqueduct",1.23–1.75,1.07–1.52,True,conditional
+AMAC,c.2005–2015,1.0631,0.7855,1.149,mixed,False,0.9359,0.68–1.04,1.0736,False,2,"developable, slope < 15 %, within 1 km of built-up / with Aqueduct",0.98–1.15,0.86–1.01,False,no consistent direction
+FCT,c.2015–2025,0.9963,0.7811,1.0605,mixed,False,0.8878,0.68–0.96,0.982,False,12,"developable, slope < 15 % / with Aqueduct",0.94–1.06,0.83–0.94,False,no consistent direction
+Abaji,c.2015–2025,0.8948,0.697,1.0165,mixed,False,0.8044,0.62–0.92,0.7989,False,13,all land (Phase 2) / without Aqueduct,0.72–1.09,0.65–0.98,False,no consistent direction
+Bwari,c.2015–2025,1.2651,0.9358,1.2651,mixed,False,1.2298,0.85–1.24,1.2651,False,0,,1.09–1.44,1.06–1.41,True,no consistent direction
+Gwagwalada,c.2015–2025,0.9218,0.8365,0.9736,below,False,0.8834,0.81–0.94,0.8296,True,0,,0.80–1.06,0.76–1.02,False,conditional
+Kuje,c.2015–2025,1.2092,1.2084,1.348,above,True,0.9587,0.95–1.06,1.1075,False,12,all land (Phase 2) / without Aqueduct,0.98–1.47,0.77–1.16,False,conditional
+Kwali,c.2015–2025,1.1993,0.7535,1.2939,mixed,False,1.0562,0.65–1.13,1.0864,False,0,,1.02–1.39,0.90–1.22,False,no consistent direction
+AMAC,c.2015–2025,1.0719,0.9154,1.1254,mixed,False,0.9713,0.78–1.01,1.0835,False,4,"developable, slope < 15 %, within 1 km of built-up / with Aqueduct",0.98–1.16,0.89–1.05,False,no consistent direction

@@ -1,0 +1,3 @@
+mask,fct_km2,features
+water (GSW occurrence > 50 % in >= half the cell),9.0,
+OSM protected areas,0.1,2.0

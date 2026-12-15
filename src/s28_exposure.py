@@ -12,14 +12,26 @@ Hazard layers (Phase 1b, G100):
    50 m = duplicate, one kept). In a flood zone = the point's 100 m cell has flood score >= 0.5; buffer variant = any
    cell with score >= 0.5 within 100 m of the point. In a heat hotspot = point in a hotspot cell. Both = both.
 3. Roads (OSM, HOT export): lines cut into pieces of <= 10 m; each piece takes the cell of its midpoint. Road km in flood
-   zones = pieces in cells with score >= 0.5. Trunk/primary stretches in flood zones (central) are saved as GeoJSON.
-   Carriageway km counts each OSM way; centreline km counts a dual carriageway once (a one-way piece with an
-   opposite-direction piece of another way of the same class within 60 m weighs 0.5).
+   zones = pieces in cells with score >= 0.5. Centreline km (the headline) counts a dual carriageway once (a one-way
+   piece with an opposite-direction piece of another way of the same class within 60 m weighs 0.5); carriageway km
+   counts each OSM way (reference only). Trunk/primary stretches in flood zones (central) are merged into SECTIONS: same
+   class and same name (or ref, if unnamed), within SECTION_GAP_M of each other. Sections = "major road sections
+   crossing flood-prone terrain (candidates for field checks)". The public output is km only
+   (exposure_major_road_sections.csv); the section geometry is written to data/interim/roads/ (local only: it combines
+   ODbL OSM geometry with the CC BY-NC-SA FABDEM-derived flood layer).
 4. Baseline for services: share of facilities in flood zones vs share of SETTLED land in flood zones (and, as a check,
    the share of people living in flood-zone cells, both products). Ratio > 1 = services over-exposed.
-5. Robust = the direction (above / below the reference) is the same for every flood variant and both population
-   products (and, for heat, every hotspot threshold).
-Outputs: data/processed/exposure_*.csv, data/processed/exposure_major_roads_flood.geojson.
+   Heat: only facilities in settled cells can be in a hotspot, so the heat share is in_heat / facilities in settled
+   cells (not / all facilities), against the settled-land hotspot share.
+5. Consistent direction = the direction (above / below the reference) is the same for every flood variant and both
+   population products (and, for heat, every hotspot threshold). Material = the ratio is outside 0.9-1.1 in every
+   variant. Facility groups: exact binomial test against the settled-land share (central / top 20 %), Benjamini-Hochberg
+   FDR across ALL groups and both hazards tested; FCR-adjusted (Benjamini-Yekutieli) Wilson intervals. Status:
+   "finding" = consistent direction AND FDR q < 0.05 AND the FCR interval excludes the baseline AND n >= 30;
+   n < 30 = "indicative only".
+6. Positional check: every facility point moved 50 m and 100 m in a random direction (200 draws); counts in flood zones
+   and the share of facilities whose flag changes.
+Outputs: data/processed/exposure_*.csv; data/interim/roads/major_road_sections_flood.geojson (local only).
 """
 import ast
 import re
@@ -204,6 +216,40 @@ def wilson(k, n, z=1.96):
     return c - h, c + h
 
 
+def bh_qvalues(p):
+    """Benjamini-Hochberg adjusted p-values (q-values), same order as p."""
+    p = np.asarray(p, float)
+    n = len(p)
+    if n == 0:
+        return p
+    o = np.argsort(p)
+    q = p[o] * n / np.arange(1, n + 1)
+    q = np.minimum.accumulate(q[::-1])[::-1]
+    out = np.empty(n)
+    out[o] = np.clip(q, 0, 1)
+    return out
+
+
+def fcr_z(n_selected, n_tests, alpha=0.05):
+    """z for Benjamini-Yekutieli FCR-adjusted intervals: level 1 - alpha * R / m (R selected of m tests)."""
+    from scipy.stats import norm
+    a = alpha * max(n_selected, 1) / max(n_tests, 1)
+    return float(norm.ppf(1 - a / 2))
+
+
+def material(ratios, lo=0.9, hi=1.1):
+    """True if every ratio lies outside the band [lo, hi] on the same side."""
+    r = np.asarray(ratios, float)
+    return bool(np.all(r > hi) or np.all(r < lo))
+
+
+def status(consistent, q, ci_excludes, n, n_min=30, alpha=0.05):
+    """'finding' / 'indicative only (n < 30)' / 'no finding'."""
+    if n < n_min:
+        return f"indicative only (n < {n_min})"
+    return "finding" if (consistent and q < alpha and ci_excludes) else "no finding"
+
+
 def direction(values, ref):
     """'above' if every value > its reference, 'below' if every value < it, else 'mixed'. ref: scalar or same length."""
     v = np.asarray(values, float)
@@ -345,7 +391,8 @@ def people(L):
 
 def people_robustness(df):
     """Per council and ward: is the unit's share above or below the FCT share, consistently across all variants and
-    both population products?"""
+    both population products (consistent direction)? Material = consistent and every ratio unit share / FCT share
+    outside 0.9-1.1."""
     fct = df[df.level == "FCT"].set_index("product")
     rows = []
     for (level, unit, council), g in df[df.level != "FCT"].groupby(["level", "unit", "council"], sort=False):
@@ -360,7 +407,11 @@ def people_robustness(df):
             refs = np.concatenate([fct.loc[p, cols].to_numpy(float) for p in g.index])
             d = direction(vals, refs)
             r[f"{what}_vs_fct"] = d
-            r[f"{what}_robust"] = d != "mixed"
+            r[f"{what}_consistent"] = d != "mixed"
+            ratios = vals / np.where(refs > 0, refs, np.nan)
+            r[f"{what}_ratio_min"] = round(float(np.nanmin(ratios)), 3)
+            r[f"{what}_ratio_max"] = round(float(np.nanmax(ratios)), 3)
+            r[f"{what}_material"] = bool(d != "mixed" and material(ratios))
             r[f"{what}_share_min"] = round(float(vals.min()), 4)
             r[f"{what}_share_max"] = round(float(vals.max()), 4)
         rows.append(r)
@@ -448,6 +499,57 @@ def facility_counts(fac):
             rows.append(r)
     df = pd.DataFrame(rows)
     df.to_csv(PROCESSED / "exposure_facilities.csv", index=False)
+    out = df[df.group.isin(["all schools", "all health facilities"])][["unit", "group", "n", "in_settled_cell"]].copy()
+    out["outside_settled_cell"] = out.n - out.in_settled_cell
+    out["share_outside_settled"] = (out.outside_settled_cell / out.n.where(out.n > 0)).round(4)
+    out.to_csv(PROCESSED / "exposure_facilities_outside_settled.csv", index=False)
+    return df
+
+
+def school_coverage(cnt, ppl):
+    """Schools per 10,000 people by council (both population products): a check on GRID3 school coverage gaps."""
+    rows = []
+    for _, r in cnt[cnt.group.isin(["all schools", "school: primary", "school: secondary"])].iterrows():
+        g = ppl[(ppl.unit == r.unit) & (ppl.level != "ward")].set_index("product")
+        out = {"unit": r.unit, "group": r.group, "n": int(r.n)}
+        for prod in g.index:
+            tag = "ghs" if prod.startswith("GHS") else "wp"
+            out[f"per_10k_people_{tag}"] = round(r.n / g.loc[prod, "population"] * 1e4, 2)
+        rows.append(out)
+    df = pd.DataFrame(rows)
+    df.to_csv(PROCESSED / "exposure_facilities_coverage.csv", index=False)
+    return df
+
+
+def jitter_test(fac, L, dists=(50.0, 100.0), reps=200, seed=42):
+    """Move every point `d` m in a random direction; counts in flood zones (central) and share of flags that change."""
+    rng = np.random.default_rng(seed)
+    x, y = fac.geometry.x.to_numpy(), fac.geometry.y.to_numpy()
+    zone = L["fs"]["central"] >= SCORE_MIN
+    base = sample(zone.astype(float), x, y, G100, fill=0.0) == 1
+    groups = [("FCT", "all schools", fac.kind == "school"), ("FCT", "all health facilities", fac.kind == "health")]
+    for u in sorted(c for c in fac.council.unique() if c):
+        groups += [(u, "all schools", (fac.council == u) & (fac.kind == "school")),
+                   (u, "all health facilities", (fac.council == u) & (fac.kind == "health"))]
+    rows = []
+    for d in dists:
+        counts = {i: [] for i in range(len(groups))}
+        flips = {i: [] for i in range(len(groups))}
+        for _ in range(reps):
+            a = rng.uniform(0, 2 * np.pi, len(x))
+            j = sample(zone.astype(float), x + d * np.cos(a), y + d * np.sin(a), G100, fill=0.0) == 1
+            for i, (_, _, m) in enumerate(groups):
+                m = np.asarray(m)
+                counts[i].append(int(j[m].sum()))
+                flips[i].append(float((j[m] != base[m]).mean()) if m.any() else np.nan)
+        for i, (u, g, m) in enumerate(groups):
+            m = np.asarray(m)
+            c = np.array(counts[i])
+            rows.append({"unit": u, "group": g, "jitter_m": d, "n": int(m.sum()), "in_flood_central_original": int(base[m].sum()),
+                         "jittered_mean": round(float(c.mean()), 1), "jittered_p2_5": float(np.percentile(c, 2.5)),
+                         "jittered_p97_5": float(np.percentile(c, 97.5)), "share_flags_changed": round(float(np.nanmean(flips[i])), 4)})
+    df = pd.DataFrame(rows)
+    df.to_csv(PROCESSED / "exposure_facilities_jitter.csv", index=False)
     return df
 
 
@@ -484,7 +586,8 @@ def baselines(L, units):
     return pd.DataFrame(rows).set_index("unit")
 
 
-def facility_baseline(cnt, base):
+def facility_baseline(cnt, base, alpha=0.05):
+    from scipy.stats import binomtest
     rows = []
     main = ["all schools", "all health facilities", "school: primary", "school: secondary", "health: primary",
             "health: secondary", "health: tertiary"]
@@ -492,7 +595,8 @@ def facility_baseline(cnt, base):
         if r.n == 0 or r.unit not in base.index:
             continue
         b = base.loc[r.unit]
-        out = {"unit": r.unit, "group": r.group, "n": r.n}
+        ns = int(r.in_settled_cell)
+        out = {"unit": r.unit, "group": r.group, "n": int(r.n), "n_in_settled_cell": ns}
         vals, refs = [], []
         for v in VARIANTS:
             sh = r[f"in_flood_{v}"] / r.n
@@ -503,22 +607,50 @@ def facility_baseline(cnt, base):
                 out[f"people_flood_share_{v}_{tag}"] = round(b[f"people_flood_{v}_{tag}"], 4)
                 vals.append(sh)
                 refs.append(b[f"people_flood_{v}_{tag}"])
-        lo, hi = wilson(r["in_flood_central"], r.n)
-        out["flood_share_central_ci95"] = f"{lo:.3f}-{hi:.3f}"
         out["direction_vs_settled"] = direction([out[f"flood_share_{v}"] for v in VARIANTS],
                                                 [b[f"settled_flood_{v}"] for v in VARIANTS])
         out["direction_vs_people"] = direction(vals, refs)
-        out["flood_robust"] = (out["direction_vs_settled"] != "mixed") & (out["direction_vs_settled"] == out["direction_vs_people"])
-        out["ci_excludes_settled_central"] = bool(b["settled_flood_central"] < lo or b["settled_flood_central"] > hi)
-        hv = [r[f"in_heat_top{p}"] / r.n for p in HEAT_P]
+        out["flood_consistent"] = (out["direction_vs_settled"] != "mixed") & (out["direction_vs_settled"] == out["direction_vs_people"])
+        out["flood_material"] = material([out[f"ratio_vs_settled_{v}"] for v in VARIANTS])
+        out["flood_p"] = binomtest(int(r["in_flood_central"]), int(r.n), float(b["settled_flood_central"])).pvalue
+        # heat: only facilities in settled cells can be in a hotspot -> denominator = facilities in settled cells
+        hv = [r[f"in_heat_top{p}"] / ns if ns else np.nan for p in HEAT_P]
         hb = [b[f"settled_heat_top{p}"] for p in HEAT_P]
-        out["heat_share_top20"] = round(hv[1], 4)
+        out["heat_share_top20"] = round(hv[1], 4) if ns else np.nan
+        out["heat_share_top20_of_all_facilities"] = round(r["in_heat_top20"] / r.n, 4)
         out["settled_heat_share_top20"] = round(hb[1], 4)
-        out["ratio_heat_top20_vs_settled"] = round(hv[1] / hb[1], 3) if hb[1] > 0 else np.nan
-        out["direction_heat_vs_settled"] = direction(hv, hb)
-        out["heat_robust"] = out["direction_heat_vs_settled"] != "mixed"
+        out["ratio_heat_top20_vs_settled"] = round(hv[1] / hb[1], 3) if (ns and hb[1] > 0) else np.nan
+        out["direction_heat_vs_settled"] = direction(hv, hb) if ns else "mixed"
+        out["heat_consistent"] = out["direction_heat_vs_settled"] != "mixed"
+        out["heat_material"] = material([h / x for h, x in zip(hv, hb)]) if ns else False
+        out["heat_p"] = binomtest(int(r["in_heat_top20"]), ns, float(hb[1])).pvalue if ns else np.nan
         rows.append(out)
     df = pd.DataFrame(rows)
+    # Benjamini-Hochberg across ALL tests (every group, unit and both hazards)
+    p_all = np.r_[df.flood_p.to_numpy(), df.heat_p.fillna(1).to_numpy()]
+    q_all = bh_qvalues(p_all)
+    df["flood_q"], df["heat_q"] = q_all[:len(df)], q_all[len(df):]
+    m = len(p_all)
+    R = int((q_all < alpha).sum())
+    z = fcr_z(R, m, alpha)
+    for hz, k_col, n_col, ref_col in (("flood", "in_flood_central", "n", "settled_flood_share_central"),
+                                       ("heat", "in_heat_top20", "n_in_settled_cell", "settled_heat_share_top20")):
+        lo95, hi95, lo, hi = [], [], [], []
+        for _, r in df.iterrows():
+            k = cnt[(cnt.unit == r.unit) & (cnt.group == r.group)][k_col].iloc[0]
+            a1, b1 = wilson(k, r[n_col])
+            a2, b2 = wilson(k, r[n_col], z)
+            lo95.append(a1), hi95.append(b1), lo.append(a2), hi.append(b2)
+        df[f"{hz}_ci95"] = [f"{a:.3f}-{b:.3f}" for a, b in zip(lo95, hi95)]
+        df[f"{hz}_ci_fcr"] = [f"{a:.3f}-{b:.3f}" for a, b in zip(lo, hi)]
+        ref = df[ref_col].to_numpy()
+        df[f"{hz}_ci_fcr_excludes_baseline"] = (np.array(lo) > ref) | (np.array(hi) < ref)
+        nn = df[n_col].to_numpy()
+        df[f"{hz}_status"] = [status(c, q, e, n) for c, q, e, n in
+                              zip(df[f"{hz}_consistent"], df[f"{hz}_q"], df[f"{hz}_ci_fcr_excludes_baseline"], nn)]
+    df.attrs["fcr_level"] = 1 - alpha * max(R, 1) / m
+    df["tests_in_family"] = m
+    df["fcr_interval_level"] = round(1 - alpha * max(R, 1) / m, 5)
     df.to_csv(PROCESSED / "exposure_facilities_baseline.csv", index=False)
     return df
 
@@ -581,6 +713,59 @@ def road_km(p):
     return df
 
 
+SECTION_GAP_M = 150.0
+SECTIONS_GEOJSON = INTERIM / "roads" / "major_road_sections_flood.geojson"
+
+
+def merge_sections(gdf, gap=SECTION_GAP_M):
+    """Section id per stretch: stretches of the same class and same name (or ref when unnamed) whose geometries lie
+    within `gap` m of each other are one section; stretches with neither name nor ref stay separate."""
+    key = np.where(gdf["name"].fillna("") != "", "n:" + gdf["name"].fillna(""),
+                   np.where(gdf["ref"].fillna("") != "", "r:" + gdf["ref"].fillna(""), ""))
+    sec = np.full(len(gdf), -1)
+    nxt = 0
+    geoms = gdf.geometry.to_numpy()
+    cls = gdf["road_class"].to_numpy()
+    for k in pd.unique(key):
+        for c in pd.unique(cls):
+            idx = np.flatnonzero((key == k) & (cls == c))
+            if not len(idx):
+                continue
+            if k == "":
+                sec[idx] = np.arange(nxt, nxt + len(idx))
+                nxt += len(idx)
+                continue
+            g = geoms[idx]
+            tree = shapely.STRtree(g)
+            pairs = tree.query(g, predicate="dwithin", distance=gap)
+            from scipy.sparse import coo_matrix
+            adj = coo_matrix((np.ones(pairs.shape[1]), (pairs[0], pairs[1])), shape=(len(idx), len(idx)))
+            n, lab = connected_components(adj, directed=False)
+            sec[idx] = nxt + lab
+            nxt += n
+    return sec
+
+
+def road_sections(gdf):
+    gdf = gdf.copy()
+    gdf["section_id"] = merge_sections(gdf)
+    gdf["section_id"] = pd.factorize(gdf["section_id"])[0] + 1
+    rows = []
+    for sid, g in gdf.groupby("section_id", sort=True):
+        rows.append({"section_id": sid, "name": g["name"].iloc[0], "ref": g["ref"].iloc[0], "road_class": g.road_class.iloc[0],
+                     "councils": "; ".join(sorted(set(g.council))), "stretches": len(g),
+                     "centreline_km": round(g.centreline_m.sum() / 1000, 3), "carriageway_km": round(g.length_m.sum() / 1000, 3),
+                     "dual_carriageway": bool(g.dual_carriageway.mean() >= 0.5), "on_bridge": bool((g.bridge != "").any()),
+                     "also_in_low_variant": bool(g.in_low_variant.any()),
+                     "geometry": shapely.union_all(g.geometry.to_numpy())})
+    sec = gpd.GeoDataFrame(rows, crs=gdf.crs)
+    sec.drop(columns="geometry").to_csv(PROCESSED / "exposure_major_road_sections.csv", index=False)
+    SECTIONS_GEOJSON.parent.mkdir(parents=True, exist_ok=True)
+    sec.assign(source="(c) OpenStreetMap contributors, ODbL 1.0; selection by flood score v2 (FABDEM, CC BY-NC-SA 4.0). LOCAL ONLY") \
+        .to_crs(4326).to_file(SECTIONS_GEOJSON, driver="GeoJSON", COORDINATE_PRECISION=6)
+    return sec
+
+
 def cutoff_stretches(roads, p):
     """Trunk/primary stretches (runs of consecutive pieces of one OSM way) in flood-zone cells, central variant."""
     q = p[p.road_class.isin(CUTOFF_CLASSES) & p.in_fct]
@@ -599,13 +784,12 @@ def cutoff_stretches(roads, p):
                           "dual_carriageway": bool((seg.cl_weight < 1).mean() >= 0.5),
                           "max_score_central": round(float(seg.score_central.max()), 3),
                           "in_low_variant": bool((seg.score_low >= SCORE_MIN).any()),
-                          "source": "(c) OpenStreetMap contributors, ODbL 1.0; flood score v2 (this project)",
                           "geometry": geom})
     gdf = gpd.GeoDataFrame(feats, crs=CRS_METRIC)
     gdf.insert(0, "stretch_id", np.arange(1, len(gdf) + 1))
-    gdf.to_crs(4326).to_file(PROCESSED / "exposure_major_roads_flood.geojson", driver="GeoJSON", COORDINATE_PRECISION=6)
-    summ = gdf.groupby(["council", "road_class"]).agg(stretches=("stretch_id", "size"), km=("length_m", lambda s: round(s.sum() / 1000, 2)),
+    summ = gdf.groupby(["council", "road_class"]).agg(stretches=("stretch_id", "size"),
                                                       centreline_km=("centreline_m", lambda s: round(s.sum() / 1000, 2)),
+                                                      carriageway_km=("length_m", lambda s: round(s.sum() / 1000, 2)),
                                                       stretches_also_in_low=("in_low_variant", "sum")).reset_index()
     summ.to_csv(PROCESSED / "exposure_major_roads_flood_summary.csv", index=False)
     return gdf
@@ -624,7 +808,7 @@ def main():
     L = layers()
     ppl = people(L)
     rob = people_robustness(ppl)
-    print("people rows", len(ppl), "robust council flood:", int(rob[rob.level == "council"].flood_robust.sum()))
+    print("people rows", len(ppl), "consistent council flood:", int(rob[rob.level == "council"].flood_consistent.sum()))
     fac, rep, attr = load_facilities()
     pd.Series(attr).to_csv(PROCESSED / "exposure_facilities_attribute_check.csv", header=["count"])
     fac = tag_facilities(fac, L)
@@ -640,7 +824,10 @@ def main():
     p = road_pieces(roads, L)
     road_km(p)
     st = cutoff_stretches(roads, p)
-    print("cut-off stretches", len(st))
+    sec = road_sections(st)
+    print("stretches", len(st), "sections", len(sec))
+    school_coverage(cnt, ppl)
+    print(jitter_test(fac, L).to_string())
 
 
 if __name__ == "__main__":

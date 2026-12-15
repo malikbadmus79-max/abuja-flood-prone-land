@@ -1,0 +1,13 @@
+variant,product,measure,order_by_share,gwagwalada_rank,kwali_rank,gwagwalada_and_kwali_lead
+original,ghs,heat (top 20 %),Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC,1,2,True
+original,ghs,both (central x top 20 %),Kwali > Gwagwalada > Abaji > Bwari > Kuje > AMAC,2,1,True
+original,wp,heat (top 20 %),Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC,1,2,True
+original,wp,both (central x top 20 %),Gwagwalada > Kwali > Abaji > Bwari > Kuje > AMAC,1,2,True
+elevation-adjusted,ghs,heat (top 20 %),Gwagwalada > Bwari > Kwali > AMAC > Abaji > Kuje,1,3,False
+elevation-adjusted,ghs,both (central x top 20 %),Gwagwalada > Kwali > Bwari > AMAC > Abaji > Kuje,1,2,True
+elevation-adjusted,wp,heat (top 20 %),Gwagwalada > Bwari > AMAC > Kwali > Kuje > Abaji,1,4,False
+elevation-adjusted,wp,both (central x top 20 %),Gwagwalada > Kwali > Bwari > AMAC > Abaji > Kuje,1,2,True
+within-council,ghs,heat (top 20 %),Gwagwalada > Kwali > Bwari > AMAC > Kuje > Abaji,1,2,True
+within-council,ghs,both (central x top 20 %),Kwali > Gwagwalada > Bwari > AMAC > Abaji > Kuje,2,1,True
+within-council,wp,heat (top 20 %),Gwagwalada > Kuje > AMAC > Bwari > Kwali > Abaji,1,5,False
+within-council,wp,both (central x top 20 %),Gwagwalada > Kwali > Bwari > AMAC > Kuje > Abaji,1,2,True

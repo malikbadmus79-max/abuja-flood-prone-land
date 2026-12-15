@@ -1,9 +1,9 @@
 """Write docs/03_exposure.md from the Phase 3 CSVs (every number in the document is read from data/processed/)."""
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 
 from src.config import DOCS, PROCESSED
+from src.s28_exposure import SECTION_GAP_M as SECTION_GAP
 
 D = PROCESSED
 COUNCILS = ["AMAC", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Abaji"]
@@ -26,8 +26,17 @@ def md(df):
     return "\n".join(out)
 
 
-def mark(d):
-    return {"above": "**above** (robust)", "below": "**below** (robust)", "mixed": "mixed"}[d]
+def mark(d, material=None):
+    """Direction label: consistent direction (all variants agree) and, if given, material (all ratios outside 0.9-1.1)."""
+    if d == "mixed":
+        return "mixed"
+    if material is None:
+        return f"**{d}** (consistent)"
+    return f"**{d}** (consistent, material)" if material else f"{d} (consistent, not material)"
+
+
+def ratio_rng(lo, hi):
+    return f"{lo:.2f}–{hi:.2f}"
 
 
 def people_table(p, what):
@@ -64,7 +73,15 @@ def main():
     rk = pd.read_csv(D / "exposure_roads_km.csv")
     rx = pd.read_csv(D / "exposure_roads_excluded_classes.csv")
     rs = pd.read_csv(D / "exposure_major_roads_flood_summary.csv")
-    gj = gpd.read_file(D / "exposure_major_roads_flood.geojson")
+    sec = pd.read_csv(D / "exposure_major_road_sections.csv", keep_default_na=False)
+    outs = pd.read_csv(D / "exposure_facilities_outside_settled.csv")
+    jit = pd.read_csv(D / "exposure_facilities_jitter.csv")
+    cov = pd.read_csv(D / "exposure_facilities_coverage.csv")
+    hcor = pd.read_csv(D / "heat_elev_correlations.csv")
+    hreg = pd.read_csv(D / "heat_elev_regression.csv").set_index("part")
+    hpe = pd.read_csv(D / "heat_elev_people.csv")
+    hld = pd.read_csv(D / "heat_elev_leaders.csv")
+    hdep = pd.read_csv(D / "heat_elev_flood_dependence.csv")
 
     F = p[p.level == "FCT"].set_index("product")
     fg, fw = F.loc[GHS], F.loc[WP]
@@ -80,21 +97,24 @@ def main():
 
     # ---- people tables
     t_flood, t_heat, t_both = people_table(p, "flood"), people_table(p, "heat"), people_table(p, "both")
-    t_rob = pd.DataFrame([{"council": u, "flood vs FCT share": mark(rc.loc[u, "flood_vs_fct"]),
-                           "heat vs FCT share": mark(rc.loc[u, "heat_vs_fct"]), "both vs FCT share": mark(rc.loc[u, "both_vs_fct"]),
-                           "flood share range": f"{pct(rc.loc[u, 'flood_share_min'])}–{pct(rc.loc[u, 'flood_share_max'])}"}
+    t_rob = pd.DataFrame([{"council": u,
+                           **{f"{w} vs FCT share (ratio range)": f"{mark(rc.loc[u, f'{w}_vs_fct'], bool(rc.loc[u, f'{w}_material']))} "
+                              f"({ratio_rng(rc.loc[u, f'{w}_ratio_min'], rc.loc[u, f'{w}_ratio_max'])})"
+                              for w in ("flood", "heat", "both")}}
                           for u in COUNCILS])
     wcount = rw[["flood_vs_fct", "heat_vs_fct", "both_vs_fct"]].apply(pd.Series.value_counts).reindex(["above", "below", "mixed"]).fillna(0).astype(int)
-    wcount.index = ["robustly above the FCT share", "robustly below", "mixed (not robust)"]
+    wcount.index = ["consistently above the FCT share", "consistently below", "mixed (direction not consistent)"]
     wcount.columns = ["flood", "heat", "both"]
+    wcount.loc["of the consistent ones: material (all ratios outside 0.9–1.1)"] = [int(rw[f"{w}_material"].sum()) for w in ("flood", "heat", "both")]
     wcount = wcount.reset_index().rename(columns={"index": "wards (of 62)"})
     t_wards = pd.DataFrame([{"ward": r.unit, "council": r.council,
                              "GHS-POP: people in flood (share)": f"{k(r.flood_central)} ({pct(r.flood_share_central)})",
                              "WorldPop: people in flood (share)": (lambda x: f"{k(x.flood_central)} ({pct(x.flood_share_central)})")(
                                  wards[(wards.unit == r.unit) & (wards.council == r.council) & (wards["product"] == WP)].iloc[0]),
-                             "robust vs FCT": rw[(rw.unit == r.unit) & (rw.council == r.council)].flood_vs_fct.iloc[0]}
+                             "direction vs FCT": (lambda x: mark(x.flood_vs_fct, bool(x.flood_material)))(
+                                 rw[(rw.unit == r.unit) & (rw.council == r.council)].iloc[0])}
                             for _, r in top_w.iterrows()])
-    above_w = rw[rw.flood_vs_fct == "above"].sort_values(["council", "unit"])
+    above_w = rw[(rw.flood_vs_fct == "above") & rw.flood_material.astype(bool)].sort_values(["council", "unit"])
 
     # ---- facilities
     def kept(kind):
@@ -132,28 +152,58 @@ def main():
                 "facilities in flood (low / central / high)": f"{pct(r.flood_share_low)} / {pct(r.flood_share_central)} / {pct(r.flood_share_high)}",
                 "settled land in flood (low / central / high)": f"{pct(r.settled_flood_share_low)} / {pct(r.settled_flood_share_central)} / {pct(r.settled_flood_share_high)}",
                 "ratio (low / central / high)": f"{r.ratio_vs_settled_low:.2f} / {r.ratio_vs_settled_central:.2f} / {r.ratio_vs_settled_high:.2f}",
-                "direction": ("**" + ("over" if r.direction_vs_settled == "above" else "under") + "-exposed (robust)**") if r.flood_robust
-                else "not robust",
-                "95 % CI excludes settled share": "yes" if r.ci_excludes_settled_central else "no"}
+                "direction": (("over" if r.direction_vs_settled == "above" else "under") + "-exposed") if r.flood_consistent
+                else "not consistent",
+                "material": "yes" if r.flood_material else "no",
+                "q (BH)": f"{r.flood_q:.3f}",
+                "FCR interval (central)": r.flood_ci_fcr.replace("-", "–"),
+                "status": f"**{r.flood_status}**" if r.flood_status == "finding" else r.flood_status}
 
     t_base_fct = pd.DataFrame([base_row(r) for _, r in base[base.unit == "FCT"].iterrows()])
     t_base_c = pd.DataFrame([base_row(r) for _, r in base[(base.unit != "FCT") & base.group.isin(["all schools", "all health facilities"])].iterrows()])
-    rob_extra = base[(base.unit != "FCT") & ~base.group.isin(["all schools", "all health facilities"]) & base.flood_robust.astype(bool)]
-    over = base[base.flood_robust.astype(bool) & (base.direction_vs_settled == "above")]
-    t_heat_base = pd.DataFrame([{"unit": r.unit, "group": r.group, "n": r.n, "in hotspots": pct(r.heat_share_top20),
+    rob_extra = base[(base.unit != "FCT") & ~base.group.isin(["all schools", "all health facilities"]) & (base.flood_status == "finding")]
+    ind_over = base[(base.flood_status.str.startswith("indicative")) & (base.direction_vs_settled == "above") & base.flood_consistent.astype(bool)]
+    flood_findings = base[base.flood_status == "finding"]
+    t_heat_base = pd.DataFrame([{"unit": r.unit, "group": r.group, "n": r.n, "n in settled cells": r.n_in_settled_cell,
+                                 "in hotspots (of those in settled cells)": pct(r.heat_share_top20),
                                  "settled land in hotspots": pct(r.settled_heat_share_top20),
-                                 "direction (top 10/20/30 %)": mark(r.direction_heat_vs_settled)}
+                                 "direction (top 10/20/30 %)": mark(r.direction_heat_vs_settled, bool(r.heat_material)),
+                                 "q (BH)": f"{r.heat_q:.3f}",
+                                 "status": f"**{r.heat_status}**" if r.heat_status == "finding" else r.heat_status}
                                 for _, r in base[base.group.isin(["all schools", "all health facilities"])].iterrows()])
+    t_outs = outs.assign(share_outside_settled=outs.share_outside_settled.map(lambda v: pct(v, 0))).rename(columns={
+        "in_settled_cell": "in a settled cell", "outside_settled_cell": "outside settled cells",
+        "share_outside_settled": "share outside"})
+    t_jit = []
+    for (u, g), x in jit.groupby(["unit", "group"], sort=False):
+        x = x.set_index("jitter_m")
+        r = {"unit": u, "group": g, "n": int(x.n.iloc[0]), "in flood (central)": int(x.in_flood_central_original.iloc[0])}
+        for d in (50.0, 100.0):
+            r[f"{int(d)} m: 95 % range"] = f"{x.loc[d, 'jittered_p2_5']:.0f}–{x.loc[d, 'jittered_p97_5']:.0f}"
+            r[f"{int(d)} m: flags changed"] = pct(x.loc[d, "share_flags_changed"])
+        t_jit.append(r)
+    t_jit = pd.DataFrame(t_jit)
+    jit_fct = jit[(jit.unit == "FCT")].groupby("jitter_m").share_flags_changed.agg(["min", "max"])
+    cs = cov[cov.group == "all schools"].set_index("unit")
     fs = base[(base.unit == "FCT") & (base.group == "all schools")].iloc[0]
     fh = base[(base.unit == "FCT") & (base.group == "all health facilities")].iloc[0]
     am = base[(base.unit == "AMAC") & (base.group == "all schools")].iloc[0]
     bwsec = base[(base.unit == "Bwari") & (base.group == "health: secondary")].iloc[0]
+    bwpri = base[(base.unit == "Bwari") & (base.group == "health: primary")].iloc[0]
+    hfind = base[(base.heat_status == "finding")]
     nf = cnt[cnt.group.isin(["all schools", "all health facilities"])].groupby("unit").n.sum()
     dens = ", ".join(f"{u} {nf[u] / bl.loc[u, 'settled_km2']:.1f}" for u in COUNCILS)
     hshare = ", ".join(f"{u} {pct(bl.loc[u, 'settled_heat_top20'], 0)}" for u in COUNCILS)
     hb = base[base.group.isin(["all schools", "all health facilities"]) & (base.unit != "FCT")]
-    hdirs = "; ".join(f"{d} in " + ", ".join(sorted(set(hb[hb.direction_heat_vs_settled == d].unit))) for d in ("above", "below", "mixed")
-                      if (hb.direction_heat_vs_settled == d).any())
+
+    def hdir_list(group):
+        g = hb[hb.group == group]
+        parts = []
+        for d in ("above", "below", "mixed"):
+            us = sorted(g[g.direction_heat_vs_settled == d].unit)
+            if us:
+                parts.append(f"{d} in " + ", ".join(us))
+        return "; ".join(parts)
     settled_share = {g: int(f.loc[g, "in_settled_cell"]) / int(f.loc[g, "n"]) for g in ("all schools", "all health facilities")}
 
     # ---- roads
@@ -169,18 +219,69 @@ def main():
                                "all roads: share (low–high)": (lambda x: f"{pct(x.share_in_flood_central)} ({pct(x.share_in_flood_low)}–{pct(x.share_in_flood_high)})")(
                                    rk[(rk.unit == u) & (rk.road_class == "all roads")].iloc[0])}
                               for u in COUNCILS])
-    t_cut = rs.groupby("council")[["stretches", "centreline_km", "km", "stretches_also_in_low"]].sum().reindex(COUNCILS).fillna(0)
+    t_cut = rs.groupby("council")[["stretches", "centreline_km", "carriageway_km", "stretches_also_in_low"]].sum().reindex(COUNCILS).fillna(0)
     t_cut = t_cut.astype({"stretches": int, "stretches_also_in_low": int}).reset_index()
     t_cut["centreline_km"] = t_cut.centreline_km.round(1)
-    t_cut["km"] = t_cut.km.round(1)
-    t_cut = t_cut.rename(columns={"stretches_also_in_low": "of which also in the low variant (robust)", "km": "carriageway km"})
-    named = gj[gj.name != ""].groupby("name").agg(stretches=("stretch_id", "size"),
-                                                  centreline_km=("centreline_m", lambda s: round(s.sum() / 1000, 1)),
-                                                  carriageway_km=("length_m", lambda s: round(s.sum() / 1000, 1))) \
-        .sort_values("centreline_km", ascending=False).head(8).reset_index()
-    ndual = int(gj.dual_carriageway.sum())
-    nbr = int((gj.bridge != "").sum())
+    t_cut["carriageway_km"] = t_cut.carriageway_km.round(1)
+    t_cut = t_cut[["council", "centreline_km", "stretches", "stretches_also_in_low", "carriageway_km"]].rename(columns={
+        "centreline_km": "centreline km (headline)", "stretches_also_in_low": "of which also in the low variant",
+        "carriageway_km": "carriageway km (reference)"})
+    sec_t = sec.assign(label=np.where(sec.name != "", sec.name, np.where(sec.ref != "", sec.ref, "(unnamed)")))
+    named = sec_t[sec_t.label != "(unnamed)"].groupby(["label", "road_class"]).agg(
+        sections=("section_id", "size"), centreline_km=("centreline_km", lambda s: round(s.sum(), 1)),
+        longest_section_km=("centreline_km", lambda s: round(s.max(), 2))).sort_values("centreline_km", ascending=False) \
+        .head(10).reset_index().rename(columns={"label": "road (name, else ref)", "road_class": "class"})
+    ndual = int(sec.dual_carriageway.astype(str).eq("True").sum())
+    nbr = int(sec.on_bridge.astype(str).eq("True").sum())
+    nlow_sec = int(sec.also_in_low_variant.astype(str).eq("True").sum())
+    n_str = int(rs.stretches.sum())
     excl_km = rx.km.sum()
+
+    # ---- heat vs elevation
+    def rho(u, m, a):
+        return hcor[(hcor.unit == u) & (hcor.heat_measure == m) & (hcor.against == a)].spearman_rho.iloc[0]
+    measures = [m for m in dict.fromkeys(hcor.heat_measure) if not m.startswith("flood")]
+    hcor = hcor[hcor.against.isin(["FABDEM elevation", "built density", "heat score v2"])]
+    t_cor = pd.DataFrame([{"unit": u, **{f"{m} vs elevation": f"{rho(u, m, 'FABDEM elevation'):+.2f}" for m in measures},
+                           **{f"{m} vs built density": f"{rho(u, m, 'built density'):+.2f}" for m in measures}}
+                          for u in ["FCT"] + COUNCILS])
+    VAR = {"original": "original hotspots", "elevation-adjusted": "elevation-adjusted", "within-council": "ranked within each council"}
+    t_hv = []
+    for v in VAR:
+        for u in ["FCT"] + COUNCILS:
+            r = {"variant": VAR[v], "unit": u}
+            for prod, tag in (("ghs", "GHS-POP"), ("wp", "WorldPop")):
+                x = hpe[(hpe.variant == v) & (hpe.unit == u) & (hpe["product"] == prod)].iloc[0]
+                r[f"{tag}: heat (share)"] = f"{k(x.heat_top20)} ({pct(x.heat_share_top20)})"
+                r[f"{tag}: both (share)"] = f"{k(x.both_central)} ({pct(x.both_share_central)})"
+            t_hv.append(r)
+    t_hv = pd.DataFrame(t_hv)
+    t_ld = hld.assign(variant=hld.variant.map(VAR), product=hld["product"].map({"ghs": "GHS-POP", "wp": "WorldPop"}),
+                      lead=hld.gwagwalada_and_kwali_lead.map({True: "yes", False: "no"}))[
+        ["variant", "product", "measure", "order_by_share", "gwagwalada_rank", "kwali_rank", "lead"]].rename(columns={
+            "order_by_share": "councils by share of people", "gwagwalada_rank": "Gwagwalada", "kwali_rank": "Kwali",
+            "lead": "both in top 2"})
+    t_dep = hdep[hdep.unit == "FCT"].assign(variant=lambda d: d.variant.map(VAR))[
+        ["variant", "settled_in_flood_zone", "settled_in_hotspot", "observed_both", "expected_if_independent",
+         "observed_over_expected", "median_elevation_hotspots_m"]].rename(columns={
+            "settled_in_flood_zone": "settled land in flood zone", "settled_in_hotspot": "in hotspot",
+            "observed_both": "in both (observed)", "expected_if_independent": "expected if independent",
+            "observed_over_expected": "observed / expected", "median_elevation_hotspots_m": "median elevation of hotspots (m)"})
+    med_settled = hdep[(hdep.unit == "FCT")].median_elevation_settled_m.iloc[0]
+    med_hot = hdep[(hdep.unit == "FCT") & (hdep.variant == "original")].median_elevation_hotspots_m.iloc[0]
+    flood_m = [m for m in dict.fromkeys(hcor.heat_measure) if m.startswith("flood")][0]
+    flood_elev = rho("FCT", flood_m, "FABDEM elevation")
+    flood_heat = rho("FCT", flood_m, "heat score v2")
+    dep_o = hdep[hdep.variant == "original"].set_index("unit").observed_over_expected
+    led = hld.set_index(["variant", "product", "measure"])
+
+    def hv(v, u, prod="ghs"):
+        return hpe[(hpe.variant == v) & (hpe.unit == u) & (hpe["product"] == prod)].heat_share_top20.iloc[0]
+    HM = [m for m in dict.fromkeys(hld.measure) if m.startswith("heat")][0]
+
+    def rk2(v, prod, m):
+        r = led.loc[(v, prod, m)]
+        return int(r.gwagwalada_rank), int(r.kwali_rank)
 
     T = f"""# Phase 3: present-day exposure of people, schools, health facilities and roads
 
@@ -204,7 +305,8 @@ up to the FCT exactly.
 **People (2025).** GHS-POP R2023A 2025 (a **projection**, labelled "projected" throughout) and WorldPop R2025A 2025,
 both on the 100 m grid with sum-preserving resampling and rescaled to the source FCT total (Phase 2 files). The two
 products disagree strongly on the FCT total ({k(fg.population)} vs {k(fw.population)}), so both are shown side by side.
-- People in flood zones = Σ population × flood score (fractional, as in Phase 2).
+- *Estimated people living on flood-prone terrain* ("people in flood zones" in table headings) = Σ population × flood
+  score (fractional, as in Phase 2). This is a terrain-based estimate, not a count of people flooded.
 - People in heat hotspots = Σ population in hotspot cells.
 - People in both = Σ population × flood score × hotspot (central flood, top-20 % heat).
 
@@ -221,19 +323,32 @@ service, track. Excluded ({excl_km:,.0f} km): {', '.join(rx.highway)}.
 flood zones (cells with score ≥ 0.5 among settled cells of the same unit), and checked against the share of **people**
 living in flood-zone cells (both products). Ratio > 1 = services more exposed than where people live.
 
-**Robustness rule.** A result is *robust* only if its direction (above / below the reference) is the same for all
-three flood variants **and** both population products (for heat: all three hotspot thresholds and both products).
-- People: reference = the FCT-wide share for the same product and variant.
-- Facilities: reference = the settled-land share and the people share (both products), for all three variants.
-Non-robust results are reported as "mixed".
+**Consistent direction, materiality and tests (Phase 3b).** The first release called a result "robust" when all
+variants agreed on its direction. That rule is now named *consistent direction*: the direction (above / below the
+reference) is the same for all three flood variants **and** both population products (for heat: all three hotspot
+thresholds and both products); otherwise "mixed". Agreement alone does not make a difference meaningful, so:
+- *Material*: every ratio (unit share / reference share) lies outside the band 0.9–1.1, on the same side.
+- *Facilities*: an exact binomial test of the central share against the settled-land share, with Benjamini–Hochberg
+  FDR q-values across **all {int(base.tests_in_family.iloc[0])} tests** in the family (45 groups × flood and heat), and
+  Benjamini–Yekutieli false-coverage-rate (FCR) intervals (Wilson, level {base.fcr_interval_level.iloc[0]:.4f}).
+- *Status* of a facility group: **finding** = consistent direction AND q < 0.05 AND the FCR interval excludes the
+  baseline; groups with n < 30 are *indicative only* whatever the test says; otherwise *no finding*.
+- People: reference = the FCT-wide share for the same product and variant. Facilities: reference = the settled-land
+  share (the people share for both products is kept in the CSV as a cross-check).
 
 ## 1. People
 
 Totals check: GHS-POP {k(fg.population)}, WorldPop {k(fw.population)}; councils and wards each sum to the FCT total
 (`exposure_people_totals_check.csv`).
 
-### In flood zones (central; low–high flood variant in brackets)
+### Estimated people living on flood-prone terrain (central; low–high flood variant in brackets)
 {md(t_flood)}
+
+**Two flood shares.** The shares in this table are *fractional* (Σ population × score / population: FCT
+{pct(fg.flood_share_central)} GHS-POP, {pct(fw.flood_share_central)} WorldPop). The share of people living in cells with
+score **≥ 0.5** (the zone used for facilities and in section 4) is lower: {pct(bl.loc['FCT', 'people_flood_central_ghs'])}
+(GHS-POP) / {pct(bl.loc['FCT', 'people_flood_central_wp'])} (WorldPop) (`exposure_baselines.csv`). Quote which one is meant.
+The high variant (HAND ≤ 10 m) is an upper bound, not a headline.
 
 ### In heat hotspots (top 20 % of settled cells; top 10 %–top 30 % in brackets)
 {md(t_heat)}
@@ -246,16 +361,18 @@ Totals check: GHS-POP {k(fg.population)}, WorldPop {k(fw.population)}; councils 
 ### In both (central flood × top-20 % heat; low–high flood variant in brackets)
 {md(t_both)}
 
-### Robustness: council share compared with the FCT-wide share
+### Council share compared with the FCT-wide share (direction across all variants; ratio range in brackets)
 {md(t_rob)}
 
-- **Gwagwalada and Kwali** are robustly above the FCT share for flood, heat and both. Together they hold
+- **Gwagwalada and Kwali** are above the FCT share for flood, heat and both, consistently and materially (every ratio
+  above 1.1). Heat here is the original hotspot definition; section 5 shows how much of it is low ground. Together they hold
   {pct(both_gk[GHS], 0)} (GHS-POP) / {pct(both_gk[WP], 0)} (WorldPop) of all people in both hazards, with
   {pct((gw.loc[GHS, 'population'] + kw.loc[GHS, 'population']) / fg.population, 0)} /
   {pct((gw.loc[WP, 'population'] + kw.loc[WP, 'population']) / fw.population, 0)} of the FCT population.
 - **AMAC** has the most people in flood zones ({k(cg[(cg.unit == 'AMAC') & (cg['product'] == GHS)].flood_central.iloc[0])}
-  GHS-POP, {k(cg[(cg.unit == 'AMAC') & (cg['product'] == WP)].flood_central.iloc[0])} WorldPop) but is robustly *below*
-  the FCT share for flood, heat and both. Large numbers there come from population size, not from a high share.
+  GHS-POP, {k(cg[(cg.unit == 'AMAC') & (cg['product'] == WP)].flood_central.iloc[0])} WorldPop) but is consistently
+  *below* the FCT share for flood (not material: ratios {ratio_rng(rc.loc['AMAC', 'flood_ratio_min'], rc.loc['AMAC', 'flood_ratio_max'])}),
+  heat and both. Large numbers there come from population size, not from a high share.
 - The two products differ most in AMAC and Bwari (WorldPop nearly double), but the **shares** agree closely, so
   the directions above hold under both.
 
@@ -265,10 +382,11 @@ Totals check: GHS-POP {k(fg.population)}, WorldPop {k(fw.population)}; councils 
 Wards with the most people in flood zones (central; ranked by GHS-POP):
 {md(t_wards)}
 
-Wards robustly above the FCT flood share: {', '.join(f"{r.unit} ({r.council})" for _, r in above_w.iterrows())}.
+Wards consistently and materially above the FCT flood share: {', '.join(f"{r.unit} ({r.council})" for _, r in above_w.iterrows())}.
 
-**Kutunku** (Gwagwalada town) stands out. {pct(kut.loc[GHS, 'flood_share_central'], 0)} (GHS-POP) /
-{pct(kut.loc[WP, 'flood_share_central'], 0)} (WorldPop) of its people are in flood zones, and most of them are also in heat hotspots:
+**Kutunku** (Gwagwalada town) stands out. On the cautious (low) flood variant, {pct(kut.loc[GHS, 'flood_share_low'], 0)}
+(GHS-POP) / {pct(kut.loc[WP, 'flood_share_low'], 0)} (WorldPop) of its people live on flood-prone terrain (central
+{pct(kut.loc[GHS, 'flood_share_central'], 0)} / {pct(kut.loc[WP, 'flood_share_central'], 0)}); and most of them are also in heat hotspots:
 {k(kut.loc[GHS, 'both_central'])} of {k(kut.loc[GHS, 'flood_central'])} (GHS-POP). It holds
 {pct(kut.loc[GHS, 'both_central'] / fg.both_central, 0)} of everyone in both hazards in the FCT.
 
@@ -298,7 +416,31 @@ that differs from the council polygon they fall in. They are kept and assigned b
 The 100 m buffer variant roughly doubles the counts: the flood zone is a fine network of valleys and pluvial cells, and
 many facilities sit within one cell of it. The point rule is the headline; the buffer is an upper bound on "near a
 flood zone". {pct(settled_share['all schools'], 0)} of schools and {pct(settled_share['all health facilities'], 0)} of
-health facilities sit in a settled cell (only those can be in a heat hotspot).
+health facilities sit in a settled cell. Only those can be in a heat hotspot, so heat shares use them as the
+denominator (section 4).
+
+Facilities outside settled cells (GHS-BUILT-S 2020 < 1,000 m² per 100 m cell), by council:
+{md(t_outs)}
+
+The rural councils have many facilities outside the settled mask (village schools and clinics in sparse settlement
+that the 2020 built-up layer does not reach). Dividing their hotspot counts by *all* facilities would understate
+their heat share.
+
+### Positional uncertainty: jitter test
+Each point is moved 50 m or 100 m in a random direction (200 repetitions) and the flood flag (central, point rule)
+is recomputed:
+{md(t_jit)}
+
+At FCT level {pct(jit_fct.loc[50.0, 'min'], 0)}–{pct(jit_fct.loc[50.0, 'max'], 0)} of flags change at 50 m and
+{pct(jit_fct.loc[100.0, 'min'], 0)}–{pct(jit_fct.loc[100.0, 'max'], 0)} at 100 m, but they change in both directions,
+so totals stay close to the original. Single named facilities near a zone edge are uncertain; group shares are stable.
+
+### Coverage of the school dataset
+Schools per 10,000 people (GHS-POP / WorldPop): {', '.join(f"{u} {cs.loc[u, 'per_10k_people_ghs']:.1f} / {cs.loc[u, 'per_10k_people_wp']:.1f}" for u in ["FCT"] + COUNCILS)}
+(`exposure_facilities_coverage.csv`). AMAC has about a third of the rate of Abaji or Kwali. A city with more people
+per school is plausible, but a gap this large more likely means the dataset misses many city schools (for example
+private ones, which this project cannot check). School results for AMAC (and the FCT, which AMAC dominates) describe
+the schools in the dataset, not all schools.
 
 ### By council (point rule)
 {md(t_fac_c)}
@@ -315,21 +457,26 @@ all three variants and the heat flag). Of these, {int(lst.also_in_low_variant.su
 ### By council (km in flood zones, central)
 {md(t_roads_c)}
 
-### Trunk and primary stretches in flood zones: possible access cut-off points
-Saved as `data/processed/exposure_major_roads_flood.geojson` (EPSG:4326, for the web map). Each feature is a
-continuous stretch of one OSM way inside flood-zone cells (central), with name, ref, class, council, length, maximum
-score and whether it is also in the low variant (= robust, because the variants are nested).
+### Major road sections crossing flood-prone terrain (candidates for field checks)
+Trunk and primary roads only. A *stretch* is a continuous run of one OSM way inside flood-zone cells (central).
+Stretches of the same class and the same name (else the same ref) that lie within {SECTION_GAP:.0f} m of each other
+are merged into one *section*; stretches with neither name nor ref stay separate. Result: {n_str:,} stretches →
+{len(sec):,} sections (`exposure_major_road_sections.csv`), {nlow_sec:,} of them also in the low variant (the variants
+are nested). **Centreline km is the headline everywhere**; carriageway km is kept for reference.
 {md(t_cut)}
 
-Named roads with the most length in flood zones:
+Roads with the most centreline km on flood-prone terrain (sections summed by name, else ref):
 {md(named)}
+
+These are places where a major road crosses low ground flagged by the terrain model, i.e. where a field check is
+worthwhile. They are not observed closures.
 
 - **Dual carriageways counted once.** OSM maps each direction of a dual carriageway as its own way. *Centreline km*
   (used in all road tables and the figure) counts such a road once: a 10 m piece of a one-way road that has an
   opposite-direction piece of another way of the same class within 60 m gets weight ½. *Carriageway km* (the
-  Phase 3 first-release figure) adds both directions and is kept for reference. The stretches stay one per
-  carriageway in the GeoJSON ({ndual:,} of {len(gj):,} are flagged `dual_carriageway`).
-- **Bridges.** {nbr} stretches are on OSM bridges; their decks may stand above the flood level. They stay in the list,
+  Phase 3 first-release figure) adds both directions and is kept for reference. {ndual:,} of {len(sec):,} sections
+  are flagged `dual_carriageway`.
+- **Bridges.** {nbr} sections include an OSM bridge; their decks may stand above the flood level. They stay in the list,
   because the approaches can still flood.
 - **Embankments.** Roads are usually raised on embankments. The terrain-based zones flag low ground, not the road
   surface, so these are places worth checking, not observed closures.
@@ -342,36 +489,110 @@ FCT, all groups:
 Councils, all schools / all health facilities:
 {md(t_base_c)}
 
-Other robust results within councils (by level or category): {', '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}, n = {r.n})" for _, r in rob_extra.iterrows())}.
+Other findings within councils (by level or category): {', '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}, n = {r.n})" for _, r in rob_extra.iterrows()) or 'none'}.
+All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 
 **Findings.**
-- **Schools are robustly under-exposed to flood across the FCT.** {pct(fs.flood_share_central)} of schools are in flood
+- **Flood findings** (consistent, q < 0.05, FCR interval excludes the baseline): {'; '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}-exposed, ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in flood_findings.iterrows())}.
+  {'All are *under*-exposure: no group is a finding for over-exposure.' if (flood_findings.direction_vs_settled == 'below').all() else ''}
+- **Schools are under-exposed to flood across the FCT.** {pct(fs.flood_share_central)} of schools are in flood
   zones, against {pct(fs.settled_flood_share_central)} of settled land (ratio {fs.ratio_vs_settled_central:.2f},
   range over variants {min(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}–{max(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}).
-  The 95 % interval excludes the settled share. The effect is strongest in AMAC (ratio {am.ratio_vs_settled_central:.2f}).
-- **Health facilities overall track settled land** ({pct(fh.flood_share_central)} vs {pct(fh.settled_flood_share_central)}; not robust).
-- **Over-exposed groups (robust)**: {', '.join(f"{r.unit} {r.group} (ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in over.iterrows()) or 'none'}.
-  Bwari's secondary health facilities are the clearest case: {pct(bwsec.flood_share_central, 0)} in flood zones, against
-  {pct(bwsec.settled_flood_share_central, 0)} of Bwari's settled land; the 95 % interval excludes the baseline.
-- **Small groups** (tertiary facilities, n = 8; secondary facilities in Abaji or Kwali, n = 3) have very wide intervals.
-  A "robust" direction there only means the variants agree, not that the difference is meaningful.
+  The FCR interval excludes the settled share. The effect is strongest in AMAC (ratio {am.ratio_vs_settled_central:.2f}),
+  where school coverage is also weakest (section 2).
+- **Health facilities overall track settled land** ({pct(fh.flood_share_central)} vs {pct(fh.settled_flood_share_central)}; {fh.flood_status}).
+  Bwari's primary health facilities are under-exposed ({pct(bwpri.flood_share_central)} vs {pct(bwpri.settled_flood_share_central)}; {bwpri.flood_status}).
+- **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
+  {', '.join(f"{r.unit} {r.group} (ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in ind_over.iterrows()) or 'none'}.
+  Bwari's secondary health facilities (called "the clearest case" in the first release) are {pct(bwsec.flood_share_central, 0)}
+  in flood zones against {pct(bwsec.settled_flood_share_central, 0)} of Bwari's settled land, but with n = {bwsec.n} and
+  q = {bwsec.flood_q:.2f} this is a lead for a field check, not a finding.
 
 ### Heat hotspots: facilities compared with settled land
 {md(t_heat_base)}
 
-At FCT level, facilities sit in heat hotspots more often than settled land does
-({pct(fs.heat_share_top20)} of schools and {pct(fh.heat_share_top20)} of health facilities, against 20 % of settled land by
-definition). Within councils the direction varies: {hdirs}. The FCT-level excess is mostly a between-council
-effect. Facilities per km² of settled land: {dens}. Share of settled land in hotspots: {hshare}. Kwali and Abaji have
-large hotspot shares and the most facilities per km² of settled land; AMAC has the smallest hotspot share and the
-fewest facilities per km².
+**Denominator (Phase 3b).** Only a facility in a settled cell can be in a hotspot, so the heat share is now
+*facilities in hotspots / facilities in settled cells*, compared with the share of settled land in hotspots. The first
+release divided by all facilities, which understated the share in councils with many facilities outside the settled
+mask (section 2), and its conclusion that the FCT-level excess was "mostly a between-council effect" does not hold.
+
+At FCT level, facilities in settled cells sit in hotspots more often than settled land does: {pct(fs.heat_share_top20)}
+of schools and {pct(fh.heat_share_top20)} of health facilities, against 20 % of settled land by definition (both
+findings). **The excess also holds within councils**: within AMAC (schools {pct(am.heat_share_top20)} vs
+{pct(am.settled_heat_share_top20)} of AMAC's settled land; finding) and within Bwari for schools. Heat findings:
+{', '.join(f"{r.unit} {r.group}" for _, r in hfind.iterrows())}.
+
+Direction within councils, top 10 / 20 / 30 % (each council listed once per group):
+- all schools: {hdir_list('all schools')}.
+- all health facilities: {hdir_list('all health facilities')}.
+
+Facilities tend to sit where buildings are densest within a settlement, and denser built-up cells are warmer
+(section 5), so some excess is expected. Facilities per km² of settled land: {dens}. Share of settled land in
+hotspots: {hshare}.
+
+## 5. Heat and elevation: how much of the hotspot pattern is low ground?
+
+The heat v2 score and its day and night parts are correlated with FABDEM elevation and with built density (GHS-BUILT-S
+2020 m² per cell), within settled cells (Spearman ρ; `heat_elev_correlations.csv`):
+{md(t_cor)}
+
+Day relative heat falls by {abs(hreg.loc['day relative heat', 'slope_C_per_100m']):.2f} °C per 100 m of elevation
+and night relative heat by {abs(hreg.loc['night relative heat', 'slope_C_per_100m']):.2f} °C per 100 m (OLS within
+settled cells, `heat_elev_regression.csv`). The day signal is clearly tied to elevation; the night signal much less.
+Low ground in the south-west of the FCT is also the relatively hot ground.
+
+**Two variants** (`src/s37_heat_elevation.py`):
+- *(a) elevation-adjusted*: regress day and night relative heat on elevation within settled cells, rank the residuals,
+  and take the top 20 % of the mean rank. This keeps heat that height does not explain.
+- *(b) ranked within each council*: the top 20 % of settled cells by the original score *within each council*, so every
+  council has 20 % hotspot land. This removes between-council differences entirely.
+
+People in heat hotspots (top 20 %) and in both hazards (central flood) under each definition:
+{md(t_hv)}
+
+**Do Gwagwalada and Kwali still lead?** (`heat_elev_leaders.csv`)
+{md(t_ld)}
+
+- **Gwagwalada stays first on heat** under the elevation-adjusted definition (both products).
+- **Kwali drops** to rank {rk2('elevation-adjusted', 'ghs', HM)[1]} (GHS-POP) / {rk2('elevation-adjusted', 'wp', HM)[1]}
+  (WorldPop) on elevation-adjusted heat: much of its heat lead is low ground. The higher, denser councils move up:
+  AMAC's share of people in hotspots goes from {pct(hv('original', 'AMAC'))} to {pct(hv('elevation-adjusted', 'AMAC'))}
+  (GHS-POP) and Bwari becomes second.
+- **On both hazards, Gwagwalada and Kwali still lead** under both variants and both products, because the flood part
+  is unchanged and is large in both.
+- **Ranked within each council**, every council has 20 % hotspot land by construction, so a lead comes only from
+  where people live relative to the hottest fifth of their own council's settled land. Gwagwalada stays first on heat
+  in both products; Kwali is rank {rk2('within-council', 'ghs', HM)[1]} (GHS-POP) but
+  {rk2('within-council', 'wp', HM)[1]} (WorldPop): the two population products place Kwali's people differently within
+  the council.
+- **Answer.** Gwagwalada's lead holds under every heat definition. Kwali's heat lead does not survive the elevation
+  check; its lead on *both* hazards does, carried by the flood part.
+
+**Flood and heat are not independent, but the link is regional, not cell by cell.** Both scores are higher on low
+ground: within settled cells, Spearman ρ with elevation is {rho('FCT', 'heat score v2', 'FABDEM elevation'):+.2f}
+for heat and {flood_elev:+.2f} for flood, and original hotspots have a median elevation of {med_hot:.0f} m against
+{med_settled:.0f} m for all settled land. So the low south-west councils (Gwagwalada, Kwali, Abaji) hold large shares
+of *both* hazards, which is why they lead the "both" tables. Cell by cell, though, the two barely co-vary (ρ =
+{flood_heat:+.2f}). The share of settled cells in both, compared with the product of the two shares (what independence
+would give):
+{md(t_dep)}
+
+By council, observed / expected is {', '.join(f"{u} {dep_o.loc[u]:.2f}" for u in COUNCILS)} (original hotspots):
+about 1 in Gwagwalada and Kwali, below 1 elsewhere, where hotspots sit on built-up ground beside, not in, the narrow
+flood-prone valleys. Reading: the "both" counts are high where a whole area is low-lying. They are not two independent
+hazards adding up, and they are not the same cells counted twice either.
+
+**Wording.** Hotspots are the *relatively hottest settled land* in the FCT (or in a council, for variant b), measured
+by satellite land surface temperature. They are not a measure of an urban heat island, of air temperature, or of
+heat stress.
 
 ## Limitations
 
 - **Modelled population.** GHS-POP 2025 is a projection and WorldPop R2025A is an alpha release; the FCT totals
   differ by {pct(fw.population / fg.population - 1, 0)}. Counts carry that uncertainty; shares are more stable.
-- **Static heat measure.** Heat hotspots are relative (top X % of settled cells), use the GHSL 2020 settled mask and
-  describe 2014–2026 conditions. They mark where it is hottest within the FCT, not an absolute temperature threshold.
+- **Static, relative heat measure.** Heat hotspots are the relatively hottest settled land (top X % of settled cells),
+  use the GHSL 2020 settled mask and describe 2014–2026 land surface temperature. Part of the pattern is elevation
+  (section 5). They are not an absolute temperature threshold.
 - **Terrain-based flood zones.** The zones come from a 30 m bare-earth DEM, with no drainage network, culverts or
   embankments. They mark land prone to flooding, not flood depth or frequency.
 - **Facility data.** GRID3 points have variable positional accuracy (many come from survey or crowd-sourced
@@ -380,26 +601,43 @@ fewest facilities per km².
 - **OSM roads.** Completeness varies, with residential and service roads denser in AMAC. Kuje has no trunk road in OSM.
 - **Neutral framing.** Results describe where exposure is today. They do not score or rank administrations.
 
+## Licence of these outputs
+
+The flood zones are derived from FABDEM (CC BY-NC-SA 4.0). **Every flood-derived output inherits that licence**: the
+flood columns of all `exposure_*.csv` tables (people, wards, facilities, roads, sections), the named facility list,
+and every figure that shows flood zones. They may be shared for non-commercial use with attribution, under the same
+licence. Road geometry comes from OSM (ODbL); a GeoJSON that joins OSM geometry to flood scores would mix the two
+licences, so the section GeoJSON is kept local (`data/interim/roads/`, git-ignored) and not published. The CSV lists
+sections by name, ref and length only. Heat-only outputs follow the Landsat / MODIS / GHSL terms (`docs/sources.md`).
+
 ## Figures (figures/phase3/)
 - `people_flood_heat_by_council.png`: people in flood zones, heat hotspots and both, by council, GHS-POP and WorldPop.
-- `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central).
+- `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central), with an inset for the
+  AMAC / Bwari city area.
 - `roads_in_flood_zones_by_class.png`: road km in flood zones by class and council.
 - `wards_people_in_flood_zones.png`: per ward, GHS-POP and WorldPop: people in flood zones (top row, count) and the
-  share of the ward's people in flood zones (bottom row). The count map highlights large urban wards; the share map
-  highlights wards where most residents live on flood-prone land, whatever the ward's size.
+  share of the ward's people in flood zones (bottom row, with circles sized by the count). The count map highlights
+  large urban wards; the share map highlights wards where most residents live on flood-prone land, whatever the ward's
+  size.
 
 ## Outputs (data/processed/)
 | file | content |
 |---|---|
 | `exposure_people.csv` | people, flood / heat / both, FCT, councils, wards, both products, all variants |
-| `exposure_people_robustness.csv` | council and ward share vs FCT share, robust flags |
+| `exposure_people_robustness.csv` | council and ward share vs FCT share: direction, consistent, ratio range, material |
 | `exposure_people_totals_check.csv` | totals and ward coverage check |
 | `exposure_facilities_cleaning.csv`, `exposure_facilities_removed.csv`, `exposure_facilities_attribute_check.csv` | cleaning |
 | `exposure_facilities.csv` | counts by council, group, variant (point and 100 m buffer), heat, both |
 | `exposure_facilities_in_flood_central.csv` | named facilities in flood zones (central) |
-| `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, robustness, 95 % intervals |
+| `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, consistent / material, p, BH q, 95 % and FCR intervals, status |
+| `exposure_facilities_outside_settled.csv` | facilities in and outside settled cells (heat denominator) |
+| `exposure_facilities_jitter.csv` | 50 m / 100 m jitter test |
+| `exposure_facilities_coverage.csv` | schools per 10,000 people (coverage check) |
+| `exposure_major_road_sections.csv` | merged trunk / primary sections on flood-prone terrain (no geometry) |
+| `heat_elev_correlations.csv`, `heat_elev_regression.csv` | heat vs elevation and built density |
+| `heat_elev_people.csv`, `heat_elev_leaders.csv`, `heat_elev_flood_dependence.csv` | heat variants, leaders, flood–heat dependence |
 | `exposure_roads_km.csv`, `exposure_roads_excluded_classes.csv` | road km by class and council |
-| `exposure_major_roads_flood.geojson`, `exposure_major_roads_flood_summary.csv` | trunk / primary stretches in flood zones (ODbL) |
+| `exposure_major_roads_flood_summary.csv` | trunk / primary stretches on flood-prone terrain by council and class (centreline km headline, carriageway km reference) |
 """
     (DOCS / "03_exposure.md").write_text(T, encoding="utf-8")
     print("wrote docs/03_exposure.md", len(T))

@@ -12,3 +12,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
+# flood-derived geometry combined with ODbL OSM data: local only (CC BY-NC-SA 4.0 vs ODbL share-alike conflict)
+data/interim/**/*.geojson

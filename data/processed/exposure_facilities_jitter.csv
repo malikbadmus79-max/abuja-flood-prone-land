@@ -1,0 +1,29 @@
+unit,group,jitter_m,n,in_flood_central_original,jittered_mean,jittered_p2_5,jittered_p97_5,share_flags_changed
+FCT,all schools,50.0,1234,182,180.8,169.975,192.025,0.0511
+FCT,all health facilities,50.0,676,124,123.2,113.975,132.0,0.0596
+AMAC,all schools,50.0,390,31,28.5,22.0,35.0,0.0449
+AMAC,all health facilities,50.0,256,35,34.5,28.975,40.0,0.0656
+Abaji,all schools,50.0,104,21,21.6,18.0,25.025000000000006,0.0621
+Abaji,all health facilities,50.0,58,18,16.1,13.975000000000001,19.0,0.0497
+Bwari,all schools,50.0,316,45,46.2,40.0,53.0,0.0525
+Bwari,all health facilities,50.0,121,14,14.9,12.0,18.0,0.0357
+Gwagwalada,all schools,50.0,171,33,33.0,29.0,37.025000000000006,0.0571
+Gwagwalada,all health facilities,50.0,87,28,29.6,25.0,34.0,0.0883
+Kuje,all schools,50.0,107,9,10.0,7.0,13.0,0.0417
+Kuje,all health facilities,50.0,81,6,7.2,4.9750000000000005,10.0,0.0418
+Kwali,all schools,50.0,146,43,41.6,37.0,46.0,0.0567
+Kwali,all health facilities,50.0,73,23,20.8,17.975,24.0,0.0712
+FCT,all schools,100.0,1234,182,190.4,175.975,209.0,0.0945
+FCT,all health facilities,100.0,676,124,128.5,117.975,141.0,0.1009
+AMAC,all schools,100.0,390,31,31.1,24.0,39.0,0.0774
+AMAC,all health facilities,100.0,256,35,36.1,28.975,43.025000000000006,0.1039
+Abaji,all schools,100.0,104,21,22.2,18.0,27.0,0.1115
+Abaji,all health facilities,100.0,58,18,16.0,13.0,20.0,0.0933
+Bwari,all schools,100.0,316,45,49.4,41.0,58.0,0.0935
+Bwari,all health facilities,100.0,121,14,15.4,11.0,20.0,0.0623
+Gwagwalada,all schools,100.0,171,33,34.4,28.0,41.0,0.1072
+Gwagwalada,all health facilities,100.0,87,28,29.7,24.0,34.0,0.1282
+Kuje,all schools,100.0,107,9,11.8,7.0,16.0,0.0786
+Kuje,all health facilities,100.0,81,6,9.3,5.0,14.0,0.0812
+Kwali,all schools,100.0,146,43,41.5,35.0,48.0,0.1272
+Kwali,all health facilities,100.0,73,23,22.0,17.0,28.0,0.1494
