@@ -71,6 +71,7 @@ def main():
     cnt = pd.read_csv(D / "exposure_facilities.csv")
     base = pd.read_csv(D / "exposure_facilities_baseline.csv")
     hblk = pd.read_csv(D / "exposure_facilities_heat_block.csv")
+    fblk = pd.read_csv(D / "exposure_facilities_flood_block.csv")
     bl = pd.read_csv(D / "exposure_baselines.csv").set_index("unit")
     lst = pd.read_csv(D / "exposure_facilities_in_flood_central.csv")
     rk = pd.read_csv(D / "exposure_roads_km.csv")
@@ -183,6 +184,28 @@ def main():
                                  "status vs settled": bold(hb_i.loc[(r.unit, r.group), "status_vs_settled"]),
                                  "status vs density-matched": bold(hb_i.loc[(r.unit, r.group), "status_vs_density_matched"])}
                                 for _, r in base[base.group.isin(["all schools", "all health facilities"])].iterrows()])
+    fb_i = fblk.set_index(["unit", "group"])
+    t_flood_blk = pd.DataFrame([{"unit": r.unit, "group": r.group, "n": r.n,
+                                 "in flood (central)": pct(r.flood_share_central),
+                                 "settled land in flood": pct(r.settled_flood_share_central),
+                                 "density-matched expectation": pct(r.density_matched_share_central),
+                                 "direction vs settled (low/central/high)": r.direction_vs_settled,
+                                 "q, binomial (Phase 3b)": f"{r.q_binomial_phase3b:.3f}",
+                                 "q, block: vs settled": f"{r.q_block_vs_settled:.3f}",
+                                 "q, block: vs density-matched": f"{r.q_block_vs_density_matched:.3f}",
+                                 "status vs settled": bold(r.status_vs_settled),
+                                 "status vs density-matched": bold(r.status_vs_density_matched)}
+                                for _, r in fblk[fblk.group.isin(["all schools", "all health facilities"])].iterrows()])
+    fb_f_s = fblk[fblk.status_vs_settled == "finding"]
+    fb_f_d = fblk[fblk.status_vs_density_matched == "finding"]
+    fb_lost = fblk[(fblk.status_binomial_phase3b == "finding") & (fblk.status_vs_settled != "finding")]
+    fb_dir = lambda r: ("over" if r.direction_vs_settled == "above" else "under")  # noqa: E731
+    fb_any = pd.concat([fb_f_s, fb_f_d])
+    fb_fs, fb_am = fb_i.loc[("FCT", "all schools")], fb_i.loc[("AMAC", "all schools")]
+    st2 = lambda r: f"{r.status_vs_settled} vs settled land, {r.status_vs_density_matched} vs the density-matched baseline"  # noqa: E731
+    fb_summary = (("All flood block findings are *under*-exposure. " if len(fb_any) and
+                   (fb_any.direction_vs_settled == "below").all() else "") +
+                  f"FCT all schools: {st2(fb_fs)}. AMAC all schools: {st2(fb_am)}.")
     hb_f_s = hblk[hblk.status_vs_settled == "finding"]
     hb_f_d = hblk[hblk.status_vs_density_matched == "finding"]
     hb_lost = hblk[(hblk.status_binomial_phase3b == "finding") & (hblk.status_vs_settled != "finding")]
@@ -516,7 +539,8 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   zones, against {pct(fs.settled_flood_share_central)} of settled land (ratio {fs.ratio_vs_settled_central:.2f},
   range over variants {min(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}–{max(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}).
   The FCR interval excludes the settled share. The effect is strongest in AMAC (ratio {am.ratio_vs_settled_central:.2f}),
-  where school coverage is also weakest (section 2).
+  where school coverage is also weakest (section 2). Allowing for clustering (2 km block test, below), the FCT-wide
+  result is {st2(fb_fs)}; AMAC's is {st2(fb_am)}.
 - **Health facilities overall track settled land** ({pct(fh.flood_share_central)} vs {pct(fh.settled_flood_share_central)}; {fh.flood_status}).
   Bwari's primary health facilities are under-exposed ({pct(bwpri.flood_share_central)} vs {pct(bwpri.settled_flood_share_central)}; {bwpri.flood_status}).
 - **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
@@ -524,6 +548,20 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   Bwari's secondary health facilities (called "the clearest case" in the first release) are {pct(bwsec.flood_share_central, 0)}
   in flood zones against {pct(bwsec.settled_flood_share_central, 0)} of Bwari's settled land, but with n = {bwsec.n} and
   q = {bwsec.flood_q:.2f} this is a lead for a field check, not a finding.
+
+**Clustering (Phase 5).** The flood findings above come from the binomial test, which treats facilities as independent.
+`src/s41_facility_heat_block.py` now runs the same 2 km block randomisation and built-density-matched baseline as the
+heat tests (below) for the flood flags (`exposure_facilities_flood_block.csv`):
+- every facility of the group is tested, as in Phase 3, against the flood share of the unit's settled cells;
+- direction consistent over the low / central / high variants;
+- Benjamini-Hochberg over all {int(fblk.tests_in_family.iloc[0])} flood block tests, a family of its own.
+
+{md(t_flood_blk)}
+
+- **Flood findings with the block test, vs settled land:** {'; '.join(f"{r.unit} {r.group} ({fb_dir(r)}-exposed, ratio {r.ratio_vs_settled:.2f}, q {r.q_block_vs_settled:.3f})" for _, r in fb_f_s.iterrows()) or 'none'}.
+- **Vs the density-matched baseline:** {'; '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_density_matched == 'above' else 'under'}-exposed, ratio {r.ratio_vs_density_matched:.2f}, q {r.q_block_vs_density_matched:.3f})" for _, r in fb_f_d.iterrows()) or 'none'}.
+- **Binomial flood findings (Phase 3b) that do not hold with the block test, vs settled land:** {'; '.join(f"{r.unit} {r.group} (q {r.q_binomial_phase3b:.3f} → {r.q_block_vs_settled:.3f})" for _, r in fb_lost.iterrows()) or 'none'}.
+- {fb_summary}
 
 ### Heat hotspots: facilities compared with settled land
 {md(t_heat_base)}
@@ -629,8 +667,9 @@ heat stress.
   (section 5). They are not an absolute temperature threshold.
 - **Terrain-based flood zones.** The zones come from a 30 m bare-earth DEM, with no drainage network, culverts or
   embankments. They mark {flood_caveat()}: not flood depth or frequency.
-- **Clustering.** The block randomisation (section 4) allows for clustering of facilities and hotspots at the 2 km
-  scale only. The facility *flood* tests (binomial q, FCR intervals) still treat facilities as independent.
+- **Clustering.** The block randomisation (section 4) allows for clustering of facilities and hazard cells at the
+  2 km scale only, for heat (Phase 4c) and flood (Phase 5). The binomial q-values and FCR intervals in the flood table
+  are kept for comparison and treat facilities as independent.
 - **Facility data.** GRID3 points have variable positional accuracy (many come from survey or crowd-sourced
   inputs). A point in a cell with score ≥ 0.5 marks the facility site as flood-prone, not the building as flooded.
   Functional status is "Unknown" for many health facilities.
@@ -665,6 +704,7 @@ sections by name, ref and length only. Heat-only outputs follow the Landsat / MO
 | `exposure_facilities_cleaning.csv`, `exposure_facilities_removed.csv`, `exposure_facilities_attribute_check.csv` | cleaning |
 | `exposure_facilities.csv` | counts by council, group, variant (point and 100 m buffer), heat, both |
 | `exposure_facilities_in_flood_central.csv` | named facilities in flood zones (central) |
+| `exposure_facilities_flood_block.csv` | flood tests with 2 km block randomisation and the built-density-matched baseline; BH q; status (Phase 5) |
 | `exposure_facilities_heat_block.csv` | heat tests with 2 km block randomisation and the built-density-matched baseline; BH q; status (Phase 4c) |
 | `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, consistent / material, p, BH q, 95 % and FCR intervals, status |
 | `exposure_facilities_outside_settled.csv` | facilities in and outside settled cells (heat denominator) |

@@ -1,0 +1,572 @@
+"""Phase 5 documents, generated from CSVs.
+
+- docs/05_satellite_check.md: the pre-registered plan block (between <!-- plan:start --> and <!-- plan:end -->) is
+  kept byte for byte as committed in PLAN_COMMIT (its SHA-256 is checked); only the results section after it is
+  (re)written.
+- docs/05_panel.md: exposure split, planned city vs satellite towns, ward indicator panel.
+"""
+import hashlib
+
+import numpy as np
+import pandas as pd
+
+from src.caveats import flood_caveat_line
+from src.config import DOCS, PROCESSED
+
+SAT = PROCESSED / "satellite"
+PLAN_COMMIT = "b0a7e2a82d338504286170ccfa248a83179b46dd"
+PLAN_SHA256 = "e8269c22f6962e2abd6755ff88f9a2c94d58d10856f2c353052ff8b2d47b1487"
+START, END = "<!-- plan:start -->", "<!-- plan:end -->"
+SCREEN = "flood-prone terrain (screening layer)"
+
+
+def pct(v, d=1):
+    return f"{100 * v:.{d}f} %"
+
+
+def md(df):
+    cols = list(df.columns)
+    out = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    for _, r in df.iterrows():
+        out.append("| " + " | ".join(str(r[c]) for c in cols) + " |")
+    return "\n".join(out)
+
+
+def plan_block(text):
+    t = text.replace("\r\n", "\n")
+    return t[t.index(START): t.index(END) + len(END)]
+
+
+def plan_hash(text):
+    return hashlib.sha256(plan_block(text).encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------- 05_panel.md
+def split_section():
+    s = pd.read_csv(PROCESSED / "exposure_split_summary.csv")
+    d = pd.read_csv(PROCESSED / "exposure_split.csv")
+    main = s[s.period == "1985–2025"]
+    t1 = pd.DataFrame([{"unit": r.unit,
+                        "share on flood-prone terrain 1985 → 2025": f"{pct(r.share_start_central)} → {pct(r.share_end_central)}",
+                        "change (people)": f"{r.change_central:+,}", "growth part": f"{r.growth_part_central:+,}",
+                        "shift part": f"{r.shift_part_central:+,}",
+                        "shift, % of change (low–high)": f"{r.shift_pct_central:+.1f} % ({r.shift_pct_min:+.1f} to {r.shift_pct_max:+.1f})",
+                        "class": r["class"]} for _, r in main.iterrows()])
+    late = s[s.period == "2020–2025"]
+    t2 = pd.DataFrame([{"unit": r.unit, "product": r["product"].split(" (")[0], "change (people)": f"{r.change_central:+,}",
+                        "growth part": f"{r.growth_part_central:+,}", "shift part": f"{r.shift_part_central:+,}",
+                        "shift, % of change (low–high)": f"{r.shift_pct_central:+.1f} % ({r.shift_pct_min:+.1f} to {r.shift_pct_max:+.1f})",
+                        "class": r["class"]} for _, r in late.iterrows()])
+    councils = main[main.unit != "FCT"]
+    by = lambda c: ", ".join(councils[councils["class"] == c].unit) or "none"  # noqa: E731
+    fct = main[main.unit == "FCT"].iloc[0]
+    mixed = councils[councils["class"] == "mixed across variants"]
+    wp = d[(d["product"].str.startswith("WorldPop")) & (d.flood_variant == "central")]
+    wp_shift = (wp.share_end - wp.share_start).abs().max()
+    fell = mixed[mixed.share_end_central < mixed.share_start_central].unit.tolist()
+    fell_txt = (f" In {', '.join(fell)} the share on flood-prone terrain fell (central), so settlement moved partly"
+                f" *away* from it." if fell else "")
+    mixed_txt = "; ".join(f"{r.unit}: shift part {r.shift_pct_min:+.0f} % to {r.shift_pct_max:+.0f} % of the change "
+                          f"(central {r.shift_pct_central:+.0f} %)" for _, r in mixed.iterrows())
+    return f"""## 1. Exposure split: more people, or people settling differently?
+
+People on flood-prone terrain F = population P × share s on flood-prone terrain. The change from 1985 to 2025 is
+split exactly into two parts. There is no residual.
+- **Growth part:** (P₁ − P₀) × average share. This is the change if the share had stayed the same.
+- **Shift part:** (s₁ − s₀) × average population. This is the change from people settling more, or less, on
+  flood-prone terrain.
+
+GHS-POP is the only product with 1985 (low estimate). WorldPop R2025A has 2020 and 2025 only, so it enters the
+2020–2025 split. Flood variants are low / central / high.
+
+The classes were fixed before the numbers were seen. They use the shift part as a share of the change in every
+flood variant:
+- *mostly growth*: below ±20 %;
+- *meaningful shift towards / away from* flood-prone terrain: at least +20 % / at most −20 %;
+- *mixed across variants*: anything else.
+
+**c.1985–2025 (GHS-POP):**
+{md(t1)}
+
+**In plain words.**
+- In the FCT as a whole, {fct.change_central:+,} people (central) were added on flood-prone terrain, and the rise is
+  **{fct["class"]}**. The shift part is {fct.shift_pct_central:+.1f} % of the change (range {fct.shift_pct_min:+.1f}
+  to {fct.shift_pct_max:+.1f} %).
+- Councils whose rise is **mostly growth**: {by("mostly growth")}.
+- **Meaningful shift towards** flood-prone terrain: {by("meaningful shift towards flood-prone terrain")}.
+- **Meaningful shift away:** {by("meaningful shift away from flood-prone terrain")}.
+- **Mixed across variants:** {mixed_txt or "none"}.{fell_txt} How much depends on the flood variant, so the size of
+  the shift part is not robust.
+
+**2020–2025, both products:**
+{md(t2)}
+
+WorldPop's 2020 and 2025 maps give almost the same share on flood-prone terrain in every unit: the largest change is
+{wp_shift * 100:.2f} points. Its 2020–2025 split is therefore nearly all growth by construction. It is a check on the
+GHS-POP numbers, not independent evidence on where people settled.
+"""
+
+
+def towns_section():
+    t = pd.read_csv(PROCESSED / "towns_comparison.csv")
+    pr = lambda s: "–".join(f"{100 * float(x):.1f} %" for x in str(s).split("–"))  # noqa: E731
+    e = pd.read_csv(PROCESSED / "towns_growth_eras.csv")
+    tab = pd.DataFrame([{"unit": r.unit, "area km²": r.area_km2, "new built-up km² (c.1986–2025)": r.new_built_km2_1986_2025,
+                         "growth ratio, all land (range)": f"{r.growth_ratio_all_land:.2f} ({r.growth_ratio_all_land_range})",
+                         "growth ratio, developable (range)": f"{r.growth_ratio_developable:.2f} ({r.growth_ratio_developable_range})",
+                         "developable, 2 km bootstrap": r.developable_boot2km} for _, r in t.iterrows()])
+    pop = pd.DataFrame([{"unit": r.unit,
+                         "people on flood-prone terrain, GHS-POP (low–high)": f"{r.on_flood_terrain_ghs:,} ({r.on_flood_terrain_ghs_range})",
+                         "share, GHS-POP (low–high)": f"{pct(r.share_on_flood_terrain_ghs)} ({pr(r.share_on_flood_terrain_ghs_range)})",
+                         "people, WorldPop (low–high)": f"{r.on_flood_terrain_wp:,} ({r.on_flood_terrain_wp_range})",
+                         "share, WorldPop (low–high)": f"{pct(r.share_on_flood_terrain_wp)} ({pr(r.share_on_flood_terrain_wp_range)})"}
+                        for _, r in t.iterrows()])
+    heat = pd.DataFrame([{"unit": r.unit, "settled km²": r.settled_km2,
+                          "settled land in hotspots": pct(r.settled_in_hotspot_share),
+                          "elevation-adjusted": pct(r.settled_in_hotspot_elevadj_share),
+                          "people in hotspots, GHS-POP / WorldPop": f"{pct(r.people_in_hotspot_share_ghs)} / {pct(r.people_in_hotspot_share_wp)}",
+                          "elevation-adjusted, GHS-POP / WorldPop": f"{pct(r.people_in_hotspot_elevadj_share_ghs)} / {pct(r.people_in_hotspot_elevadj_share_wp)}"}
+                         for _, r in t.iterrows()])
+    eras = e[e.period != "c.1986–2025"].pivot(index="unit", columns="period", values="ratio_developable").reindex(t.unit)
+    eras = eras.map(lambda v: f"{v:.2f}").reset_index()
+    fcc, rest = t.iloc[0], t.iloc[1]
+    most_ghs = t.sort_values("on_flood_terrain_ghs").unit.iloc[-1]
+    most_wp = t.sort_values("on_flood_terrain_wp").unit.iloc[-1]
+    most_txt = (f"the {most_ghs} has the most people on flood-prone terrain with both population products"
+                if most_ghs == most_wp else
+                f"the most people on flood-prone terrain are in {most_ghs} (GHS-POP) and {most_wp} (WorldPop)")
+    top_share = t.sort_values("share_on_flood_terrain_ghs", ascending=False).unit.tolist()
+    sp = pd.read_csv(PROCESSED / "exposure_split_summary.csv")
+    fct_share = float(sp[(sp.unit == "FCT") & (sp.period == "1985–2025")].share_end_central.iloc[0])
+    above = t[t.developable_boot_excludes_1 & (t.growth_ratio_developable > 1)].unit.tolist()
+    below = t[t.developable_boot_excludes_1 & (t.growth_ratio_developable < 1)].unit.tolist()
+    neither = t[~t.developable_boot_excludes_1].unit.tolist()
+    hot = t.sort_values("settled_in_hotspot_share", ascending=False)
+    hot_e = t.sort_values("settled_in_hotspot_elevadj_share", ascending=False)
+    return f"""## 2. Planned city vs satellite towns
+
+Units:
+- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa. It
+  approximates the planned core and is a cross-check extent, not an official boundary;
+- the **rest of AMAC**;
+- each **other council**.
+
+Growth ratio = the share of new built-up land on {SCREEN} ÷ the share of the reference land. "Developable" excludes
+slopes ≥ 15 %, water, protected areas and land already built at the start. Values are the 10 % threshold and central
+variant; the ranges cover 3 thresholds × 3 flood variants. The 2 km block bootstrap is of the developable ratio
+(2,000 draws).
+
+{md(tab)}
+
+Developable-land ratio by era (central):
+{md(eras)}
+
+- **On developable land, the planned city's new building avoided flood-prone terrain slightly:** ratio
+  {fcc.growth_ratio_developable:.2f} (2 km bootstrap {fcc.developable_boot2km}). The rest of AMAC was similar:
+  {rest.growth_ratio_developable:.2f} ({rest.developable_boot2km}).
+- **Bootstrap interval above 1** (growth leaned *towards* flood-prone terrain): {", ".join(above) or "none"}.
+- **Interval below 1:** {", ".join(below) or "none"}.
+- **Interval includes 1:** {", ".join(neither) or "none"}.
+- The ranges over the 9 combinations are wide, and new building outside the FCC and AMAC is small in area (see table).
+- Developable ratios are lower than all-land ratios because of the slope mask. Steep land is rarely flood-prone, so
+  leaving it out raises the flood share of the reference land, which pulls the ratio down (Phase 3b).
+
+**People on flood-prone terrain, 2025**
+{md(pop)}
+
+- **Counts:** {most_txt}. The units with the most people hold the most people on flood-prone terrain.
+- **Shares:** the planned city's share is {pct(fcc.share_on_flood_terrain_ghs)} (GHS-POP), against
+  {pct(fct_share)} for the FCT.
+- **Highest shares:** {top_share[0]} and {top_share[1]}.
+
+**Relative heat** (hotspots = top 20 % of the FCT's settled cells; relative to the FCT, not an absolute temperature)
+{md(heat)}
+
+- With the original definition, the settled land of {hot.unit.iloc[0]} and {hot.unit.iloc[1]} is most often in
+  hotspots, and the planned city least ({pct(fcc.settled_in_hotspot_share)}).
+- The elevation-adjusted version is a sensitivity check, not a correction. With it the order changes:
+  {hot_e.unit.iloc[0]} and {hot_e.unit.iloc[1]} lead, and the planned city rises to
+  {pct(fcc.settled_in_hotspot_elevadj_share)}.
+- Low-lying southern councils look hot partly because land surface temperature rises as elevation falls (Phase 3b).
+  The heat ranking is therefore not robust to the definition.
+"""
+
+
+def panel_section():
+    p = pd.read_csv(PROCESSED / "ward_panel.csv")
+    dic = pd.read_csv(PROCESSED / "ward_panel_dictionary.csv")
+    from src.s44_ward_panel import AGREE, BOTTOM, INDICATORS, TOP
+    cls = pd.DataFrame({INDICATORS[c][0]: p[f"{c}_class"].value_counts() for c in INDICATORS}).T
+    cls = cls.reindex(columns=["high", "medium", "low", "uncertain", "not computable"]).fillna(0).astype(int).reset_index()
+    cls = cls.rename(columns={"index": "column"})
+    top = p.sort_values(["summary_high_columns", "summary_high_flood_columns"], ascending=False)
+    top = top[top.summary_high_columns >= max(3, int(top.summary_high_columns.iloc[min(9, len(top) - 1)]))]
+    rows = []
+    for _, r in top.iterrows():
+        hi = [f"{INDICATORS[c][0]} ({int(round(100 * r[f'{c}_top_fifth_share']))} %)" for c in INDICATORS
+              if r[f"{c}_class"] == "high"]
+        unc = [INDICATORS[c][0] for c in INDICATORS if r[f"{c}_class"] == "uncertain"]
+        rows.append({"ward": r.ward_name, "council": r.ward_council, "columns 'high' (of 10)": int(r.summary_high_columns),
+                     "high on (share of variant combinations in the top fifth)": "; ".join(hi),
+                     "uncertain on": "; ".join(unc) or "—"})
+    t_top = pd.DataFrame(rows)
+    n0 = int((p.summary_high_columns == 0).sum())
+    counts_cols = ["flood_people", "heat_schools", "heat_health", "flood_schools", "flood_health", "flood_major_road_km"]
+    share_cols = [c for c in INDICATORS if c not in counts_cols]
+    nh = lambda r, cols: sum(r[f"{c}_class"] == "high" for c in cols)  # noqa: E731
+    by_counts = [r.ward_name for _, r in top.iterrows() if nh(r, counts_cols) > nh(r, share_cols)]
+    by_shares = [r.ward_name for _, r in top.iterrows() if nh(r, counts_cols) <= nh(r, share_cols)]
+    heat_hi = p[p.heat_people_share_class == "high"].ward_name.tolist()
+    heat_both = p[(p.heat_people_share_class == "high") & (p.heat_people_share_elevadj_class == "high")].ward_name.tolist()
+    unc = {INDICATORS[c][0]: int((p[f"{c}_class"] == "uncertain").sum()) for c in INDICATORS}
+    most_unc = max(unc.items(), key=lambda kv: kv[1])
+    blocks = dic.groupby("block").column.apply(lambda s: ", ".join(f"`{c}`" for c in s))
+    from src.s44_ward_panel import LIC as lic
+    conf = dic[dic.column.isin(list(INDICATORS))][["column", "confidence_note"]]
+    conf = conf.assign(column=conf.column.map(lambda c: f"`{c}`"))
+    t_conf = conf.rename(columns={"confidence_note": "confidence note"})
+    computable = int(p.flood_growth_computable.sum())
+    return f"""## 3. Ward indicator panel (no composite index)
+
+`data/processed/ward_panel.csv` has one row per GRID3 ward ({len(p)} wards) and `ward_panel_dictionary.csv` describes
+every column. **The columns are not weighted, added or ranked into a score.** Each indicator stands alone with:
+- its main value and its range over variants;
+- a class;
+- the share of variant combinations in which the ward is in the top fifth.
+
+`summary_high_columns` only counts how many columns a ward is "high" on, to show breadth.
+
+**Classes.**
+- **High:** in the top fifth of wards (at most {int(TOP * 100)} % of wards have a value ≥ the ward's) in at least
+  {int(AGREE * 100)} % of the column's variant combinations.
+- **Low:** in the bottom two fifths ({int(BOTTOM * 100)} %) in at least {int(AGREE * 100)} %.
+- **Medium:** in between in at least {int(AGREE * 100)} %.
+- **Uncertain:** otherwise.
+
+Variant combinations:
+- people: 3 flood variants × 2 population products;
+- heat: top 10 / 20 / 30 % × 2 products;
+- facilities on flood-prone terrain: 3 variants × {{cell, 100 m buffer}};
+- facilities in hotspots: top 10 / 20 / 30 %;
+- roads: 3 variants;
+- growth: 3 built-up thresholds × 3 flood variants. It is computable where at least 0.5 km² of new built-up land lies
+  on the ward's developable land, which is {computable} of {len(p)} wards in the main combination.
+
+{md(cls)}
+
+**Wards that are "high" on the most columns.** The percentages give the share of variant combinations in the top
+fifth: 100 % means every combination agrees.
+{md(t_top)}
+
+{n0} of {len(p)} wards are "high" on no column. Among the wards above:
+- **"High" mainly on counts** (people, facilities, road km): {", ".join(by_counts) or "none"}. Counts favour wards
+  with many people and facilities.
+- **"High" mainly on shares or ratios:** {", ".join(by_shares) or "none"}.
+- **Heat:** {len(heat_both)} of the {len(heat_hi)} wards that are "high" on the original heat share are also "high"
+  on the elevation-adjusted share ({", ".join(heat_both) or "none"}). For the rest, elevation is a candidate
+  explanation.
+- **Least settled column:** "{most_unc[0]}", with {most_unc[1]} wards uncertain.
+
+**Confidence notes (per column):**
+{md(t_conf)}
+
+**Licences: columns are kept in separate blocks.**
+- `ward_*` (GRID3 wards): {lic.get("ward", "")}.
+- `pop_*`: {lic.get("pop", "")}.
+- `heat_*` (no flood input): {lic.get("heat", "")}.
+- `flood_*`: {lic.get("flood", "")}.
+- `summary_*`: {lic.get("summary", "")}.
+
+Because the ward geometry is share-alike (GRID3) and the flood columns are non-commercial share-alike (FABDEM), the
+table is published as a summary table without geometry. The map below draws GRID3 polygons shaded by the count of
+"high" columns, under the stricter FABDEM terms.
+
+Column blocks:
+- ward: {blocks.get("ward", "")}
+- pop: {blocks.get("pop", "")}
+- heat: {blocks.get("heat", "")}
+- flood: {blocks.get("flood", "")}
+- summary: {blocks.get("summary", "")}
+"""
+
+
+def flood_block_line():
+    f = pd.read_csv(PROCESSED / "exposure_facilities_flood_block.csv")
+    fs = f[f.status_vs_settled == "finding"]
+    lost = f[(f.status_binomial_phase3b == "finding") & (f.status_vs_settled != "finding")]
+    return (f"Findings with the block test, vs settled land: {', '.join(f'{r.unit} {r.group}' for _, r in fs.iterrows()) or 'none'}. "
+            f"Binomial findings that no longer hold: {', '.join(f'{r.unit} {r.group}' for _, r in lost.iterrows()) or 'none'}.")
+
+
+def panel_doc():
+    body = f"""# Phase 5: exposure split, planned city vs satellite towns, ward indicator panel
+
+{flood_caveat_line()}
+
+Phase 5 adds an independent satellite check: see [05_satellite_check.md](05_satellite_check.md).
+
+*Phase 5 is post-hoc analysis of layers frozen in earlier phases (flood v2 since Phase 1b). Everything here describes
+where people, services and growth sit relative to {SCREEN} and relative heat. It does not score or rank
+administrations.*
+
+## 0. Leftovers from Phase 4c
+- **Project plan:** `docs/PROJECT_PLAN.md` now says "ward-level indicator panel (no composite index)" instead of
+  "exposure index".
+- **Facility flood tests:** these now have the spatial block test that the heat tests already had. See
+  docs/03_exposure.md, section 4, "Clustering (Phase 5)". {flood_block_line()}
+- **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
+  `docs/sources.md`. The publisher and "not accessible" are kept. The URL is still in earlier commits of the local
+  history; rewriting history was not done.
+- **Kutunku check:** `src/s34_kutunku.py` was re-run, because Planetary Computer was reachable on 2026-12-16. Its
+  outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical.
+
+{split_section()}
+![Exposure split by council](../figures/phase5/exposure_split_by_council.png)
+
+{towns_section()}
+![Planned vs satellite towns](../figures/phase5/planned_vs_satellite_towns.png)
+
+{panel_section()}
+![Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
+
+## 4. Limitations
+- **Screening layer.** Flood-prone terrain is a terrain-based screening layer. It is not validated against reported
+  floods (Phase 4); the satellite check is in 05_satellite_check.md.
+- **Modelled inputs.** Population and built-up land are modelled. GHSL 2025 is a projection, and the two population
+  products differ by up to ~2× in AMAC and Bwari.
+- **Ward edges.** GRID3 ward edges do not match the FCT outline exactly. Border cells go to the nearest ward.
+- **Variant agreement is not statistical significance.** "High" means the ranking is stable across variants. It does
+  not mean a difference has been tested.
+- **No composite.** The columns are deliberately not combined.
+
+## Outputs
+| File | Content |
+|---|---|
+| `data/processed/exposure_split.csv`, `exposure_split_summary.csv` | growth / shift parts by unit, product, period and variant; classes |
+| `data/processed/towns_comparison.csv`, `towns_growth_eras.csv` | planned city vs satellite towns |
+| `data/processed/ward_panel.csv`, `ward_panel_dictionary.csv`, `ward_panel_classes_long.csv` | ward indicator panel, dictionary, every variant combination |
+| `data/processed/exposure_facilities_flood_block.csv` | facility flood tests with the 2 km block test (Phase 5 leftover) |
+| `figures/phase5/*.png` | figures |
+Built by `src/s43_split_towns.py`, `src/s44_ward_panel.py`, `src/s46_phase5_figures.py`, `src/s47_phase5_doc.py`.
+"""
+    (DOCS / "05_panel.md").write_text(body, encoding="utf-8")
+    print("wrote docs/05_panel.md", len(body))
+
+
+# ---------------------------------------------------------------- 05_satellite_check.md
+def satellite_results():
+    v = pd.read_csv(SAT / "satellite_verdict.csv")
+    r = pd.read_csv(SAT / "satellite_results.csv")
+    st = pd.read_csv(SAT / "satellite_seasons.csv")
+    df = pd.read_csv(SAT / "satellite_fluvial_minus_pluvial.csv")
+    ev = pd.read_csv(SAT / "satellite_events.csv")
+    bd = pd.read_csv(SAT / "satellite_best_day.csv").iloc[0]
+    items = pd.read_csv(SAT / "gfm_items.csv")
+    t_seasons = st.rename(columns={"season": "season", "gfm_items": "GFM items", "items_without_exclusion_mask": "items skipped (no exclusion mask)",
+                                   "acquisition_days": "acquisition days", "days_observing_fct": "days observing the FCT",
+                                   "fct_land_observed_km2": "FCT land observed at least once (km²)", "fct_land_km2": "FCT land (km²)",
+                                   "fct_flooded_km2": "FCT flooded (km²)", "primary_land_observed_km2": "primary area observed (km²)",
+                                   "primary_flooded_km2": "primary area flooded (km²)",
+                                   "primary_flooded_2days_km2": "primary flooded ≥ 2 days (km²)"}).drop(columns=["days_read"])
+    t_v = pd.DataFrame([{"layer": x.layer, "flooded cells (km²)": f"{x.flooded_cells:,} ({x.flooded_km2:.2f})",
+                         "blocks with flooding": x.flooded_blocks,
+                         "flooded cells in layer": pct(x.share_flooded_in_layer),
+                         "observed land in layer": pct(x.share_land_in_layer),
+                         "enrichment": f"{x.enrichment:.2f}", "highest possible": f"{x.max_possible_enrichment:.2f}",
+                         "2 km bootstrap 95 %": f"{x.boot_lo:.2f}–{x.boot_hi:.2f}",
+                         "5 km bootstrap": f"{x.boot5_lo:.2f}–{x.boot5_hi:.2f}", "verdict": f"**{x.verdict}**"}
+                        for _, x in v.iterrows()])
+    t_rob = pd.DataFrame([{"layer": x.layer, "low / high variant": f"{x.enrichment_low:.2f} / {x.enrichment_high:.2f}",
+                           "flooded ≥ 2 days": f"{x.enrichment_2days:.2f}", "FCT": f"{x.enrichment_fct:.2f}",
+                           "river corridor": f"{x.enrichment_corridor:.2f}",
+                           "channel removed": f"{x.enrichment_channel_removed:.2f}",
+                           "direction holds in every check": "yes" if all(bool(x[c]) for c in v.columns if c.startswith("holds_")) else
+                           "no: " + ", ".join(c.replace("holds_", "").replace("_", " ") for c in v.columns
+                                              if c.startswith("holds_") and not bool(x[c]))}
+                          for _, x in v.iterrows()])
+    per = r[(r.area.str.startswith("primary")) & (r.water_rule == "GSW > 50 % removed") & (r.flooded_definition == "flooded >= 1 day")
+            & (r.block == "2km") & (r.variant == "central") & (r.season != "pooled")]
+    t_per = per.pivot(index="season", columns="layer", values="enrichment").round(2)
+    t_per.insert(0, "flooded km²", per.groupby("season").flooded_km2.first())
+    t_per = t_per.reset_index()
+    d = df[(df.area.str.startswith("primary")) & (df.water_rule == "GSW > 50 % removed")]
+    t_d = pd.DataFrame([{"variant": x.variant, "fluvial": f"{x.fluvial:.2f}", "pluvial": f"{x.pluvial:.2f}",
+                         "difference": f"{x.difference:+.2f}", "2 km bootstrap 95 %": f"{x.boot_lo:+.2f} to {x.boot_hi:+.2f}"}
+                        for _, x in d.iterrows()])
+    t_ev = ev.assign(**{"observed share in flood v2": ev.observed_share_in_flood_v2.map(lambda s: pct(s, 0))})[
+        ["event_id", "councils", "acquisition_dates", "observed_within_2km_km2", "flooded_within_2km_cells",
+         "flooded_in_flood_v2_cells", "observed share in flood v2"]].rename(columns={
+            "acquisition_dates": "GFM days (day 0 to +3)", "observed_within_2km_km2": "observed land within 2 km (km²)",
+            "flooded_within_2km_cells": "flooded cells within 2 km", "flooded_in_flood_v2_cells": "of which in flood v2"})
+    main = v[v.layer.str.startswith("flood v2")].iloc[0]
+    from src.s45_satellite_check import areas, layers as zlayers, water_rules
+    a_ = areas()["primary (Gwagwalada, Kwali, Abaji, Kuje)"] & ~water_rules()["GSW > 50 % removed"]
+    all_share = float((zlayers()[("flood v2 (fluvial or pluvial)", "central")] & a_).sum() / a_.sum())
+    flu = v[v.layer == "fluvial alone"].iloc[0]
+    plu = v[v.layer == "pluvial alone"].iloc[0]
+    dc = d[d.variant == "central"].iloc[0]
+    n_skip = int((~items.usable).sum())
+    tot_fl = st.primary_flooded_km2.sum()
+    ev_fl = int(ev.flooded_within_2km_cells.sum())
+    ev_any = ev[ev.flooded_within_2km_cells > 0]
+    n_none = int(ev.acquisition_dates.str.startswith("none").sum())
+
+    def says(x):
+        if x.verdict.startswith("not testable"):
+            return "too little flooding was detected to test it"
+        e = f"enrichment {x.enrichment:.2f}, 2 km interval {x.boot_lo:.2f}–{x.boot_hi:.2f}"
+        return {"agrees with observed flooding": f"observed flooding falls inside it more often than its share of the land ({e})",
+                "disagrees": f"observed flooding falls inside it *less* often than its share of the land ({e})",
+                "inconclusive": f"the interval includes 1 ({e})"}[x.verdict]
+    dtxt = ("the fluvial zone's enrichment is higher than the pluvial zone's"
+            if dc.boot_lo > 0 else ("the pluvial zone's enrichment is higher than the fluvial zone's"
+                                    if dc.boot_hi < 0 else "the two enrichments cannot be told apart"))
+    return f"""## Results (generated from `data/processed/satellite/`; follows the plan above)
+
+**Plan:** committed alone as `{PLAN_COMMIT[:7]}` ("Phase 5 plan: satellite flood check", full hash `{PLAN_COMMIT}`),
+before any flood pixel was downloaded. SHA-256 of the plan block above (line endings normalised):
+`{PLAN_SHA256}`. `tests/test_phase5.py` checks it is unchanged.
+
+**Deviations from the plan.**
+1. {n_skip} of {len(items.drop_duplicates('item_id'))} GFM items have no exclusion mask in the catalogue, so "observed"
+   cannot be defined for them and they were skipped. Nothing else changed.
+2. The Sentinel-1 fallback was not needed: every season was read from GFM.
+
+### Headline
+In the primary area (Gwagwalada, Kwali, Abaji, Kuje), pooled over five rainy seasons, radar saw
+**{main.flooded_km2:.2f} km²** of flooding (cell-seasons) in {main.flooded_blocks} of the 2 km blocks.
+- **Flood v2 (fluvial or pluvial): {main.verdict}.** {says(main)[0].upper() + says(main)[1:]}.
+- **Fluvial zone alone: {flu.verdict}.** {says(flu)[0].upper() + says(flu)[1:]}.
+- **Pluvial zone alone: {plu.verdict}.** {says(plu)[0].upper() + says(plu)[1:]}.
+- **Fluvial vs pluvial:** {dtxt} (difference {dc.difference:+.2f}, interval {dc.boot_lo:+.2f} to {dc.boot_hi:+.2f}).
+
+**How to read the enrichment.**
+- Radar observes mainly low, flat, open land. GFM's exclusion mask removes hills (radar shadow and layover), dense
+  vegetation and built-up areas.
+- So in the primary area, {pct(main.share_land_in_layer, 0)} of the *observable* land lies in flood v2, against
+  {pct(all_share, 0)} of all land in the four councils.
+- The enrichment therefore has a ceiling: 1 ÷ the observable share, {main.max_possible_enrichment:.2f} for flood v2.
+- Flood v2 reaches {main.enrichment:.2f} of that {main.max_possible_enrichment:.2f}:
+  **{pct(main.share_flooded_in_layer, 0)} of the radar-flooded cells lie inside flood-prone terrain.** The fluvial
+  zone holds {pct(flu.share_flooded_in_layer, 0)} of them, and the pluvial zone {pct(plu.share_flooded_in_layer, 0)}.
+  The two zones overlap.
+- The pluvial zone covers less of the observable land, so its enrichment can be higher while it holds fewer of the
+  flooded cells. Enrichment is a ratio of shares, not a ranking of how much flooding each layer catches.
+
+**What this does and does not show.**
+- This is a test **in the rural river valleys**, where radar can see open water. It is independent of the news-based
+  check of Phase 4.
+- It says nothing about flooding in Abuja city:
+  - GFM's exclusion mask removes most built-up land;
+  - across all {len(ev)} logged events of Phase 4, radar saw {ev_fl} flooded cells within 2 km. {n_none} events had
+    no acquisition in their window, and around the rest little land was observable (events table). Most logged events
+    are urban, and many are short. Radar cannot tell whether they flooded.
+- Radar misses floods in built-up areas, under trees and tall crops, and short flash floods. Over the FCT the
+  exclusion mask hides most of the land on a typical pass.
+
+### Seasons
+{md(t_seasons)}
+
+The primary area had {tot_fl:.2f} km² flooded in total over the five seasons (sum of season extents). The
+best-observed single day was **{bd.date}**: {bd.primary_flooded_km2:.2f} km² flooded in the primary area, with
+{bd.primary_observed_km2:,.0f} km² observed.
+
+### Test (primary area, pooled, central variant, flooded on ≥ 1 day, GSW > 50 % removed)
+{md(t_v)}
+
+**Robustness** (enrichment; the verdict uses the main run only):
+{md(t_rob)}
+
+"Channel removed" also drops every cell where JRC GSW ever saw water, plus 60 m around it. It tests whether the result
+is just rivers inside their own channels.
+
+**By season** (enrichment; per-season intervals are not computed, so the pooled test is the main result):
+{md(t_per)}
+
+**Fluvial − pluvial difference** (paired block resamples, primary area):
+{md(t_d)}
+
+### Logged events (descriptive; no pass rule)
+{md(t_ev)}
+
+{len(ev_any)} of {len(ev)} logged events have any radar-flooded cell within 2 km in the event window. This was
+expected under the plan: the logged events are mostly urban, where radar cannot see water. It is not evidence that
+those places did not flood.
+
+![Radar-observed flooding over flood-prone terrain](../figures/phase5/satellite_flood_over_v2.png)
+
+### Outputs
+| File | Content |
+|---|---|
+| `data/processed/satellite/gfm_items.csv` | every GFM item used (window, date, asset URLs; `usable` = has an exclusion mask) |
+| `data/processed/satellite/gfm_days.csv` | per acquisition day: items read, observed and flooded km² (FCT + 5 km) |
+| `data/processed/satellite/satellite_results.csv` | every area × water rule × definition × block × layer × variant × season |
+| `data/processed/satellite/satellite_verdict.csv` | verdict per layer and robustness checks |
+| `data/processed/satellite/satellite_fluvial_minus_pluvial.csv` | paired difference with interval |
+| `data/processed/satellite/satellite_seasons.csv`, `satellite_events.csv`, `satellite_best_day.csv` | seasons, events, best day |
+| `figures/phase5/satellite_flood_over_v2.png` | best-observed day over flood-prone terrain |
+Built by `src/s42_gfm.py` (download; per-day masks in `data/interim/gfm/`, git-ignored) and
+`src/s45_satellite_check.py`. Contains modified Copernicus Emergency Management Service information 2026.
+"""
+
+
+def satellite_doc():
+    p = DOCS / "05_satellite_check.md"
+    text = p.read_text(encoding="utf-8")
+    assert plan_hash(text) == PLAN_SHA256, "the pre-registered plan block has changed"
+    head = text.replace("\r\n", "\n")
+    head = head[: head.index(END) + len(END)]
+    body = head + "\n\n" + satellite_results()
+    p.write_text(body, encoding="utf-8")
+    print("wrote docs/05_satellite_check.md", len(body))
+
+
+def readme_block():
+    """Short Phase 5 results block for the README, between <!-- phase5:start --> and <!-- phase5:end -->."""
+    from src.config import ROOT
+    lines = ["**Phase 5 results** (details in [docs/05_satellite_check.md](docs/05_satellite_check.md) and "
+             "[docs/05_panel.md](docs/05_panel.md)):"]
+    if (SAT / "satellite_verdict.csv").exists():
+        v = pd.read_csv(SAT / "satellite_verdict.csv")
+        m0 = v[v.layer.str.startswith("flood v2")].iloc[0]
+        parts = [f"{x.layer}: {x.verdict} (enrichment {x.enrichment:.2f}, {x.boot_lo:.2f}–{x.boot_hi:.2f})" for _, x in v.iterrows()]
+        lines.append(f"- *Satellite check (pre-registered; radar, rural river valleys only):* {'; '.join(parts)}. "
+                     f"{pct(m0.share_flooded_in_layer, 0)} of radar-flooded cells lie in flood v2 (highest possible "
+                     f"enrichment {m0.max_possible_enrichment:.2f}). Radar cannot see floods in built-up areas, under "
+                     f"trees or short flash floods.")
+    s = pd.read_csv(PROCESSED / "exposure_split_summary.csv")
+    m = s[s.period == "1985–2025"]
+    fct = m[m.unit == "FCT"].iloc[0]
+    mixed = m[(m.unit != "FCT") & (m["class"] != "mostly growth")]
+    lines.append(f"- *Exposure split, 1985–2025 (GHS-POP):* the rise in people on flood-prone terrain is "
+                 f"{fct['class']} in the FCT (shift part {fct.shift_pct_central:+.1f} %)"
+                 + (f"; {', '.join(f'{r.unit} ({r['class']})' for _, r in mixed.iterrows())}" if len(mixed) else "") + ".")
+    t = pd.read_csv(PROCESSED / "towns_comparison.csv")
+    f = t.iloc[0]
+    up = t[t.developable_boot_excludes_1 & (t.growth_ratio_developable > 1)].unit.tolist()
+    lines.append(f"- *Planned city vs satellite towns:* on developable land the planned city's growth ratio is "
+                 f"{f.growth_ratio_developable:.2f} ({f.developable_boot2km}); interval above 1: {', '.join(up) or 'none'}.")
+    p = pd.read_csv(PROCESSED / "ward_panel.csv")
+    top = p[p.summary_high_columns >= 5].sort_values("summary_high_columns", ascending=False)
+    lines.append(f"- *Ward indicator panel (no composite index):* wards 'high' on 5 or more of 10 columns: "
+                 f"{', '.join(f'{r.ward_name} ({r.summary_high_columns})' for _, r in top.iterrows()) or 'none'}.")
+    rd = ROOT / "README.md"
+    text = rd.read_text(encoding="utf-8")
+    a, b = "<!-- phase5:start -->", "<!-- phase5:end -->"
+    text = text[: text.index(a) + len(a)] + "\n" + "\n".join(lines) + "\n" + text[text.index(b):]
+    rd.write_text(text, encoding="utf-8")
+    print("README block updated")
+
+
+def main(only=None):
+    if only in (None, "panel"):
+        panel_doc()
+    if only in (None, "satellite"):
+        satellite_doc()
+    if only in (None, "panel", "readme"):
+        readme_block()
+
+
+if __name__ == "__main__":
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

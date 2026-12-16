@@ -1,0 +1,22 @@
+unit,product,period,change_central,growth_part_central,shift_part_central,shift_pct_central,shift_pct_min,shift_pct_max,share_start_central,share_end_central,class
+FCT,GHS-POP (low),1985–2025,695994,709235,-13241,-1.9,-6.7,-1.2,0.2337,0.2266,mostly growth
+Abaji,GHS-POP (low),1985–2025,30563,41222,-10659,-34.9,-35.8,-13.6,0.3851,0.2518,mixed across variants
+Bwari,GHS-POP (low),1985–2025,97878,98599,-721,-0.7,-1.2,0.4,0.206,0.2035,mostly growth
+Gwagwalada,GHS-POP (low),1985–2025,147045,161760,-14715,-10.0,-35.7,-1.2,0.3697,0.3176,mixed across variants
+Kuje,GHS-POP (low),1985–2025,48973,46126,2847,5.8,-1.7,11.9,0.1493,0.1662,mostly growth
+Kwali,GHS-POP (low),1985–2025,82750,77123,5627,6.8,2.0,14.1,0.3337,0.3787,mostly growth
+AMAC,GHS-POP (low),1985–2025,288787,285708,3079,1.1,-1.6,2.3,0.1899,0.1933,mostly growth
+FCT,GHS-POP (low),2020–2025,117069,111498,5571,4.8,-0.3,13.9,0.2248,0.2266,mostly growth
+Abaji,GHS-POP (low),2020–2025,5635,4986,649,11.5,3.4,31.6,0.247,0.2518,mixed across variants
+Bwari,GHS-POP (low),2020–2025,15531,15193,338,2.2,-2.0,8.5,0.2028,0.2035,mostly growth
+Gwagwalada,GHS-POP (low),2020–2025,23103,23554,-451,-2.0,-3.4,1.8,0.3186,0.3176,mostly growth
+Kuje,GHS-POP (low),2020–2025,10481,8020,2461,23.5,7.6,41.0,0.1577,0.1662,mixed across variants
+Kwali,GHS-POP (low),2020–2025,12652,12745,-93,-0.7,-4.4,12.6,0.3792,0.3787,mostly growth
+AMAC,GHS-POP (low),2020–2025,49667,46542,3125,6.3,1.0,14.4,0.1912,0.1933,mostly growth
+FCT,WorldPop R2025A (high),2020–2025,117875,118865,-990,-0.8,-1.2,-0.5,0.2301,0.2299,mostly growth
+Abaji,WorldPop R2025A (high),2020–2025,3408,3479,-71,-2.1,-3.0,-1.3,0.2829,0.2823,mostly growth
+Bwari,WorldPop R2025A (high),2020–2025,20162,20200,-38,-0.2,-0.2,0.1,0.2164,0.2164,mostly growth
+Gwagwalada,WorldPop R2025A (high),2020–2025,16729,17306,-577,-3.4,-6.2,-1.5,0.3509,0.3497,mostly growth
+Kuje,WorldPop R2025A (high),2020–2025,6823,6628,195,2.9,1.4,5.6,0.1995,0.2002,mostly growth
+Kwali,WorldPop R2025A (high),2020–2025,7305,7244,61,0.8,0.8,0.9,0.3799,0.3802,mostly growth
+AMAC,WorldPop R2025A (high),2020–2025,63448,63627,-179,-0.3,-0.4,0.1,0.2056,0.2055,mostly growth

@@ -10,7 +10,7 @@ Where in the FCT are people, schools, health facilities and roads most exposed t
 FCT, 6 area councils (AMAC, Bwari, Gwagwalada, Kuje, Kwali, Abaji); wards where data allows. Hazards: flood, heat. Driver: urban growth. Eras by decade (1986–95, 1996–2005, 2006–15, 2016–26); no scoring of administrations.
 
 ## Framework
-IPCC: risk = hazard × exposure × vulnerability. Without strong vulnerability data, the index is an EXPOSURE index (optional vulnerability proxy: informal settlement extent from GRID3).
+IPCC: risk = hazard × exposure × vulnerability. Without strong vulnerability data, the output is a ward-level indicator panel (no composite index) covering hazard and exposure (optional vulnerability proxy: informal settlement extent from GRID3).
 
 ## Data
 - Growth: GHSL GHS-BUILT-S (multi-epoch); optional own Landsat check.
@@ -25,7 +25,7 @@ IPCC: risk = hazard × exposure × vulnerability. Without strong vulnerability d
 2. Growth: built-up change by decade; share of new built-up area in flood/heat hotspots.
 3. Exposure: people, schools, clinics, road km in high-hazard zones, by area council (and ward).
 4. Validation: hit rate of real flood events AND share of land flagged, vs a random baseline; note news-reporting bias.
-5. Exposure index by area council: low / central / high variants (return periods, heat thresholds, HAND cut-offs). A finding is robust only if it holds in all three.
+5. Ward-level indicator panel (no composite index), by area council and ward: low / central / high variants (return periods, heat thresholds, HAND cut-offs). A finding is robust only if it holds in all three.
 6. Sustainability indicators (not "ESG"): E — green cover loss, floodplain build-up, heat; S — people and services exposed; G — limited, recent (budget transparency, Ecological Fund).
 
 ## Literature and positioning
@@ -43,7 +43,7 @@ Builds on Ibenegbu et al. (2026, Openscholar; heat+flood exposure 2000–2025), 
 2. Growth analysis by decade
 3. Exposure analysis (people, services, roads)
 4. Validation (coded flood events)
-5. Exposure index, sensitivity, findings
+5. Ward-level indicator panel (no composite index), sensitivity, findings
 6. Outputs: map, brief, carousel, README
 
 ## Limitations (state up front)

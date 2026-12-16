@@ -345,7 +345,7 @@ NOT_ACCESSIBLE = [
     ("https://saharareporters.com/2019/07/25/flood-sacks-abuja-residents-paralyses-commercial-activities", "Sahara Reporters", 403),
     ("https://saharareporters.com/2021/09/13/three-dead-cars-swept-away-flood-wrea%C4%B7s-havoc-abuja", "Sahara Reporters", 403),
     ("https://saharareporters.com/2023/06/23/communities-nigerias-capital-abuja-lament-flood-submerges-houses-cars-residents-forced", "Sahara Reporters", 403),
-    ("[URL removed: names a victim]", "Sahara Reporters", 403),
+    ("", "Sahara Reporters", 403),  # URL removed (Phase 5): its slug named a victim; publisher kept, not accessible
     ("https://saharareporters.com/2026/08/17/flood-ravages-abuja-communities-despite-fcts-n2274billion-statutory-allocation", "Sahara Reporters", 403),
     ("https://saharareporters.com/2026/08/17/exclusive-kano-deputy-gov-ex-igs-homes-hit-flood-abuja-residents-blame-canal-blockage", "Sahara Reporters", 403),
     ("https://saharareporters.com/2026/09/02/abuja-residents-trapped-vehicles-submerged-flood-takes-over-lugbe-airport-road", "Sahara Reporters", 403),

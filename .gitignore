@@ -5,6 +5,8 @@ data/raw/*
 data/interim/*.tif
 data/interim/**/*.tif
 data/interim/**/*.gpkg
+# per-day GFM masks (Phase 5): rebuilt by src/s42_gfm.py
+data/interim/**/*.npz
 # open-access PDFs: re-download from the URLs in docs/sources.md
 docs/literature/*.pdf
 .venv

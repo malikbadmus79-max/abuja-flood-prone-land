@@ -1,0 +1,6 @@
+season,gfm_items,items_without_exclusion_mask,acquisition_days,days_read,days_observing_fct,fct_land_observed_km2,fct_land_km2,fct_flooded_km2,primary_land_observed_km2,primary_flooded_km2,primary_flooded_2days_km2
+2020,97,0,39,39,23,1306.9,7612.1,2.312,1050.9,2.312,0.852
+2022,91,0,35,35,22,1306.5,7612.1,0.877,1050.5,0.877,0.077
+2024,95,0,36,36,23,1306.2,7612.1,0.185,1050.2,0.185,0.077
+2025,98,2,37,37,23,1306.4,7612.1,0.585,1050.4,0.356,0.233
+2026,183,2,71,71,48,1306.4,7612.1,1.869,1050.4,1.462,0.81

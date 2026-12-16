@@ -318,7 +318,7 @@ Pages that refused access and were not used:
 | Sahara Reporters | https://saharareporters.com/2019/07/25/flood-sacks-abuja-residents-paralyses-commercial-activities | 403 |
 | Sahara Reporters | https://saharareporters.com/2021/09/13/three-dead-cars-swept-away-flood-wrea%C4%B7s-havoc-abuja | 403 |
 | Sahara Reporters | https://saharareporters.com/2023/06/23/communities-nigerias-capital-abuja-lament-flood-submerges-houses-cars-residents-forced | 403 |
-| Sahara Reporters | [URL removed: names a victim] | 403 |
+| Sahara Reporters | not accessible | 403 |
 | Sahara Reporters | https://saharareporters.com/2026/08/17/flood-ravages-abuja-communities-despite-fcts-n2274billion-statutory-allocation | 403 |
 | Sahara Reporters | https://saharareporters.com/2026/08/17/exclusive-kano-deputy-gov-ex-igs-homes-hit-flood-abuja-residents-blame-canal-blockage | 403 |
 | Sahara Reporters | https://saharareporters.com/2026/09/02/abuja-residents-trapped-vehicles-submerged-flood-takes-over-lugbe-airport-road | 403 |
@@ -387,6 +387,27 @@ Mahmoud et al. (2016), section 10 above: the statement that more vegetation in 2
 comparatively high precipitation values were recorded) and increasing precipitation trends after the 1980 drought
 period" is on **p. 18** of the open-access PDF in `docs/literature/`.
 
+## 16d. Phase 5 additions
+
+### 16d-1. Copernicus EMS Global Flood Monitoring (GFM)
+| | |
+|---|---|
+| **Product** | GFM ensemble flood extent (Sentinel-1 IW GRDH, VV; ensemble of the DLR, LIST and TU Wien algorithms), with its exclusion mask. Equi7 tile `E039N060T3` (AF020M, 20 m). GFM NRT version v3.1.0 tags on the files. |
+| **Access** | Public STAC catalogue of EODC: `https://stac.eodc.eu/api/v1`, collection `GFM`. Cloud-optimised GeoTIFFs on `https://data.eodc.eu/collections/GFM_LAYERS/` were read by HTTP range requests (FCT + 5 km window only). **No account or login needed** (checked 2026-12-16). No robots.txt is served on either host. |
+| **Accessed** | 2026-12-16 (catalogue queries and file reads). Item list: `data/processed/satellite/gfm_items.csv`. |
+| **Licence** | Copernicus Emergency Management Service. The CEMS floods licence (https://ewds.climate.copernicus.eu/licences/cems-floods) grants free reproduction, distribution and adaptation with the notice **"Contains modified Copernicus Emergency Management Service information 2026"**. Data are for information only, not a flood warning, and come with no warranty. **Not verified for GFM specifically:** the GFM terms-of-service page linked from the catalogue (https://global-flood.emergency.copernicus.eu/terms-of-service/) and the EODC wiki terms page are rendered by JavaScript and could not be read by a script. Confirm in a browser before any commercial use. |
+| **Citation** | Copernicus Emergency Management Service (2026). Global Flood Monitoring (GFM) ensemble flood extent. European Commission JRC; processed and hosted by EODC. Methods: https://doi.org/10.3390/rs14153673 and the other references listed in the STAC collection. |
+| **Used** | `src/s42_gfm.py` (download, per-day observed / flooded masks in `data/interim/gfm/`, git-ignored), `src/s45_satellite_check.py` (pre-registered test), `figures/phase5/satellite_flood_over_v2.png`. Outputs combine GFM with the FABDEM-derived flood layer, so they carry CC BY-NC-SA 4.0 as well. |
+
+### 16d-2. Re-used data (no new downloads)
+JRC Global Surface Water v1.3 (permanent water; section 11), GHS-BUILT-S / GHS-POP R2023A, WorldPop R2025A, GRID3
+wards and facilities, OSM roads and protected areas, and the frozen flood v2 and heat v2 layers. The ward indicator
+panel (`data/processed/ward_panel.csv`) keeps GRID3 ward identifiers (CC BY-SA 4.0), heat-only columns and flood-derived
+columns (CC BY-NC-SA 4.0) in separate, prefixed blocks; `ward_panel_dictionary.csv` gives the licence of every column.
+
+The Phase 4 event log lists one Sahara Reporters page (2023) as "not accessible" without its URL. The page's address
+named a victim, so it was removed in Phase 5; the publisher and HTTP status are kept.
+
 ## 17. Planned, not yet downloaded
 - 2026 FCT budget and Ecological Fund figures (context only).
 
@@ -408,6 +429,7 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | CCKP CMIP6 hd35 ssp585 2040-2059 p10 | 1 | 0.4 | 2026-12-13 | 23 Mar 2024 |
 | CCKP CMIP6 hd35 ssp585 2040-2059 p90 | 1 | 0.5 | 2026-12-13 | 23 Mar 2024 |
 | Copernicus DEM GLO-30 (Planetary Computer, window read) | 1 | 34.2 | 2026-12-13 | — |
+| Copernicus EMS GFM ensemble flood extent + exclusion mask (window reads, FCT + 5 km) | 1 | 0.2 | 2026-12-16 | — |
 | FABDEM V1-2 (4 tiles from N00E000-N10E010 zip, range requests) | 1 | 25.1 | 2026-12-13 | 12 Dec 2022 |
 | FCT 2026 flood guide (secondary summary of NIHSA AFO 2026), EJSD programme | 1 | 0.2 | 2026-12-13 | 13 Jul 2026 |
 | GHSL GHS-BUILT-S R2023A (all epochs) | 12 | 172.9 | 2026-12-13 | 24 Sep 2024 |
@@ -430,5 +452,5 @@ Window reads (Aqueduct, DEM, settlements) are logged with the size of the clippe
 | WorldPop Global2 R2025A NGA constrained 2025 | 1 | 157.0 | 2026-12-13 | 08 Aug 2025 |
 | geoBoundaries NGA ADM1 (NGA-ADM1-27671186) | 1 | 2.3 | 2026-12-13 | — |
 | geoBoundaries NGA ADM2 (NGA-ADM2-84004449) | 1 | 9.4 | 2026-12-13 | — |
-| **Total** | 86 | 1026.1 | | |
+| **Total** | 87 | 1026.3 | | |
 <!-- FILES:END -->

@@ -363,7 +363,8 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   zones, against 18.5 % of settled land (ratio 0.80,
   range over variants 0.72–0.88).
   The FCR interval excludes the settled share. The effect is strongest in AMAC (ratio 0.48),
-  where school coverage is also weakest (section 2).
+  where school coverage is also weakest (section 2). Allowing for clustering (2 km block test, below), the FCT-wide
+  result is no finding vs settled land, finding vs the density-matched baseline; AMAC's is finding vs settled land, finding vs the density-matched baseline.
 - **Health facilities overall track settled land** (18.3 % vs 18.5 %; no finding).
   Bwari's primary health facilities are under-exposed (4.9 % vs 17.0 %; finding).
 - **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
@@ -371,6 +372,35 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   Bwari's secondary health facilities (called "the clearest case" in the first release) are 35 %
   in flood zones against 17 % of Bwari's settled land, but with n = 26 and
   q = 0.12 this is a lead for a field check, not a finding.
+
+**Clustering (Phase 5).** The flood findings above come from the binomial test, which treats facilities as independent.
+`src/s41_facility_heat_block.py` now runs the same 2 km block randomisation and built-density-matched baseline as the
+heat tests (below) for the flood flags (`exposure_facilities_flood_block.csv`):
+- every facility of the group is tested, as in Phase 3, against the flood share of the unit's settled cells;
+- direction consistent over the low / central / high variants;
+- Benjamini-Hochberg over all 90 flood block tests, a family of its own.
+
+| unit | group | n | in flood (central) | settled land in flood | density-matched expectation | direction vs settled (low/central/high) | q, binomial (Phase 3b) | q, block: vs settled | q, block: vs density-matched | status vs settled | status vs density-matched |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| FCT | all schools | 1234 | 14.7 % | 18.5 % | 18.3 % | below | 0.005 | 0.122 | 0.022 | no finding | **finding** |
+| FCT | all health facilities | 676 | 18.3 % | 18.5 % | 18.1 % | below | 1.000 | 1.000 | 0.885 | no finding | no finding |
+| Abaji | all schools | 104 | 20.2 % | 21.5 % | 23.0 % | below | 1.000 | 1.000 | 0.919 | no finding | no finding |
+| Abaji | all health facilities | 58 | 31.0 % | 21.5 % | 20.6 % | mixed | 0.216 | 0.488 | 0.353 | no finding | no finding |
+| Bwari | all schools | 316 | 14.2 % | 17.0 % | 15.9 % | below | 0.398 | 0.695 | 0.750 | no finding | no finding |
+| Bwari | all health facilities | 121 | 11.6 % | 17.0 % | 16.5 % | below | 0.263 | 0.403 | 0.364 | no finding | no finding |
+| Gwagwalada | all schools | 171 | 19.3 % | 28.5 % | 28.4 % | below | 0.031 | 0.265 | 0.180 | no finding | no finding |
+| Gwagwalada | all health facilities | 87 | 32.2 % | 28.5 % | 28.1 % | mixed | 0.710 | 0.885 | 0.888 | no finding | no finding |
+| Kuje | all schools | 107 | 8.4 % | 14.3 % | 16.4 % | below | 0.228 | 0.364 | 0.104 | no finding | no finding |
+| Kuje | all health facilities | 81 | 7.4 % | 14.3 % | 15.8 % | below | 0.216 | 0.364 | 0.200 | no finding | no finding |
+| Kwali | all schools | 146 | 29.5 % | 32.6 % | 31.5 % | below | 0.710 | 0.857 | 0.458 | no finding | no finding |
+| Kwali | all health facilities | 73 | 31.5 % | 32.6 % | 30.4 % | below | 1.000 | 1.000 | 0.885 | no finding | no finding |
+| AMAC | all schools | 390 | 7.9 % | 16.5 % | 14.9 % | below | 0.000 | 0.022 | 0.022 | **finding** | **finding** |
+| AMAC | all health facilities | 256 | 13.7 % | 16.5 % | 14.2 % | below | 0.449 | 0.566 | 0.938 | no finding | no finding |
+
+- **Flood findings with the block test, vs settled land:** AMAC all schools (under-exposed, ratio 0.48, q 0.022); AMAC school: primary (under-exposed, ratio 0.40, q 0.018).
+- **Vs the density-matched baseline:** FCT all schools (under-exposed, ratio 0.81, q 0.022); AMAC all schools (under-exposed, ratio 0.53, q 0.022); AMAC school: primary (under-exposed, ratio 0.44, q 0.022).
+- **Binomial flood findings (Phase 3b) that do not hold with the block test, vs settled land:** FCT all schools (q 0.005 → 0.122); FCT school: secondary (q 0.031 → 0.163); Bwari health: primary (q 0.010 → 0.099); Gwagwalada all schools (q 0.031 → 0.265).
+- All flood block findings are *under*-exposure. FCT all schools: no finding vs settled land, finding vs the density-matched baseline. AMAC all schools: finding vs settled land, finding vs the density-matched baseline.
 
 ### Heat hotspots: facilities compared with settled land
 | unit | group | n in settled cells | in hotspots | settled land in hotspots | density-matched expectation | direction vs settled (top 10/20/30 %) | q, binomial (Phase 3b) | q, block: vs settled | q, block: vs density-matched | status vs settled | status vs density-matched |
@@ -538,8 +568,9 @@ heat stress.
   (section 5). They are not an absolute temperature threshold.
 - **Terrain-based flood zones.** The zones come from a 30 m bare-earth DEM, with no drainage network, culverts or
   embankments. They mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events): not flood depth or frequency.
-- **Clustering.** The block randomisation (section 4) allows for clustering of facilities and hotspots at the 2 km
-  scale only. The facility *flood* tests (binomial q, FCR intervals) still treat facilities as independent.
+- **Clustering.** The block randomisation (section 4) allows for clustering of facilities and hazard cells at the
+  2 km scale only, for heat (Phase 4c) and flood (Phase 5). The binomial q-values and FCR intervals in the flood table
+  are kept for comparison and treat facilities as independent.
 - **Facility data.** GRID3 points have variable positional accuracy (many come from survey or crowd-sourced
   inputs). A point in a cell with score ≥ 0.5 marks the facility site as flood-prone, not the building as flooded.
   Functional status is "Unknown" for many health facilities.
@@ -574,6 +605,7 @@ sections by name, ref and length only. Heat-only outputs follow the Landsat / MO
 | `exposure_facilities_cleaning.csv`, `exposure_facilities_removed.csv`, `exposure_facilities_attribute_check.csv` | cleaning |
 | `exposure_facilities.csv` | counts by council, group, variant (point and 100 m buffer), heat, both |
 | `exposure_facilities_in_flood_central.csv` | named facilities in flood zones (central) |
+| `exposure_facilities_flood_block.csv` | flood tests with 2 km block randomisation and the built-density-matched baseline; BH q; status (Phase 5) |
 | `exposure_facilities_heat_block.csv` | heat tests with 2 km block randomisation and the built-density-matched baseline; BH q; status (Phase 4c) |
 | `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, consistent / material, p, BH q, 95 % and FCR intervals, status |
 | `exposure_facilities_outside_settled.csv` | facilities in and outside settled cells (heat denominator) |
