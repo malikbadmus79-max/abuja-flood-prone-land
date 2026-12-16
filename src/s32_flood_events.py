@@ -23,6 +23,7 @@ import pandas as pd
 from shapely.geometry import Point
 
 from src.config import CRS_METRIC, FCT_BOUNDARY, FCT_COUNCILS, FCT_WARDS, INTERIM, PROCESSED
+from src.grid import G30, read
 
 ACCESSED = "2026-12-14"
 TUNING_NAMES = ["trademore", "lugbe", "lokogoma", "galadimawa", "yangoji", "kwali", "jabi"]
@@ -227,6 +228,50 @@ E = [
      "one person missing", "", "FCTA: inadequate drainage, undersized bridges, obstructed waterways"),
 ]
 
+# ---------------------------------------------------------------- Phase 4c clean-up (second peer review)
+# Every row of E keeps its row_id. Rows removed by a rule stay in flood_events.csv with status "merged" / "removed"
+# and the rule; analyses use kept_events(). The rules are listed in docs/04_validation.md (section 1).
+RULES = {
+    "R1": "One source, one event: an undated annual agency tally (FEMA 2022, reported by ThisDay and Peoples Gazette) is "
+          "one event, and each place in it appears once.",
+    "R2": "An undated row at the same point and in the same year as a dated event is taken to be that flood (it is not "
+          "counted twice).",
+    "R3": "Within one event, points less than 100 m apart are one place; the row whose report states a cause is kept.",
+    "R4": "One named unit, one precision class: 'Wuse 1' is Wuse (I) District, the unit already coded ward-level in rows "
+          "38 and 60 (one OSM district node), so it is ward-level too and is not tested.",
+    "R5": "A retrospective report is kept only if it dates the flood to a day or matches a contemporaneous dated report. "
+          "The July 2023 rows from a June 2026 article ('later that month') do neither and are removed.",
+    "R6": "Reports less than two days apart that name at least one of the same places are one storm. Daily Trust "
+          "(10 Sep 2026) dates its list 'On August 16' and shares Wuse 2, Gudu and the Gaduwa-Durumi bridge with the Daily "
+          "Trust report (16 Aug) of the Saturday 15 August storm, so its rows are assigned to 15 Aug.",
+    "R7": "Reports more than a day apart are separate storms unless a source joins them. The same Daily Trust article "
+          "describes 'another major flooding episode later in August' in Asokoro, Maitama, Guzape, Lokogoma, Garki and "
+          "Wuse: the places of Vanguard's 'last Tuesday' (18 Aug). So 15 Aug and 18 Aug are two events.",
+    "R8": "Relative dates are resolved from the publication date ('on Wednesday' in a Thursday article is the day "
+          "before); 'recent' in a contemporaneous article is the month before publication.",
+}
+EVENT_ID_FIX = {"E2022-FEMA-1": "E2022-FEMA", "E2022-FEMA-2": "E2022-FEMA"}  # R1
+MERGED = {  # row_id: (kept row_id or None, rule, detail)
+    23: (21, "R1", "FEMA 2022 Efab Estate tally, reported again by ThisDay ('second flood', undated)"),
+    20: (19, "R2", "FEMA 2022 'first flood' at Damangaza (undated); same point as the dated 4 May 2022 Damangaza flood"),
+    39: (43, "R3", "Adetokunbo Ademola Crescent point lies 58 m from the Diamond Bank bridge point (same event)"),
+    29: (None, "R5", "July 2023, from a June 2026 retrospective"),
+    30: (None, "R5", "July 2023, from a June 2026 retrospective"),
+    31: (None, "R5", "July 2023, from a June 2026 retrospective"),
+}
+PRECISION_FIX = {44: ("ward", "R4")}
+# Sensitivity only (not the headline): places named by a bridge, culvert or river crossing, snapped to the crossing.
+SNAP_ROWS = (1, 13, 16, 42, 43, 61)
+SNAP_PATTERN = r"(?i)\bbridge\b|\bculvert\b|river crossing"
+SNAP_MAX_M = 1000.0
+
+
+def kept_events(ev=None):
+    """The cleaned event log: rows with status 'kept' only."""
+    ev = pd.read_csv(PROCESSED / "flood_events.csv") if ev is None else ev
+    return ev[ev["status"] == "kept"].copy()
+
+
 # ---------------------------------------------------------------- rejected items (found, read, not kept)
 R = [
     ("2018-06-02", "Kokosu (border community)", "https://thesun.ng/2-die-in-abuja-flood/", "The Sun", "outside FCT",
@@ -405,10 +450,51 @@ def geocode(spec, osm, fac, roads, manual_xy):
     raise ValueError(spec)
 
 
+def snap_to_crossing(p, roads, streams, grid=G30, max_m=SNAP_MAX_M, step=10.0):
+    """Sensitivity geocode for a place named by a bridge / culvert / river crossing: the nearest point on an OSM bridge
+    within max_m; failing that, the nearest point within max_m where an OSM road crosses a mapped stream cell."""
+    b = roads[~roads["bridge"].isin(["", "no"])]
+    d = b.distance(p)
+    if len(d) and d.min() <= max_m:
+        i = d.idxmin()
+        g = b.geometry.loc[i]
+        return g.interpolate(g.project(p)), f"nearest OSM bridge ({b.loc[i, 'highway']}, osm_id {b.loc[i, 'osm_id']}), {d.min():.0f} m"
+    best = None
+    for g in roads[roads.distance(p) <= max_m].geometry:
+        for s in np.arange(0.0, g.length + step, step):
+            q = g.interpolate(min(s, g.length))
+            r, c = int((grid.ymax - q.y) // grid.res), int((q.x - grid.xmin) // grid.res)
+            if 0 <= r < streams.shape[0] and 0 <= c < streams.shape[1] and streams[r, c] and q.distance(p) <= max_m:
+                if best is None or q.distance(p) < best.distance(p):
+                    best = q
+    if best is not None:
+        return best, f"nearest OSM road / mapped stream crossing, {best.distance(p):.0f} m"
+    return p, "not snapped: no bridge or road-stream crossing within 1 km"
+
+
 def tuning_points():
     t = pd.read_csv(PROCESSED / "sanity_check_places_v2.csv")
     g = gpd.GeoDataFrame(t, geometry=gpd.points_from_xy(t.lon, t.lat), crs=4326).to_crs(CRS_METRIC)
     return g[["place", "geometry"]]
+
+
+def cleanup(ev):
+    """Apply the Phase 4c rules: event ids (R1), merged / removed rows (R1-R3, R5), precision (R4); tag R6 / R7 rows."""
+    ev = ev.copy()
+    ev["event_id"] = ev["event_id"].replace(EVENT_ID_FIX)
+    ev["status"], ev["merged_into"], ev["cleanup_rule"], ev["cleanup_note"] = "kept", np.nan, "", ""
+    for rid, (keep, rule, note) in MERGED.items():
+        i = ev.index[ev.row_id == rid][0]
+        ev.loc[i, ["status", "cleanup_rule", "cleanup_note"]] = ["merged" if keep else "removed", rule, note]
+        ev.loc[i, "merged_into"] = keep
+    for rid, (prec, rule) in PRECISION_FIX.items():
+        i = ev.index[ev.row_id == rid][0]
+        ev.loc[i, ["precision", "cleanup_rule", "cleanup_note"]] = [prec, rule, "district-wide mention"]
+    roundup = (ev.event_id == "E2026-08-15") & (ev.source_url == S["dt_2026_0910"][0]) & (ev.cleanup_rule == "")
+    ev.loc[roundup, ["cleanup_rule", "cleanup_note"]] = ["R6", "Daily Trust 10 Sep: 'On August 16'"]
+    ev.loc[(ev.event_id == "E2026-08-18") & (ev.cleanup_rule == ""), ["cleanup_rule", "cleanup_note"]] = \
+        ["R7", "Vanguard 23 Aug: 'by 10pm last Tuesday'"]
+    return ev
 
 
 def build():
@@ -438,12 +524,20 @@ def build():
                      "publisher": pub, "source_url": url, "published": pubdate, "accessed": ACCESSED, "quote": quote,
                      "quote_words": len(quote.split()), "deaths": deaths, "displaced_or_houses": displaced, "reported_cause": cause})
     ev = pd.DataFrame(rows)
+    ev = cleanup(ev)
+    streams = np.nan_to_num(read(INTERIM / "flood" / "streams_1km2.tif"), nan=0) > 0
+    ev["x_snap"], ev["y_snap"], ev["snap_note"] = ev["x"], ev["y"], ""
+    for rid in SNAP_ROWS:
+        i = ev.index[ev.row_id == rid][0]
+        q, note = snap_to_crossing(Point(ev.at[i, "x"], ev.at[i, "y"]), roads, streams)
+        ev.loc[i, ["x_snap", "y_snap", "snap_note"]] = [round(q.x, 1), round(q.y, 1), note]
     ev.to_csv(PROCESSED / "flood_events.csv", index=False)
     rej = pd.DataFrame(R, columns=["event_date", "place_as_reported", "source_url", "publisher", "reason", "detail"])
     rej.to_csv(PROCESSED / "flood_events_rejected.csv", index=False)
     na = pd.DataFrame(NOT_ACCESSIBLE, columns=["url", "publisher", "http_status"]).assign(accessed=ACCESSED, used="no")
     na.to_csv(PROCESSED / "flood_sources_not_accessible.csv", index=False)
-    print(len(ev), "event rows,", ev.event_id.nunique(), "events,", len(rej), "rejected,", len(na), "not accessible")
+    k = kept_events(ev)
+    print(len(ev), "rows read,", len(k), "kept,", k.event_id.nunique(), "events,", len(rej), "rejected,", len(na), "not accessible")
     return ev
 
 

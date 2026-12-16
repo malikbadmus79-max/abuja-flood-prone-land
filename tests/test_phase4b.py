@@ -2,6 +2,7 @@
 event log text, and consistency of the outputs."""
 import numpy as np
 import pandas as pd
+import pytest
 from scipy.stats import binom
 
 from src import s40_validation_layers as vl
@@ -38,9 +39,12 @@ def test_every_event_row_is_classified_from_its_cited_text():
     ev = pd.read_csv(PROCESSED / "flood_events.csv")
     assert set(ev.row_id) == set(vl.CLASSES)
     bases = {"own cause", "own quote or place", "same place", "same event", "not stated"}
-    for rid, (c, text, basis, mixed, note) in vl.CLASSES.items():
-        assert c in (vl.RIVER, vl.URBAN, vl.NOT_STATED) and basis in bases and isinstance(mixed, bool)
-        assert (c == vl.NOT_STATED) == (basis == "not stated") == (text == ""), rid
+    for rid, (c, text, basis, rule, note) in vl.CLASSES.items():
+        assert c in vl.CLASS_ORDER and basis in bases and rule in ("C0", "C1", "C2", "C3", "C4", "C5"), rid
+        assert (rule == "C0") == (basis == "not stated") == (text == ""), rid
+        assert (rule in ("C0", "C3")) == (c == vl.NOT_STATED), rid  # rain alone is not a type
+        if rule == "C2":
+            assert c == vl.MIXED, rid
         if not text:
             continue
         src = " | ".join(vl.text_sources(ev, rid, basis)).lower()
@@ -49,26 +53,48 @@ def test_every_event_row_is_classified_from_its_cited_text():
             assert seg in src, (rid, seg)
 
 
+def test_crossing_rule_is_consistent():
+    """C4: a row is coded by the crossing rule exactly when its own place names a bridge, culvert or river crossing
+    (not a road underpass), or its own quote / cause puts the flood at a culvert. It is then river/valley, or mixed if
+    its own cause names drainage."""
+    ev = pd.read_csv(PROCESSED / "flood_events.csv")
+    for _, r in ev.iterrows():
+        c, text, basis, rule, note = vl.CLASSES[int(r.row_id)]
+        place = str(r.place_as_reported).lower()
+        own = f"{r.quote} | {r.reported_cause}".lower()
+        crossing = (any(w in place for w in ("bridge", "culvert", "river crossing")) and "under bridge" not in place) \
+            or "culvert" in own
+        assert (rule == "C4") == crossing, (r.row_id, rule)
+        if rule == "C4":
+            assert c == (vl.MIXED if "drain" in str(r.reported_cause).lower() else vl.RIVER), r.row_id
+
+
 def test_event_classes_output():
     c = pd.read_csv(V / "event_classes.csv")
-    assert len(c) == len(vl.CLASSES) and c.row_id.is_unique
-    assert c.set_index("row_id")["class"].to_dict() == {k: v[0] for k, v in vl.CLASSES.items()}
+    ev = pd.read_csv(PROCESSED / "flood_events.csv")
+    assert len(c) == (ev.status == "kept").sum() and c.row_id.is_unique
+    assert c.set_index("row_id")["class"].to_dict() == {k: vl.CLASSES[k][0] for k in c.row_id}
+    assert set(c.columns) >= {"class", "rule", "deciding_text", "basis", "note"}
 
 
 # ---------------------------------------------------------------- outputs
 def test_layers_summary_is_consistent():
     s = pd.read_csv(V / "layers_summary.csv")
-    assert len(s) == len(vl.LAYERS) * 3 * len(vl.BUFFERS_4B) * 2
-    assert np.allclose(s.hit_rate, s.hits / s.n) and np.allclose(s.lift, s.hit_rate / s.settled_share)
+    assert len(s) == len(vl.LAYERS) * 3 * len(vl.BUFFERS_4B) * len(vl.UNITS)
+    assert np.allclose(s.lift, s.hit_rate / s.settled_share)
     assert np.allclose(s.max_possible_lift, 1 / s.settled_share)
     assert (s.lift_lo <= s.lift + 1e-9).all() and (s.lift <= s.lift_hi + 1e-9).all()
-    # wider cut-off -> more settled land flagged, per layer and buffer
+    r = s[s.unit != "events"]
+    assert np.allclose(r.hit_rate, r.hits / r.n)
+    # wider cut-off -> more settled land flagged, per layer and radius
     for (lay, b, u), d in s.groupby(["layer", "buffer_m", "unit"]):
         d = d.set_index("variant").settled_share
         assert d["low"] <= d["central"] <= d["high"], (lay, b, u)
-    # the Phase 4 headline is reproduced exactly
-    h = s[(s.layer == "flood v2 (Phase 4)") & (s.variant == "central") & (s.buffer_m == 250) & (s.unit == "all rows")].iloc[0]
-    assert (h.n, h.hits) == (30, 19)
+    # the Phase 4 headline (flood v2 central, main radius, events) is reproduced exactly
+    h = s[(s.layer == "flood v2 (Phase 4)") & (s.variant == "central") & (s.buffer_m.astype(str) == "main") & (s.unit == "events")].iloc[0]
+    q = pd.read_csv(V / "validation_summary.csv")
+    q = q[(q.flood_variant == "central") & (q.buffer_m.astype(str) == "main") & (q.unit == "events") & (q.tuning_places == "without tuning")].iloc[0]
+    assert (h.n, h.lift) == (q.n, pytest.approx(q.lift))
 
 
 def test_auc_class_power_and_verdict_tables():
@@ -78,11 +104,14 @@ def test_auc_class_power_and_verdict_tables():
     c = pd.read_csv(V / "class_hit_rates.csv")
     for (lay, b), d in c.groupby(["layer", "buffer_m"]):
         parts, al = d[d["class"] != "all"], d[d["class"] == "all"].iloc[0]
-        assert parts.n.sum() == al.n and parts.hits.sum() == al.hits
-        ref = s[(s.layer == lay) & (s.variant == "central") & (s.buffer_m == b) & (s.unit == "all rows")].iloc[0]
-        assert (al.n, al.hits) == (ref.n, ref.hits)
+        assert parts.n_rows.sum() == al.n_rows and parts.hits.sum() == al.hits
+        ref = s[(s.layer == lay) & (s.variant == "central") & (s.buffer_m.astype(str) == str(b)) & (s.unit == "all rows")].iloc[0]
+        assert (al.n_rows, al.hits) == (ref.n, ref.hits)
     p = pd.read_csv(V / "power.csv")
-    assert len(p) == (s.unit == "all rows").sum()
+    e = s[s.unit == "events"]
+    assert len(p) == len(e) and (p.n_events == e.n.to_numpy()).all()  # power with n = number of events
     assert (p.min_detectable_lift.dropna() <= p.max_possible_lift[p.min_detectable_lift.notna()] + 1e-9).all()
-    v = pd.read_csv(V / "layers_fluvial_verdict.csv").set_index("check").passed
-    assert v["PASS (all three)"] == v.drop("PASS (all three)").all()
+    v = pd.read_csv(V / "layers_fluvial_verdict.csv")
+    for _, g in v.groupby("unit"):
+        g = g.set_index("check").passed
+        assert g["PASS (all three)"] == g.drop("PASS (all three)").all()

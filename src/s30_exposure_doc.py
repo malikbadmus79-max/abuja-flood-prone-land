@@ -1,4 +1,6 @@
 """Write docs/03_exposure.md from the Phase 3 CSVs (every number in the document is read from data/processed/)."""
+from src.caveats import flood_caveat, flood_caveat_line
+from src.s41_facility_heat_block import N_PERM as N_PERM_HEAT
 import numpy as np
 import pandas as pd
 
@@ -68,6 +70,7 @@ def main():
     attr = pd.read_csv(D / "exposure_facilities_attribute_check.csv", index_col=0)["count"]
     cnt = pd.read_csv(D / "exposure_facilities.csv")
     base = pd.read_csv(D / "exposure_facilities_baseline.csv")
+    hblk = pd.read_csv(D / "exposure_facilities_heat_block.csv")
     bl = pd.read_csv(D / "exposure_baselines.csv").set_index("unit")
     lst = pd.read_csv(D / "exposure_facilities_in_flood_central.csv")
     rk = pd.read_csv(D / "exposure_roads_km.csv")
@@ -109,8 +112,11 @@ def main():
     wcount = wcount.reset_index().rename(columns={"index": "wards (of 62)"})
     t_wards = pd.DataFrame([{"ward": r.unit, "council": r.council,
                              "GHS-POP: people in flood (share)": f"{k(r.flood_central)} ({pct(r.flood_share_central)})",
+                             "GHS-POP: low variant share": pct(r.flood_share_low),
                              "WorldPop: people in flood (share)": (lambda x: f"{k(x.flood_central)} ({pct(x.flood_share_central)})")(
                                  wards[(wards.unit == r.unit) & (wards.council == r.council) & (wards["product"] == WP)].iloc[0]),
+                             "WorldPop: low variant share": pct(
+                                 wards[(wards.unit == r.unit) & (wards.council == r.council) & (wards["product"] == WP)].iloc[0].flood_share_low),
                              "direction vs FCT": (lambda x: mark(x.flood_vs_fct, bool(x.flood_material)))(
                                  rw[(rw.unit == r.unit) & (rw.council == r.council)].iloc[0])}
                             for _, r in top_w.iterrows()])
@@ -164,13 +170,22 @@ def main():
     rob_extra = base[(base.unit != "FCT") & ~base.group.isin(["all schools", "all health facilities"]) & (base.flood_status == "finding")]
     ind_over = base[(base.flood_status.str.startswith("indicative")) & (base.direction_vs_settled == "above") & base.flood_consistent.astype(bool)]
     flood_findings = base[base.flood_status == "finding"]
-    t_heat_base = pd.DataFrame([{"unit": r.unit, "group": r.group, "n": r.n, "n in settled cells": r.n_in_settled_cell,
-                                 "in hotspots (of those in settled cells)": pct(r.heat_share_top20),
+    hb_i = hblk.set_index(["unit", "group"])
+    bold = lambda st: f"**{st}**" if st == "finding" else st  # noqa: E731
+    t_heat_base = pd.DataFrame([{"unit": r.unit, "group": r.group, "n in settled cells": r.n_in_settled_cell,
+                                 "in hotspots": pct(r.heat_share_top20),
                                  "settled land in hotspots": pct(r.settled_heat_share_top20),
-                                 "direction (top 10/20/30 %)": mark(r.direction_heat_vs_settled, bool(r.heat_material)),
-                                 "q (BH)": f"{r.heat_q:.3f}",
-                                 "status": f"**{r.heat_status}**" if r.heat_status == "finding" else r.heat_status}
+                                 "density-matched expectation": pct(hb_i.loc[(r.unit, r.group), "density_matched_share_top20"]),
+                                 "direction vs settled (top 10/20/30 %)": mark(r.direction_heat_vs_settled, bool(r.heat_material)),
+                                 "q, binomial (Phase 3b)": f"{r.heat_q:.3f}",
+                                 "q, block: vs settled": f"{hb_i.loc[(r.unit, r.group), 'q_block_vs_settled']:.3f}",
+                                 "q, block: vs density-matched": f"{hb_i.loc[(r.unit, r.group), 'q_block_vs_density_matched']:.3f}",
+                                 "status vs settled": bold(hb_i.loc[(r.unit, r.group), "status_vs_settled"]),
+                                 "status vs density-matched": bold(hb_i.loc[(r.unit, r.group), "status_vs_density_matched"])}
                                 for _, r in base[base.group.isin(["all schools", "all health facilities"])].iterrows()])
+    hb_f_s = hblk[hblk.status_vs_settled == "finding"]
+    hb_f_d = hblk[hblk.status_vs_density_matched == "finding"]
+    hb_lost = hblk[(hblk.status_binomial_phase3b == "finding") & (hblk.status_vs_settled != "finding")]
     t_outs = outs.assign(share_outside_settled=outs.share_outside_settled.map(lambda v: pct(v, 0))).rename(columns={
         "in_settled_cell": "in a settled cell", "outside_settled_cell": "outside settled cells",
         "share_outside_settled": "share outside"})
@@ -190,7 +205,7 @@ def main():
     am = base[(base.unit == "AMAC") & (base.group == "all schools")].iloc[0]
     bwsec = base[(base.unit == "Bwari") & (base.group == "health: secondary")].iloc[0]
     bwpri = base[(base.unit == "Bwari") & (base.group == "health: primary")].iloc[0]
-    hfind = base[(base.heat_status == "finding")]
+    am_h = hblk[(hblk.unit == "AMAC") & (hblk.group == "all schools")].iloc[0]
     nf = cnt[cnt.group.isin(["all schools", "all health facilities"])].groupby("unit").n.sum()
     dens = ", ".join(f"{u} {nf[u] / bl.loc[u, 'settled_km2']:.1f}" for u in COUNCILS)
     hshare = ", ".join(f"{u} {pct(bl.loc[u, 'settled_heat_top20'], 0)}" for u in COUNCILS)
@@ -287,6 +302,8 @@ def main():
 
 *Generated by `src/s30_exposure_doc.py` from `data/processed/exposure_*.csv`; do not edit by hand. Analysis:
 `src/s28_exposure.py`; figures: `src/s29_phase3_figures.py`.*
+
+{flood_caveat_line()}
 
 ## Method
 
@@ -516,11 +533,26 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 release divided by all facilities, which understated the share in councils with many facilities outside the settled
 mask (section 2), and its conclusion that the FCT-level excess was "mostly a between-council effect" does not hold.
 
+**Clustering (Phase 4c).** The binomial test treats every facility as an independent draw, but facilities cluster and
+hotspots are clustered too, so it overstates the evidence. `src/s41_facility_heat_block.py` redoes the test in two ways
+(`exposure_facilities_heat_block.csv`):
+- *Spatial block randomisation*: the FCT is cut into 2 km blocks (the block size of the growth bootstrap). Under the
+  null, each block's facilities move together to another block of the same unit (drawn in proportion to its settled
+  land) and land on random settled cells there, so the null keeps how many facilities sit together. Two-sided p-values
+  from {N_PERM_HEAT:,} draws.
+- *Baseline matched on built density*: the hot share expected if each facility sat on a settled cell of the same
+  built-density decile (GHS-BUILT-S 2020) in the same unit, tested with the same block randomisation.
+q-values: Benjamini-Hochberg over all {int(hblk.tests_in_family.iloc[0])} block tests (both baselines). *Finding* =
+direction consistent over top 10 / 20 / 30 % and q < 0.05; n < 30 = indicative only. The FCR interval used for the
+binomial status is not repeated here, because it also ignores clustering.
+
 At FCT level, facilities in settled cells sit in hotspots more often than settled land does: {pct(fs.heat_share_top20)}
-of schools and {pct(fh.heat_share_top20)} of health facilities, against 20 % of settled land by definition (both
-findings). **The excess also holds within councils**: within AMAC (schools {pct(am.heat_share_top20)} vs
-{pct(am.settled_heat_share_top20)} of AMAC's settled land; finding) and within Bwari for schools. Heat findings:
-{', '.join(f"{r.unit} {r.group}" for _, r in hfind.iterrows())}.
+of schools and {pct(fh.heat_share_top20)} of health facilities, against 20 % of settled land by definition. Within
+AMAC, {pct(am_h.heat_share_top20)} of schools against {pct(am_h.settled_heat_share_top20)} of AMAC's settled land
+({pct(am_h.density_matched_share_top20)} expected from built density).
+- **Findings with the block test, vs settled land:** {', '.join(f"{r.unit} {r.group}" for _, r in hb_f_s.iterrows()) or 'none'}.
+- **Findings with the block test, vs the density-matched baseline:** {', '.join(f"{r.unit} {r.group}" for _, r in hb_f_d.iterrows()) or 'none'}.
+- **Findings of the binomial test (Phase 3b) that do not hold with the block test:** {', '.join(f"{r.unit} {r.group} (q {r.q_binomial_phase3b:.3f} → {r.q_block_vs_settled:.3f})" for _, r in hb_lost.iterrows()) or 'none'}.
 
 Direction within councils, top 10 / 20 / 30 % (each council listed once per group):
 - all schools: {hdir_list('all schools')}.
@@ -543,7 +575,9 @@ Low ground in the south-west of the FCT is also the relatively hot ground.
 
 **Two variants** (`src/s37_heat_elevation.py`):
 - *(a) elevation-adjusted*: regress day and night relative heat on elevation within settled cells, rank the residuals,
-  and take the top 20 % of the mean rank. This keeps heat that height does not explain.
+  and take the top 20 % of the mean rank. This keeps heat that height does not explain. It is a **sensitivity check,
+  not a correction**: it shows how much of the ranking depends on elevation. It does not give a "true" heat map,
+  because low ground can be genuinely warmer, and the linear fit is the same everywhere.
 - *(b) ranked within each council*: the top 20 % of settled cells by the original score *within each council*, so every
   council has 20 % hotspot land. This removes between-council differences entirely.
 
@@ -594,7 +628,9 @@ heat stress.
   use the GHSL 2020 settled mask and describe 2014–2026 land surface temperature. Part of the pattern is elevation
   (section 5). They are not an absolute temperature threshold.
 - **Terrain-based flood zones.** The zones come from a 30 m bare-earth DEM, with no drainage network, culverts or
-  embankments. They mark land prone to flooding, not flood depth or frequency.
+  embankments. They mark {flood_caveat()}: not flood depth or frequency.
+- **Clustering.** The block randomisation (section 4) allows for clustering of facilities and hotspots at the 2 km
+  scale only. The facility *flood* tests (binomial q, FCR intervals) still treat facilities as independent.
 - **Facility data.** GRID3 points have variable positional accuracy (many come from survey or crowd-sourced
   inputs). A point in a cell with score ≥ 0.5 marks the facility site as flood-prone, not the building as flooded.
   Functional status is "Unknown" for many health facilities.
@@ -629,6 +665,7 @@ sections by name, ref and length only. Heat-only outputs follow the Landsat / MO
 | `exposure_facilities_cleaning.csv`, `exposure_facilities_removed.csv`, `exposure_facilities_attribute_check.csv` | cleaning |
 | `exposure_facilities.csv` | counts by council, group, variant (point and 100 m buffer), heat, both |
 | `exposure_facilities_in_flood_central.csv` | named facilities in flood zones (central) |
+| `exposure_facilities_heat_block.csv` | heat tests with 2 km block randomisation and the built-density-matched baseline; BH q; status (Phase 4c) |
 | `exposure_baselines.csv`, `exposure_facilities_baseline.csv` | settled-land and people baselines, ratios, consistent / material, p, BH q, 95 % and FCR intervals, status |
 | `exposure_facilities_outside_settled.csv` | facilities in and outside settled cells (heat denominator) |
 | `exposure_facilities_jitter.csv` | 50 m / 100 m jitter test |

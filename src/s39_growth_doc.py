@@ -5,10 +5,12 @@ docs/02_growth.md is hand-written; only the block between the markers is replace
 """
 import pandas as pd
 
+from src.caveats import flood_caveat_line, growth_developable, growth_sentence
 from src.config import DOCS, PROCESSED
 
 DOC = DOCS / "02_growth.md"
 START, END = "<!-- phase3b:start -->", "<!-- phase3b:end -->"
+TOP_START, TOP_END = "<!-- phase4c:start -->", "<!-- phase4c:end -->"
 UNITS = ["FCT", "AMAC", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Abaji"]
 DENS = [("all land (Phase 2)", "with Aqueduct", "all land"),
         ("developable, slope < 15 %", "with Aqueduct", "dev. < 15 %"),
@@ -64,7 +66,11 @@ def build(ratios, summ, boot, masks):
     kw_below = kwr[kwr.ratio < 1]
     kw_n = {(fv, aq): int(((kw_below.flood_variant == fv) & (kw_below.aqueduct == aq)).sum())
             for fv in ("low", "central", "high") for aq in ("with Aqueduct", "without Aqueduct")}
-    fct_dev = summ[summ.unit == "FCT"].dev15_central
+    g = growth_developable()
+    t_fct_dev = g["per_era"].assign(**{"FCT ratio, developable < 15 % (central)": lambda d: d.ratio_central.map(lambda v: f"{v:.2f}"),
+                                       "2 km block bootstrap 95 %": lambda d: [f"{a:.2f}–{b:.2f}" for a, b in zip(d.boot_lo, d.boot_hi)],
+                                       "excludes 1": lambda d: ["yes" if b < 1 or a > 1 else "no" for a, b in zip(d.boot_lo, d.boot_hi)]})[
+        ["era", "FCT ratio, developable < 15 % (central)", "2 km block bootstrap 95 %", "excludes 1"]]
     b5 = boot[(boot.block_km == 5)]
     n_b5_flip = int(sum(
         bool(b5[(b5.unit == r.unit) & (b5.era == r.era) & (b5.denominator == "all land (Phase 2)")].excludes_1.iloc[0])
@@ -130,15 +136,24 @@ exclusions do most of the work. Denominator size:
   {kw_min.era}, {kw_min.denominator}, {kw_min.aqueduct}, {kw_min.flood_variant} flood, {kw_min.built_threshold} built-up).
   Kwali's excess holds on the high flood definition and on almost every central combination; on the narrowest one (low variant: HAND ≤ 2 m and the
   wettest TWI cells), especially without the Aqueduct riverine overlay, it does not.
-- **FCT-wide:** on developable land < 15 % the central ratio is {fct_dev.min():.2f}–{fct_dev.max():.2f} across eras, i.e.
-  new building went onto flood-prone land somewhat *less* than developable land in general. With all land as the
-  denominator the ratio is about 1 (Section 2.2).
+- **FCT-wide, developable land:** {growth_sentence()}
+
+{md(t_fct_dev)}
+
 - **Block size:** with 5 km instead of 2 km blocks, the "interval excludes 1" verdict on all land changes for
   {n_b5_flip} of {len(summ)} unit–era results (`growth_variants_bootstrap.csv`).
 
 Outputs: `growth_variants_ratios.csv` (every unit × era × threshold × flood variant × Aqueduct × denominator),
 `growth_variants_summary.csv`, `growth_variants_bootstrap.csv`, `growth_variants_masks.csv`.
 {END}"""
+
+
+def top_block():
+    return f"""{TOP_START}
+{flood_caveat_line()}
+
+**Main growth result (Phase 4c wording).** {growth_sentence()} See Section 3b.
+{TOP_END}"""
 
 
 def main():
@@ -149,7 +164,9 @@ def main():
     block = build(ratios, summ, boot, masks)
     text = DOC.read_text(encoding="utf-8")
     i, j = text.index(START), text.index(END) + len(END)
-    DOC.write_text(text[:i] + block + text[j:], encoding="utf-8")
+    text = text[:i] + block + text[j:]
+    i, j = text.index(TOP_START), text.index(TOP_END) + len(TOP_END)
+    DOC.write_text(text[:i] + top_block() + text[j:], encoding="utf-8")
     print("wrote", DOC.name, len(block))
 
 

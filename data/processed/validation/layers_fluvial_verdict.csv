@@ -1,5 +1,9 @@
-check,passed
-headline lower bound > 1,False
-lift > 1 in all 9,False
--HAND AUC lower bound > 0.5,False
-PASS (all three),False
+unit,check,passed
+events,headline lower bound > 1,False
+events,lift > 1 in all 9,False
+events,-HAND AUC lower bound > 0.5,False
+events,PASS (all three),False
+all rows,headline lower bound > 1,False
+all rows,lift > 1 in all 9,False
+all rows,-HAND AUC lower bound > 0.5,False
+all rows,PASS (all three),False

@@ -12,6 +12,12 @@ disproportionately onto flood-prone land. Every number comes from a CSV in `data
 - **Caveat:** the flood layer is "largely" static. Floodplain filling, new drains and channelisation since 1986 are not
   represented, and FABDEM's elevation dates from 2011–2015.
 
+<!-- phase4c:start -->
+> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). See docs/04_validation.md.
+
+**Main growth result (Phase 4c wording).** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See Section 3b.
+<!-- phase4c:end -->
+
 ## 1. Method
 
 ### 1.1 Built-up by decade
@@ -468,9 +474,15 @@ exclusions do most of the work. Denominator size:
   c.1986–1995, developable, slope < 15 %, within 1 km of built-up, without Aqueduct, low flood, 20% built-up).
   Kwali's excess holds on the high flood definition and on almost every central combination; on the narrowest one (low variant: HAND ≤ 2 m and the
   wettest TWI cells), especially without the Aqueduct riverine overlay, it does not.
-- **FCT-wide:** on developable land < 15 % the central ratio is 0.81–0.89 across eras, i.e.
-  new building went onto flood-prone land somewhat *less* than developable land in general. With all land as the
-  denominator the ratio is about 1 (Section 2.2).
+- **FCT-wide, developable land:** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00.
+
+| era | FCT ratio, developable < 15 % (central) | 2 km block bootstrap 95 % | excludes 1 |
+|---|---|---|---|
+| c.1986–1995 | 0.85 | 0.78–0.94 | yes |
+| c.1995–2005 | 0.81 | 0.75–0.87 | yes |
+| c.2005–2015 | 0.85 | 0.80–0.91 | yes |
+| c.2015–2025 | 0.89 | 0.83–0.94 | yes |
+
 - **Block size:** with 5 km instead of 2 km blocks, the "interval excludes 1" verdict on all land changes for
   3 of 28 unit–era results (`growth_variants_bootstrap.csv`).
 

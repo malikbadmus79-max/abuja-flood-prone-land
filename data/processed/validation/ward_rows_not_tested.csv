@@ -2,6 +2,7 @@ row_id,event_id,event_date,place_as_reported,area_council,used_in_tuning
 14,E2020-07-25,2020-07-25,Gwagwalada,Gwagwalada,False
 18,E2021-09-12,2021-09-12,Lugbe community,AMAC,True
 38,E2026-05,2026-05,Wuse,AMAC,False
+44,E2026-08-15,2026-08-15,Wuse 1,AMAC,False
 49,E2026-08-15,2026-08-15,Lugbe,AMAC,True
 50,E2026-08-15,2026-08-15,Nyanya,AMAC,False
 51,E2026-08-15,2026-08-15,Gwarinpa,AMAC,False

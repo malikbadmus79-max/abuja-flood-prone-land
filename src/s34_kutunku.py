@@ -25,6 +25,7 @@ from matplotlib.patches import Patch
 from odc.stac import load
 from rasterio.features import geometry_mask
 
+from src.s32_flood_events import kept_events
 from src.config import CRS_METRIC, FCT_WARDS, INTERIM, PROCESSED, ROOT
 from src.fetch import log_download
 from src.grid import G30, G100, read
@@ -177,7 +178,7 @@ def main():
         ("wet scene: share of clear ward pixels in zone that are water (MNDWI > 0)", water[wmask & zs].mean()),
         ("wet scene: share of clear ward pixels outside zone that are water", water[wmask & ~zs].mean())],
         columns=["measure", "value"])])
-    ev = pd.read_csv(PROCESSED / "flood_events.csv")
+    ev = kept_events()
     near = gpd.GeoSeries(gpd.points_from_xy(ev.x, ev.y), crs=CRS_METRIC).distance(w) <= 2000
     evk = ev[near.values]
     evk[["row_id", "event_date", "place_as_reported", "precision", "deaths", "publisher", "source_url"]].to_csv(

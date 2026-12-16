@@ -10,6 +10,7 @@ from src import s34_kutunku as ku
 from src import s35_phase4_figures as pf
 from src.config import PROCESSED, ROOT
 from src.grid import Grid
+from src.s28_exposure import wilson
 
 G = Grid(100.0, 0.0, 1000.0, 10, 10)  # 10 x 10 cells of 100 m, x 0..1000, y 0..1000
 V = PROCESSED / "validation"
@@ -43,7 +44,8 @@ def test_event_log_output():
     assert ev.in_fct.all() and ev.area_council.notna().all()
     assert (ev.quote_words < 15).all()
     assert ev.lat.between(8.3, 9.5).all() and ev.lon.between(6.7, 7.7).all()
-    assert not ev.duplicated(["event_id", "x", "y"]).any()  # one row per place per event
+    k = fe.kept_events(ev)
+    assert not k.duplicated(["event_id", "x", "y"]).any()  # one row per place per event (after the Phase 4c clean-up)
     for c in ("event_date", "place_as_reported", "source_url", "publisher", "quote", "precision", "geocode_method", "geocode_note"):
         assert ev[c].notna().all(), c
     # hold-out flag: every Trademore row (manual pin) is flagged, and the flag rule is reproducible
@@ -60,6 +62,7 @@ def test_event_log_output():
 # ---------------------------------------------------------------- s33: validation helpers
 def test_radius_and_hits():
     assert va.radius_for("exact point", 250) == 0 and va.radius_for("street", 250) == 250
+    assert va.radius_for("street", "main") == 100 and va.radius_for("neighbourhood", "main") == 250
     z = np.zeros((10, 10), bool)
     z[5, 5] = True  # x 500..600, y 400..500
     h = va.hits(z, [550, 550, 550], [450, 650, 650], [0, 100, 160], grid=G)
@@ -117,14 +120,15 @@ def test_disk_max_and_auc():
     assert va.auc([1, 1], [0, 0, 0]) == 1.0 and va.auc([0], [0, 0]) == 0.5 and va.auc([0], [1, 1]) == 0.0
 
 
-def test_miss_reason_rules():
-    base = {"reported_cause": "", "geocode_method": "osm", "geocode_note": "OSM nodes 1 'Utako District'",
-            "dist_zone_m": 300.0, "radius_m": 250.0, "precision": "neighbourhood"}
-    r = va.miss_reason(base)
-    assert "district centre" in r and "near miss" in r
-    r = va.miss_reason(base | {"reported_cause": "blocked drains", "geocode_method": "grid3", "geocode_note": "x", "dist_zone_m": 900})
-    assert "drainage" in r and "school / clinic" in r and "near miss" not in r
-    assert "no stated cause" in va.miss_reason(base | {"geocode_method": "manual", "geocode_note": "pin", "dist_zone_m": 2000})
+def test_geocode_type_and_cause_mention():
+    base = {"geocode_method": "osm", "geocode_note": "OSM nodes 1 'Utako District'"}
+    assert va.geocode_type(base) == "district or estate centre"
+    assert va.geocode_type({"geocode_method": "grid3", "geocode_note": "x"}) == "village school / clinic proxy"
+    assert va.geocode_type({"geocode_method": "street", "geocode_note": "x"}) == "street, bridge or named spot"
+    assert va.cause_mention("blocked drains") == "drainage"
+    assert va.cause_mention("overflowing riverbanks") == "river / waterway"
+    assert va.cause_mention("structures built on waterways; outdated, silted drainage") == "both"
+    assert va.cause_mention(np.nan) == "no cause stated" and va.cause_mention("heavy rain") == "other (rain only, etc.)"
 
 
 # ---------------------------------------------------------------- s33: outputs
@@ -135,26 +139,39 @@ def summ():
 
 def test_summary_consistent(summ):
     ev = pd.read_csv(V / "event_hits.csv")
-    assert len(summ) == 3 * 3 * 4
+    assert len(summ) == 3 * 4 * 3 * 2  # flood variants x radii x units x tuning
     t = ev[ev.testable]
-    for _, r in summ[summ.unit == "all rows"].iterrows():
+    for _, r in summ.iterrows():
         d = t if r.tuning_places == "with tuning" else t[~t.used_in_tuning]
-        assert r.n == len(d) and r.hits == d[f"hit_{r.flood_variant}_{r.buffer_m}"].sum()
-    assert np.allclose(summ.hit_rate, summ.hits / summ.n)
+        h = d[f"hit_{r.flood_variant}_{r.buffer_m}"]
+        if r.unit == "unique places":
+            d = va.unique_places(d)
+            h = d[f"hit_{r.flood_variant}_{r.buffer_m}"]
+        assert r.n_rows == len(d) and r.n_events == d.event_id.nunique()
+        if r.unit == "all rows":
+            assert r.n == len(d) and r.hits == h.sum()
+        if r.unit == "events":  # each event weight 1
+            assert r.n == d.event_id.nunique()
+            assert r.hit_rate == pytest.approx(h.groupby(d.event_id).mean().mean())
+        lo, hi = wilson(r.hit_rate * r.n, r.n)
+        assert (r.hit_lo, r.hit_hi) == pytest.approx((lo, hi))
+        assert r.hit_hi > r.hit_lo  # Wilson: never zero-width, also at 100 %
     assert np.allclose(summ.lift, summ.hit_rate / summ.settled_share)
-    assert (summ.hit_lo <= summ.hit_rate + 1e-9).all() and (summ.hit_rate <= summ.hit_hi + 1e-9).all()
-    assert (summ.random_ghs_lo <= summ.random_ghs).all() and (summ.random_wp <= summ.random_wp_hi).all()
-    # nested variants: a wider buffer or a wider flood variant never lowers the settled share
-    for (tun, unit, v), g in summ.groupby(["tuning_places", "unit", "flood_variant"]):
-        assert g.sort_values("buffer_m").settled_share.is_monotonic_increasing
+    assert np.allclose(summ.lift_lo, summ.hit_lo / summ.settled_share)
+    # nested variants: a wider fixed radius never lowers the settled share
+    fixed = summ[summ.buffer_m.astype(str) != "main"].assign(b=lambda d: d.buffer_m.astype(int))
+    for _, g in fixed.groupby(["tuning_places", "unit", "flood_variant"]):
+        assert g.sort_values("b").settled_share.is_monotonic_increasing
     # ward rows are never tested; tuning rows only in the 'with tuning' subset
     assert not ev[ev.precision == "ward"].testable.any()
+    # the event-cluster bootstrap is reported for the event unit only
+    assert summ[summ.unit == "events"].boot_lift_lo.notna().all() and summ[summ.unit != "events"].boot_lift_lo.isna().all()
 
 
 def test_robustness_table(summ):
     r = pd.read_csv(V / "robustness.csv")
     for _, x in r.iterrows():
-        d = summ[summ.tuning_places == x.tuning_places]
+        d = summ[(summ.tuning_places == "without tuning") & (summ.unit == x.unit)]
         assert x.variants == len(d) and x.variants_above_1 == (d[x.measure] > 1).sum()
         assert x.robust_point_estimate == (d[x.measure] > 1).all()
 
@@ -163,15 +180,17 @@ def test_breakdowns_and_misses():
     ev = pd.read_csv(V / "event_hits.csv")
     hcol = f"hit_{va.MAIN_VARIANT}_{va.MAIN_BUFFER}"
     held = ev[ev.testable & ~ev.used_in_tuning]
-    for f in ("by_council.csv", "by_precision.csv"):
+    for f in ("by_council.csv", "by_precision.csv", "by_geocode_type.csv"):
         b = pd.read_csv(V / f)
-        w = b[b.tuning_places == "without tuning"]
-        assert w.n.sum() == len(held) and w.hits.sum() == held[hcol].sum()
+        assert b.n_rows.sum() == len(held) and b.hits.sum() == held[hcol].sum()
+        allhit = b.hits == b.n_rows
+        assert np.allclose(b.p_all_hit_by_chance[allhit], b.settled_share[allhit] ** b.n_rows[allhit])
     m = pd.read_csv(V / "misses.csv")
-    assert len(m) == (ev.testable & ~ev[hcol]).sum() and m.likely_reason.notna().all()
+    assert len(m) == (ev.testable & ~ev[hcol]).sum() and m.cause_mention.notna().all()
+    assert "likely_reason" not in m  # Phase 4c: no cause is inferred for a miss
     lay = pd.read_csv(V / "by_layer.csv")
     core = lay[lay.layer_within_buffer != "Aqueduct RP100 (reference)"]
-    assert core[core.tuning_places == "with tuning"].n.sum() == ev.testable.sum()
+    assert core.n.sum() == len(held)
     a = pd.read_csv(V / "score_auc.csv")
     assert a.auc.between(0, 1).all() and (a.auc_lo <= a.auc_hi).all()
 

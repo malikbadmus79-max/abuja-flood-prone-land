@@ -3,7 +3,9 @@
 (a) events_hit_miss_map.png: tested event places over the flood zone (central), hit / miss, FCT and central Abuja.
 (b) hit_rate_vs_baselines.png: event hit rate vs share of settled land flagged vs population-weighted random points,
     every flood variant x buffer, without and with the tuning places, 95 % intervals.
-(c) hit_rate_by_precision.png: hit rate by precision class (central, 250 m) against the settled share.
+(c) hit_rate_by_precision.png: hit rate by precision class (central, main radius) against the settled share.
+(d) threshold_free.png (Phase 4c): HAND at the point and distance to the flood zone, event places (each event weight 1)
+    against 10,000 GHS-POP-weighted settled points; no cut-off.
 Same palette and map furniture as Phase 3. No labels on lines or points: identity is in the legends.
 """
 import geopandas as gpd
@@ -21,7 +23,7 @@ from src.config import FCT_BOUNDARY, FCT_COUNCILS, PROCESSED, ROOT  # noqa: E402
 from src.grid import G100, read  # noqa: E402
 from src.s28_exposure import FL  # noqa: E402
 from src.s29_phase3_figures import BLUE, DOT, FLOOD_BG, GRID_C, INK, INK2, ORANGE, RED, furniture  # noqa: E402
-from src.s33_validation import MAIN_BUFFER, MAIN_VARIANT, OUT  # noqa: E402
+from src.s33_validation import MAIN_BUFFER, MAIN_VARIANT, OUT, buffer_label  # noqa: E402
 
 FIG = ROOT / "figures" / "phase4"
 CITY = (318000, 984000, 346000, 1012000)  # central Abuja zoom (EPSG:32632)
@@ -92,10 +94,10 @@ def fig_map():
     ax.plot([sx, sx + 5000], [sy, sy], color=INK, lw=2.5, solid_capstyle="butt")
     ax.text(sx + 2500, sy + 400, "5 km", ha="center", fontsize=7, color=INK)
     ax.set_title("Central Abuja", loc="left")
-    fig.suptitle(f"Do reported flood events fall in the mapped flood zone? (central variant, {MAIN_BUFFER} m buffer)",
+    fig.suptitle(f"Do reported flood events fall in the mapped flood zone? (central variant, {buffer_label(MAIN_BUFFER)})",
                  x=0.01, ha="left", fontsize=11, color=INK)
     note(fig, "Events: data/processed/flood_events.csv (news, FEMA / NEMA reports, 2014-2026; one row per place per event). "
-              "Hit: a flood-zone cell within 250 m of the geocoded point. Results: data/processed/validation/event_hits.csv.", y=0.02)
+              "Hit: any part of a flood-zone cell within 250 m (street rows 100 m) of the geocoded point. Results: data/processed/validation/event_hits.csv.", y=0.02)
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.035))
     fig.subplots_adjust(wspace=0.04, top=0.93, bottom=0.13)
     save(fig, "events_hit_miss_map.png")
@@ -103,86 +105,122 @@ def fig_map():
 
 def fig_baselines():
     s = pd.read_csv(OUT / "validation_summary.csv")
-    s = s[s.unit == "all rows"]
-    rows = [(v, b) for v in ("low", "central", "high") for b in (100, 250, 500)]
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.6), sharey=True)
-    for ax, tun in zip(axes, ("without tuning", "with tuning")):
-        d = s[s.tuning_places == tun].set_index(["flood_variant", "buffer_m"])
+    s["buffer_m"] = s["buffer_m"].astype(str)
+    s = s[s.tuning_places == "without tuning"]
+    rows = [(v, b) for v in ("low", "central", "high") for b in ("100", "250", "500", "main")]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6.4), sharey=True)
+    for ax, unit in zip(axes, ("events", "all rows")):
+        d = s[s.unit == unit].set_index(["flood_variant", "buffer_m"])
         for i, key in enumerate(rows):
             y = len(rows) - 1 - i
             r = d.loc[key]
-            ax.plot([r.hit_lo, r.hit_hi], [y + 0.18] * 2, color=INK, lw=1.6, solid_capstyle="round")
-            ax.scatter(r.hit_rate, y + 0.18, s=46, color=INK, zorder=4)
-            ax.plot([r.random_ghs_lo, r.random_ghs_hi], [y - 0.05] * 2, color=BLUE, lw=1.6)
-            ax.scatter(r.random_ghs, y - 0.05, s=36, marker="D", color=BLUE, zorder=4)
-            ax.plot([r.random_wp_lo, r.random_wp_hi], [y - 0.22] * 2, color=ORANGE, lw=1.6)
-            ax.scatter(r.random_wp, y - 0.22, s=36, marker="D", color=ORANGE, zorder=4)
+            ax.plot([r.hit_lo, r.hit_hi], [y + 0.15] * 2, color=INK, lw=1.6, solid_capstyle="round")
+            ax.scatter(r.hit_rate, y + 0.15, s=46, color=INK, zorder=4)
+            ax.scatter(r.random_ghs, y - 0.1, s=36, marker="D", color=BLUE, zorder=4)
+            ax.scatter(r.random_wp, y - 0.25, s=36, marker="D", color=ORANGE, zorder=4)
             ax.plot([r.settled_share] * 2, [y - 0.4, y + 0.4], color=RED, lw=2.2, solid_capstyle="butt")
             if key == (MAIN_VARIANT, MAIN_BUFFER):
                 ax.axhspan(y - 0.48, y + 0.48, color="#f0f0f0", zorder=0)
         ax.set_yticks(range(len(rows)))
-        ax.set_yticklabels([f"{v}, {b} m" for v, b in rows][::-1])
+        ax.set_yticklabels([f"{v}, {buffer_label(b if b == 'main' else int(b))}" for v, b in rows][::-1], fontsize=7.5)
         ax.set_xlim(0, 1.02)
         ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
         ax.grid(axis="x", color=GRID_C, lw=0.5)
         ax.set_axisbelow(True)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-        n = int(d["n"].iloc[0])
-        ax.set_title(f"{'Without' if tun == 'without tuning' else 'With'} the places used in tuning (n = {n} rows)"
-                     + ("  [headline]" if tun == "without tuning" else ""), loc="left")
+        r0 = d.iloc[0]
+        ax.set_title(f"Each event weight 1 (n = {int(r0.n_events)} events)  [headline]" if unit == "events"
+                     else f"Each row weight 1 (n = {int(r0.n_rows)} rows from {int(r0.n_events)} events)", loc="left")
         ax.set_xlabel("share counted as in or near the flood zone")
-    axes[0].set_ylabel("flood variant, buffer")
-    handles = [Line2D([], [], color=INK, marker="o", lw=1.6, label="Reported events: hit rate, 95 % bootstrap interval"),
-               Line2D([], [], color=RED, lw=2.2, label="Share of settled land flagged (same rule)"),
-               Line2D([], [], color=BLUE, marker="D", lw=1.6, label="10,000 random settled points, GHS-POP weighted"),
-               Line2D([], [], color=ORANGE, marker="D", lw=1.6, label="10,000 random settled points, WorldPop weighted"),
+    axes[0].set_ylabel("flood variant, radius")
+    handles = [Line2D([], [], color=INK, marker="o", lw=1.6, label="Reported events: hit rate, Wilson 95 % interval"),
+               Line2D([], [], color=RED, lw=2.2, label="Share of settled land flagged (same rule, same weights)"),
+               Line2D([], [], color=BLUE, marker="D", lw=0, label="10,000 random settled points, GHS-POP weighted"),
+               Line2D([], [], color=ORANGE, marker="D", lw=0, label="10,000 random settled points, WorldPop weighted"),
                Patch(color="#f0f0f0", label="Headline variant")]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.06))
-    fig.suptitle("Hit rate of reported flood events vs what the same rule gives for any settled place",
+    fig.suptitle("Hit rate of reported flood events vs what the same rule gives for any settled place (places used in tuning left out)",
                  x=0.01, ha="left", fontsize=11, color=INK)
     note(fig, "lift = hit rate / settled share. Source: data/processed/validation/validation_summary.csv.", y=-0.1)
-    fig.subplots_adjust(wspace=0.05, top=0.88, bottom=0.14)
+    fig.subplots_adjust(wspace=0.05, top=0.9, bottom=0.12)
     save(fig, "hit_rate_vs_baselines.png")
 
 
 def fig_precision():
-    p = pd.read_csv(OUT / "by_precision.csv")
-    ev = pd.read_csv(OUT / "event_hits.csv")
-    classes = ["exact point", "street", "neighbourhood"]
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
-    for j, (tun, col) in enumerate((("without tuning", BLUE), ("with tuning", ORANGE))):
-        d = p[p.tuning_places == tun].set_index("precision")
-        for i, c in enumerate(classes):
-            y = len(classes) - 1 - i + (0.14 if j == 0 else -0.14)
-            if c not in d.index:
-                continue
-            r = d.loc[c]
-            ax.plot([r.hit_lo, r.hit_hi], [y, y], color=col, lw=1.8, solid_capstyle="round")
-            ax.scatter(r.hit_rate, y, s=44, color=col, zorder=4)
-            ax.plot([r.settled_share] * 2, [y - 0.1, y + 0.1], color=RED, lw=2.2)
-    counts = ev[ev.testable].groupby("precision").size()
-    held = ev[ev.testable & ~ev.used_in_tuning].groupby("precision").size()
+    p = pd.read_csv(OUT / "by_precision.csv").set_index("precision")
+    classes = [c for c in ("exact point", "street", "neighbourhood") if c in p.index]
+    fig, ax = plt.subplots(figsize=(7.5, 3.0))
+    for i, c in enumerate(classes):
+        y = len(classes) - 1 - i
+        r = p.loc[c]
+        ax.plot([r.hit_lo, r.hit_hi], [y, y], color=BLUE, lw=1.8, solid_capstyle="round")
+        ax.scatter(r.hit_rate, y, s=44, color=BLUE, zorder=4)
+        ax.plot([r.settled_share] * 2, [y - 0.15, y + 0.15], color=RED, lw=2.2)
     ax.set_yticks(range(len(classes)))
-    ax.set_yticklabels([f"{c}\n(n = {held.get(c, 0)} / {counts.get(c, 0)})" for c in classes][::-1])
+    radius = {"street": "100 m", "neighbourhood": "250 m", "exact point": "own cell"}
+    ax.set_yticklabels([f"{c}, {radius[c]}\n({int(p.loc[c, 'n_rows'])} rows, {int(p.loc[c, 'n_events'])} events)"
+                        for c in classes][::-1])
     ax.set_xlim(0, 1.02)
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.grid(axis="x", color=GRID_C, lw=0.5)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
-    ax.set_xlabel(f"hit rate (flood zone within {MAIN_BUFFER} m, central variant)")
-    handles = [Line2D([], [], color=BLUE, marker="o", lw=1.8, label="Without tuning places (Wilson 95 %)"),
-               Line2D([], [], color=ORANGE, marker="o", lw=1.8, label="With tuning places"),
-               Line2D([], [], color=RED, lw=2.2, label="Share of settled land flagged")]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=3, frameon=False, fontsize=7.5)
-    ax.set_title("Hit rate by geocoding precision (n = without / with tuning places; no exact-point reports were found)",
-                 loc="left", fontsize=8.5)
-    note(fig, "Source: data/processed/validation/by_precision.csv.", y=-0.2)
+    ax.set_xlabel("hit rate (central variant, main radius; places used in tuning left out)")
+    handles = [Line2D([], [], color=BLUE, marker="o", lw=1.8, label="Hit rate (Wilson 95 % over rows)"),
+               Line2D([], [], color=RED, lw=2.2, label="Share of settled land flagged (same radius)")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2, frameon=False, fontsize=7.5)
+    ax.set_title("Hit rate by geocoding precision (no exact-point reports were found)", loc="left", fontsize=8.5)
+    note(fig, "Source: data/processed/validation/by_precision.csv.", y=-0.24)
     save(fig, "hit_rate_by_precision.png")
 
 
+def weighted_ecdf(values, weights):
+    """Step points (x, cumulative weight share) of a weighted empirical distribution."""
+    o = np.argsort(values)
+    v, w = np.asarray(values, float)[o], np.asarray(weights, float)[o]
+    return v, np.cumsum(w) / w.sum()
+
+
+def fig_threshold_free():
+    e = pd.read_csv(OUT / "threshold_free_events.csv")
+    c = pd.read_csv(OUT / "threshold_free_controls.csv")
+    a = pd.read_csv(OUT / "threshold_free_auc.csv").set_index("measure")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+    panels = (("hand_m", "hand_m_at_point", "-HAND at point", "height above nearest drainage (HAND) at the point, m", 40),
+              ("dist_zone_m", "dist_zone_edge_m", "-distance to zone", "distance to the nearest flood-zone cell (central), m", 1500))
+    for ax, (ccol, ecol, key, xlabel, xmax) in zip(axes, panels):
+        ax.plot(c[ccol], c.quantile_pct / 100, color=BLUE, lw=2, label="Settled places, GHS-POP weighted (10,000 points)")
+        ok = e[ecol].notna()
+        x, y = weighted_ecdf(e.loc[ok, ecol], e.loc[ok, "weight"])
+        ax.step(np.r_[0, x], np.r_[0, y], where="post", color=ORANGE, lw=2,
+                label=f"Reported event places, each event weight 1 ({int(a.loc[key, 'n_events'])} events)")
+        ax.set_xlim(0, xmax)
+        ax.set_ylim(0, 1.0)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+        ax.grid(color=GRID_C, lw=0.5)
+        ax.set_axisbelow(True)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        ax.set_xlabel(xlabel)
+        r = a.loc[key]
+        ax.set_title(f"AUC {r.auc_events:.2f} (event bootstrap {r.auc_lo:.2f}-{r.auc_hi:.2f}); 0.5 = no difference",
+                     loc="left", fontsize=8.5, color=INK)
+    axes[0].set_ylabel("share of places at or below the value")
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle("Without any cut-off: are reported flood places lower or closer to the flood zone than ordinary settled places?",
+                 x=0.01, ha="left", fontsize=10.5, color=INK)
+    note(fig, "A curve further left / higher = lower ground or closer to the zone. Places used in tuning left out. "
+              "Distance: from the point to the nearest part of a zone cell, for both. "
+              "Post-hoc (Phase 4c). Source: data/processed/validation/threshold_free_*.csv.", y=-0.1)
+    fig.subplots_adjust(wspace=0.18, top=0.86, bottom=0.2)
+    save(fig, "threshold_free.png")
+
+
 def main():
+    fig_threshold_free()
     fig_baselines()
     fig_precision()
     fig_map()

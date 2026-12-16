@@ -1,5 +1,8 @@
 """Write docs/04_validation.md from the Phase 4 CSVs (every number in the document is read from a file here).
 
+Phase 4c: event-level primary analysis, cleaned event log, Wilson intervals, main radius 250 m (street rows 100 m),
+neutral wording on the misses, recoded flood types, sensitivity with places snapped to crossings, threshold-free figure.
+
 Phase 3b: the flood v2 layer is frozen for validation. `freeze_flood_hashes()` records the SHA-256 of its files once in
 data/processed/flood_v2_sha256.csv (never overwritten); tests/test_phase3b.py checks the files still match.
 """
@@ -32,8 +35,10 @@ def freeze_flood_hashes():
                         "sha256": sha256(FLOOD_DIR / f)} for f in FROZEN])
     df.to_csv(HASHES, index=False)
     return df
+from src.caveats import flood_caveat
 from src.s30_exposure_doc import md, pct
-from src.s33_validation import BUFFERS, MAIN_BUFFER, MAIN_VARIANT, N_BOOT, N_RANDOM, OUT
+from src.s32_flood_events import RULES, SNAP_MAX_M, kept_events
+from src.s33_validation import MAIN_BUFFER, MAIN_RADIUS, MAIN_VARIANT, N_BOOT, N_RANDOM, OUT, REACH_EXTRA_M, buffer_label
 
 V = OUT
 
@@ -48,67 +53,107 @@ def iv(lo, hi, f=f2):
 
 def main():
     hz = freeze_flood_hashes()
-    ev = pd.read_csv(PROCESSED / "flood_events.csv")
+    ev_all = pd.read_csv(PROCESSED / "flood_events.csv")
+    ev = kept_events(ev_all)
     rej = pd.read_csv(PROCESSED / "flood_events_rejected.csv")
     na = pd.read_csv(PROCESSED / "flood_sources_not_accessible.csv")
     eh = pd.read_csv(V / "event_hits.csv")
     s = pd.read_csv(V / "validation_summary.csv")
+    s["buffer_m"] = s["buffer_m"].astype(str)
     rb = pd.read_csv(V / "robustness.csv")
     bc = pd.read_csv(V / "by_council.csv")
     bp = pd.read_csv(V / "by_precision.csv")
+    bg = pd.read_csv(V / "by_geocode_type.csv")
     bl = pd.read_csv(V / "by_layer.csv")
     ms = pd.read_csv(V / "misses.csv")
     au = pd.read_csv(V / "score_auc.csv")
+    rc = pd.read_csv(V / "reach.csv")
+    rc["buffer_m"] = rc["buffer_m"].astype(str)
+    sn = pd.read_csv(V / "snap_sensitivity.csv")
+    sd = pd.read_csv(V / "snap_rows.csv")
+    tfa = pd.read_csv(V / "threshold_free_auc.csv").set_index("measure")
+    pub = pd.read_csv(V / "phase4_as_published.csv").iloc[0]
     ks = pd.read_csv(V / "kutunku_scenes.csv")
     kc = pd.read_csv(V / "kutunku_check.csv").set_index("measure").value
     ke = pd.read_csv(V / "kutunku_events.csv")
     ppl = pd.read_csv(PROCESSED / "exposure_people.csv")
     hcol = f"hit_{MAIN_VARIANT}_{MAIN_BUFFER}"
+    MB = buffer_label(MAIN_BUFFER)
+
+    def rad(b):
+        b = str(b)
+        return "own cell" if b == "0" else buffer_label(b if b == "main" else int(b))
 
     # ---- event log
     t = eh[eh.testable]
     held = t[~t.used_in_tuning]
     years = sorted({str(d)[:4] for d in ev.event_date})
     pubs = ev.publisher.str.replace(r" \(.*\)", "", regex=True).value_counts()
-    t_prec = ev.groupby(["precision", "used_in_tuning"]).size().unstack(fill_value=0).rename(
-        columns={False: "held out", True: "used in tuning"}).reset_index()
+    t_prec = ev.groupby(["precision", "used_in_tuning"]).agg(rows=("row_id", "size"), events=("event_id", "nunique")) \
+        .unstack(fill_value=0)
+    t_prec.columns = [f"{a}, {'used in tuning' if b else 'held out'}" for a, b in t_prec.columns]
+    t_prec = t_prec.reset_index()
     t_meth = ev.geocode_method.value_counts().rename_axis("geocode method").reset_index(name="rows")
     t_cn = ev.groupby("area_council").agg(events=("event_id", "nunique"), rows=("row_id", "size")).reset_index()
     t_rej = rej.reason.value_counts().rename_axis("reason").reset_index(name="items")
-    t_ev = ev[["row_id", "event_date", "place_as_reported", "area_council", "precision", "used_in_tuning", "publisher", "deaths"]] \
-        .fillna("").rename(columns={"used_in_tuning": "tuning"})
+    t_rules = pd.DataFrame([{"rule": k, "text": v, "rows tagged": ", ".join(
+        str(int(r)) for r in ev_all[ev_all.cleanup_rule == k].row_id) or "–"} for k, v in RULES.items()])
+    t_clean = ev_all[ev_all.status != "kept"][["row_id", "event_id", "place_as_reported", "status", "merged_into",
+                                                "cleanup_rule", "cleanup_note"]].assign(
+        merged_into=lambda d: d.merged_into.map(lambda v: "" if pd.isna(v) else f"{int(v)}"))
+    t_ev = ev[["row_id", "event_id", "event_date", "place_as_reported", "area_council", "precision", "used_in_tuning",
+               "publisher", "deaths"]].fillna("").rename(columns={"used_in_tuning": "tuning"})
+    n_read, n_kept = len(ev_all), len(ev)
+    n_largest = int(held.groupby("event_id").size().max())
 
     # ---- headline
-    def row(tun, unit="all rows", v=MAIN_VARIANT, b=MAIN_BUFFER):
-        return s[(s.tuning_places == tun) & (s.unit == unit) & (s.flood_variant == v) & (s.buffer_m == b)].iloc[0]
+    def row(tun="without tuning", unit="events", v=MAIN_VARIANT, b=MAIN_BUFFER):
+        return s[(s.tuning_places == tun) & (s.unit == unit) & (s.flood_variant == v) & (s.buffer_m == str(b))].iloc[0]
 
-    H, W = row("without tuning"), row("with tuning")
+    H, HR = row(), row(unit="all rows")
+    lift_iv = lambda r: f"{f2(r.lift)} ({iv(r.lift_lo, r.lift_hi)})"  # noqa: E731
+    hit_iv = lambda r: f"{pct(r.hit_rate, 0)} ({iv(r.hit_lo, r.hit_hi, lambda x: pct(x, 0))})"  # noqa: E731
     t_head = pd.DataFrame([{
-        "events tested": r.tuning_places, "rows (n)": int(r.n), "hits": int(r.hits),
-        "hit rate (95 %)": f"{pct(r.hit_rate, 0)} ({iv(r.hit_lo, r.hit_hi, lambda x: pct(x, 0))})",
-        "settled land flagged": pct(r.settled_share, 0), "lift (95 %)": f"{f2(r.lift)} ({iv(r.lift_lo, r.lift_hi)})",
-        "random, GHS-POP weighted": pct(r.random_ghs, 0), "random, WorldPop weighted": pct(r.random_wp, 0),
-        "lift vs random GHS / WP": f"{f2(r.lift_pop_ghs)} / {f2(r.lift_pop_wp)}"} for r in (H, W)])
-    t_all = s.assign(
-        **{"hit rate (95 %)": lambda d: [f"{pct(a, 0)} ({iv(b, c, lambda x: pct(x, 0))})" for a, b, c in zip(d.hit_rate, d.hit_lo, d.hit_hi)],
-           "settled": lambda d: d.settled_share.map(lambda x: pct(x, 0)),
-           "lift (95 %)": lambda d: [f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(d.lift, d.lift_lo, d.lift_hi)],
-           "random GHS / WP": lambda d: [f"{pct(a, 0)} / {pct(b, 0)}" for a, b in zip(d.random_ghs, d.random_wp)]})
-    t_all = t_all[["flood_variant", "buffer_m", "tuning_places", "unit", "n", "hits", "hit rate (95 %)", "settled", "lift (95 %)", "random GHS / WP"]]
-    t_rb = rb.assign(min=rb["min"].map(f2), max=rb["max"].map(f2))[
-        ["tuning_places", "measure", "variants", "min", "max", "variants_above_1", "variants_lower_bound_above_1", "robust_point_estimate"]]
-    hr = rb[(rb.tuning_places == "without tuning") & (rb.measure == "lift")].iloc[0]
+        "unit": f"{r.unit}{' (primary)' if r.unit == 'events' else ''}", "places used in tuning": r.tuning_places,
+        "n": int(r.n), "rows": int(r.n_rows), "events": int(r.n_events),
+        "hits": f"{r.hits:.1f}" if r.unit == "events" else int(r.hits), "hit rate (Wilson 95 %)": hit_iv(r),
+        "settled land flagged": pct(r.settled_share, 0), "lift (Wilson 95 %)": lift_iv(r),
+        "lift, event-cluster bootstrap": iv(r.boot_lift_lo, r.boot_lift_hi) if pd.notna(r.boot_lift_lo) else "–",
+        "random GHS / WP": f"{pct(r.random_ghs, 0)} / {pct(r.random_wp, 0)}"}
+        for r in (row(tun=tn, unit=u) for tn in ("without tuning", "with tuning") for u in ("events", "all rows", "unique places"))])
     sw = s[s.tuning_places == "without tuning"]
-    dg = sw[sw.lift_lo > 1]
-    assert (dg.hit_rate == 1).all()  # the only 'significant' variants are the degenerate ones
-    degen = ", ".join(sorted({f"{v} {b} m" for v, b in zip(dg.flood_variant, dg.buffer_m)}))
-    others_include_1 = bool(((sw[sw.lift_lo <= 1].lift_hi) >= 1).all())
-    assert others_include_1
-    au_h = au[(au.tuning_places == "without tuning") & (au["product"] == "ghs")]
+    t_all = sw.assign(**{"radius": lambda d: d.buffer_m.map(rad),
+                         "hit rate (Wilson 95 %)": lambda d: [hit_iv(r) for _, r in d.iterrows()],
+                         "settled": lambda d: d.settled_share.map(lambda x: pct(x, 0)),
+                         "lift (Wilson 95 %)": lambda d: [lift_iv(r) for _, r in d.iterrows()],
+                         "random GHS / WP": lambda d: [f"{pct(a, 0)} / {pct(b, 0)}" for a, b in zip(d.random_ghs, d.random_wp)]})[
+        ["flood_variant", "radius", "unit", "n", "hit rate (Wilson 95 %)", "settled", "lift (Wilson 95 %)", "random GHS / WP"]]
+    t_rb = rb.assign(min=rb["min"].map(f2), max=rb["max"].map(f2))[
+        ["unit", "measure", "variants", "min", "max", "variants_above_1", "variants_lower_bound_above_1", "robust_point_estimate"]]
+    hr = rb[(rb.unit == "events") & (rb.measure == "lift")].iloc[0]
+    hrr = rb[(rb.unit == "all rows") & (rb.measure == "lift")].iloc[0]
+    au_h = au[au["product"] == "ghs"]
     t_auc = au_h.assign(auc=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(au_h.auc, au_h.auc_lo, au_h.auc_hi)],
+                        auc_rows=au_h.auc_rows.map(f2),
                         mean_score=[f"{f2(a)} vs {f2(b)}" for a, b in zip(au_h.event_mean_score, au_h.random_mean_score)])[
-        ["flood_variant", "radius_m", "n", "mean_score", "auc"]].rename(
-        columns={"radius_m": "max score within (m)", "mean_score": "mean score: events vs random (GHS-weighted)", "auc": "AUC (95 %)"})
+        ["flood_variant", "radius_m", "mean_score", "auc", "auc_rows"]].rename(
+        columns={"radius_m": "max score within (m)", "mean_score": "mean score: event rows vs random (GHS-weighted)",
+                 "auc": "AUC, each event weight 1 (event bootstrap 95 %)", "auc_rows": "AUC, each row weight 1"})
+    t_tf = tfa.reset_index().assign(auc=lambda d: [f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(d.auc_events, d.auc_lo, d.auc_hi)],
+                                    auc_rows=lambda d: d.auc_rows.map(f2))[["measure", "n_events", "n_rows", "auc", "auc_rows"]] \
+        .rename(columns={"auc": "AUC, events (event bootstrap 95 %)", "auc_rows": "AUC, rows"})
+    t_reach = rc.assign(radius=rc.buffer_m.map(rad),
+                        e=rc.max_edge_m_of_hits.map(lambda v: f"{v:.0f} m"), c=rc.max_centre_m_of_hits.map(lambda v: f"{v:.0f} m"),
+                        lim=rc.centre_reach_limit_m.map(lambda v: f"{v:.0f} m"))[
+        ["radius", "hits", "e", "c", "hits_with_centre_beyond_radius", "lim"]].rename(columns={
+            "e": "farthest hit: point to zone cell edge", "c": "farthest hit: point to zone cell centre",
+            "hits_with_centre_beyond_radius": "hits whose nearest zone cell centre is beyond the radius",
+            "lim": "largest possible centre distance"})
+    r250 = rc[rc.buffer_m == "250"].iloc[0]
+    sn_e = sn[(sn.unit == "events")].set_index("geocode")
+    t_snap = sn.assign(hr=[hit_iv(r) for _, r in sn.iterrows()], lift=[lift_iv(r) for _, r in sn.iterrows()],
+                       settled=sn.settled_share.map(lambda x: pct(x, 0)))[["geocode", "unit", "n", "hr", "settled", "lift"]] \
+        .rename(columns={"hr": "hit rate (Wilson 95 %)", "lift": "lift (Wilson 95 %)"})
 
     # ---- breakdowns
     def brk(b, col):
@@ -116,65 +161,82 @@ def main():
         b["hit rate (Wilson 95 %)"] = [f"{pct(a, 0)} ({iv(x, y, lambda z: pct(z, 0))})" for a, x, y in zip(b.hit_rate, b.hit_lo, b.hit_hi)]
         b["settled flagged"] = b.settled_share.map(lambda x: pct(x, 0))
         b["lift"] = b.lift.map(f2)
-        return b[[col, "tuning_places", "n", "hits", "hit rate (Wilson 95 %)", "settled flagged", "lift"]]
+        b["P(all hit by chance)"] = b.p_all_hit_by_chance.map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+        return b[[col, "n_rows", "n_events", "hits", "hit rate (Wilson 95 %)", "settled flagged", "lift", "P(all hit by chance)"]]
 
-    t_bc, t_bp = brk(bc, "area_council"), brk(bp, "precision")
-    t_bl = bl.pivot_table(index=["tuning_places", "layer_within_buffer"], columns="outcome", values="n").reset_index()
-    t_bl = t_bl[t_bl.tuning_places == "without tuning"][["layer_within_buffer", "hit", "miss"]]
+    t_bc, t_bp, t_bg = brk(bc, "area_council"), brk(bp, "precision"), brk(bg, "geocode_type")
+    t_bl = bl.pivot_table(index="layer_within_buffer", columns="outcome", values="n").reset_index()
     hit_flu = int(held[held[hcol]].layer_fluvial.sum())
     miss_flu = int(held[~held[hcol]].layer_fluvial.sum())
-    t_ms = ms.assign(dist=ms.dist_zone_m.map(lambda x: f"{x:.0f} m"), score=ms.flood_score_at_point.map(f2),
-                     tuning=ms.used_in_tuning)[["row_id", "event_date", "place_as_reported", "tuning", "dist", "score", "hit_at_500m", "likely_reason"]] \
-        .rename(columns={"dist": "nearest zone cell", "score": "score at point", "hit_at_500m": "hit at 500 m"})
-    m_held = ms[~ms.used_in_tuning]
-    gw = t[t.area_council == "Gwagwalada"]
-    gw_all = all(gw[f"hit_{v}_{b}"].all() for v in ("central", "high") for b in BUFFERS)
-    street = t[t.precision == "street"]
+    st = bp.set_index("precision").loc["street"]
+    st250 = held[held.precision == "street"]
+    st250_hits = int(st250[f"hit_{MAIN_VARIANT}_250"].sum())
+    pub_street_p = 0.69 ** 6
+    n_subgroups = len(bc) + len(bp) + len(bg)
+
+    # ---- misses (held out)
+    mh = ms[~ms.used_in_tuning]
+    cm = mh.cause_mention.value_counts()
+    n_drain = int(cm.get("drainage", 0) + cm.get("both", 0))
+    n_river = int(cm.get("river / waterway", 0) + cm.get("both", 0))
+    n_nocause = int(cm.get("no cause stated", 0) + cm.get("other (rain only, etc.)", 0))
+    gt = mh.geocode_type.value_counts()
+    t_ms = ms.assign(edge=ms.dist_zone_edge_m.map(lambda x: f"{x:.0f} m"),
+                     cause=ms.reported_cause.fillna("").replace("", "(none stated)"))[
+        ["row_id", "event_id", "place_as_reported", "used_in_tuning", "precision", "geocode_type", "radius_m", "edge",
+         "hit_at_500m", "cause", "cause_mention"]].rename(columns={
+            "edge": "nearest zone cell", "hit_at_500m": "hit at 500 m", "cause": "reported cause (as stated)",
+            "cause_mention": "cause mentions", "used_in_tuning": "tuning", "radius_m": "radius (m)"})
+    gw = held[held.area_council == "Gwagwalada"]
 
     # ---- Phase 4b (post-hoc): fluvial and pluvial layers separately (src/s40_validation_layers.py)
     ls = pd.read_csv(V / "layers_summary.csv")
+    ls["buffer_m"] = ls["buffer_m"].astype(str)
     la = pd.read_csv(V / "layers_auc.csv")
     lc = pd.read_csv(V / "class_hit_rates.csv")
-    lv = pd.read_csv(V / "layers_fluvial_verdict.csv").set_index("check").passed
+    lc["buffer_m"] = lc["buffer_m"].astype(str)
+    lv = pd.read_csv(V / "layers_fluvial_verdict.csv")
     lcls = pd.read_csv(V / "event_classes.csv")
-    la_all = ls[ls.unit == "all rows"]
+    pw = pd.read_csv(V / "power.csv")
+    pw["buffer_m"] = pw["buffer_m"].astype(str)
 
-    def lrow(lay, v=MAIN_VARIANT, b=MAIN_BUFFER, unit="all rows"):
-        return ls[(ls.layer == lay) & (ls.variant == v) & (ls.buffer_m == b) & (ls.unit == unit)].iloc[0]
+    def lrow(lay, v=MAIN_VARIANT, b=MAIN_BUFFER, unit="events"):
+        return ls[(ls.layer == lay) & (ls.variant == v) & (ls.buffer_m == str(b)) & (ls.unit == unit)].iloc[0]
 
     FLU, PLU, FV2 = lrow("fluvial"), lrow("pluvial"), lrow("flood v2 (Phase 4)")
-    assert (FV2.n, FV2.hits) == (H.n, H.hits)  # 4b reproduces the Phase 4 headline
-    FLU_u = lrow("fluvial", unit="unique places")
-    lift_iv = lambda r: f"{f2(r.lift)} ({iv(r.lift_lo, r.lift_hi)})"
+    assert abs(FV2.lift - H.lift) < 1e-9  # 4b reproduces the headline
+    FLU_r = lrow("fluvial", unit="all rows")
     t4b_head = pd.DataFrame([{
-        "layer": r.layer, "definition": r.definition, "n": int(r.n), "hits": int(r.hits),
-        "hit rate (95 %)": f"{pct(r.hit_rate, 0)} ({iv(r.hit_lo, r.hit_hi, lambda x: pct(x, 0))})",
-        "settled land flagged": pct(r.settled_share, 0), "lift (95 %)": lift_iv(r),
+        "layer": r.layer, "definition": r.definition, "unit": r.unit, "n": int(r.n), "hit rate (Wilson 95 %)": hit_iv(r),
+        "settled land flagged": pct(r.settled_share, 0), "lift (Wilson 95 %)": lift_iv(r),
         "max possible lift": f2(r.max_possible_lift),
         "smallest detectable lift": "none" if pd.isna(r.min_detectable_lift) else f2(r.min_detectable_lift)}
-        for r in (FLU, PLU, FV2)])
-    t4b_grid = la_all.assign(cell=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(la_all.lift, la_all.lift_lo, la_all.lift_hi)]) \
-        .pivot_table(index=["layer", "variant", "definition"], columns="buffer_m", values="cell", aggfunc="first", sort=False) \
-        .rename(columns=lambda b: f"lift, {b} m (95 %)").reset_index()
-    n_lo_above_1 = int((la_all[la_all.layer != "flood v2 (Phase 4)"].lift_lo > 1).sum())
-    n_layer_rows = int((la_all.layer != "flood v2 (Phase 4)").sum())
+        for r in (FLU, PLU, FV2, FLU_r)])
+    la_e = ls[ls.unit == "events"]
+    t4b_grid = la_e.assign(cell=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(la_e.lift, la_e.lift_lo, la_e.lift_hi)],
+                           radius=la_e.buffer_m.map(rad)) \
+        .pivot_table(index=["layer", "variant", "definition"], columns="radius", values="cell", aggfunc="first", sort=False) \
+        .reset_index()
+    n_lo_above_1 = int((la_e[la_e.layer != "flood v2 (Phase 4)"].lift_lo > 1).sum())
+    n_layer_rows = int((la_e.layer != "flood v2 (Phase 4)").sum())
     cont = la[la.measure.isin(["-HAND (no cut-off)", "TWI (no cut-off)"])]
     t4b_auc = cont.assign(auc=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(cont.auc, cont.auc_lo, cont.auc_hi)]) \
         .pivot_table(index=["layer", "measure", "radius_m"], columns="baseline", values="auc", aggfunc="first").reset_index() \
         .rename(columns={"radius_m": "max within (m)", "ghs": "AUC vs GHS-POP-weighted (95 %)", "area": "AUC vs area-weighted (95 %)"})
     t4b_auc = t4b_auc[["layer", "measure", "max within (m)", "AUC vs GHS-POP-weighted (95 %)", "AUC vs area-weighted (95 %)"]]
     auc_lo_max = la[la.baseline == "ghs"].auc_lo.max()
-    hand_auc = cont[(cont.layer == "fluvial") & (cont.radius_m == MAIN_BUFFER) & (cont.baseline == "ghs")].iloc[0]
     lc_m = lc[lc.buffer_m == MAIN_BUFFER]
     t4b_cls = lc_m.assign(**{"hit rate (Wilson 95 %)": [f"{pct(a, 0)} ({iv(b, c, lambda x: pct(x, 0))})" for a, b, c in
                                                          zip(lc_m.hit_rate, lc_m.hit_lo, lc_m.hit_hi)],
                              "settled flagged": lc_m.settled_share.map(lambda x: pct(x, 0)), "lift": lc_m.lift.map(f2)})[
-        ["layer", "class", "n", "hits", "hit rate (Wilson 95 %)", "settled flagged", "lift"]]
-    ccount = lcls["class"].value_counts()
-    cheld = lc_m[(lc_m.layer == "fluvial")].set_index("class").n
+        ["layer", "class", "n_rows", "n_events", "hits", "hit rate (Wilson 95 %)", "settled flagged", "lift"]]
+    lk = lcls[lcls.row_id.isin(ev.row_id)]
+    ccount = lk["class"].value_counts()
+    rcount = lk["rule"].value_counts()
     cflu = lc_m[lc_m.layer == "fluvial"].set_index("class")
-    pflu = lc_m[lc_m.layer == "pluvial"].set_index("class")
-    t4b_ver = lv.rename_axis("check").reset_index().assign(passed=lambda d: d.passed.map({True: "yes", False: "no"}))
+    t4b_ver = lv.assign(passed=lv.passed.map({True: "yes", False: "no"})).pivot(index="check", columns="unit", values="passed") \
+        .reset_index()
+    pw_h = pw[(pw.variant == MAIN_VARIANT) & (pw.buffer_m == MAIN_BUFFER)].set_index("layer")
 
     # ---- Kutunku
     kp = ppl[(ppl.level == "ward") & (ppl.unit == "Kutunku")].set_index("product")
@@ -185,40 +247,55 @@ def main():
 
     T = f"""# Phase 4: validation of the flood map against reported flood events
 
-*Generated by `src/s36_validation_doc.py` from the CSVs in `data/processed/` and `data/processed/validation/`.*
+*Generated by `src/s36_validation_doc.py` from the CSVs in `data/processed/` and `data/processed/validation/`.
+Revised in Phase 4c (second peer review): cleaned event log, event-level primary analysis, Wilson intervals, main
+radius 250 m with street rows at 100 m. Everything added in Phases 4b and 4c is post-hoc.*
+
+> **Standard caveat (used in docs 02, 03 and the README):** the flood zones mark {flood_caveat()}.
 
 ## Summary
 
-- **Event log.** {ev.event_id.nunique()} reported flood events in the FCT ({years[0]}–{years[-1]}), {len(ev)} rows
-  (one row per place per event), from {pubs.size} publishers and agency statements. {len(rej)} further items were read
-  and rejected (outside the FCT, outside 2010–2026, too vague, duplicate, not geocodable, not a flood);
-  {len(na)} pages refused automated access (HTTP 403/404) and were **not** used.
-- **Headline** (flood score v2 central, zone within {MAIN_BUFFER} m, places used in tuning left out, n = {int(H.n)}):
-  hit rate **{pct(H.hit_rate, 0)}** ({iv(H.hit_lo, H.hit_hi, lambda x: pct(x, 0))}); share of settled land flagged by the same
-  rule **{pct(H.settled_share, 0)}**; **lift {f2(H.lift)}** ({iv(H.lift_lo, H.lift_hi)}). Population-weighted random settled
-  points: {pct(H.random_ghs, 0)} (GHS-POP) and {pct(H.random_wp, 0)} (WorldPop) hit.
-- **Not robust.** Lift is above 1 in {int(hr.variants_above_1)} of {int(hr.variants)} variants. Its lower 95 % bound is above 1 in
-  {int(hr.variants_lower_bound_above_1)}, but only where every place, event or not, counts as a hit ({degen}: hit rate 100 %, interval
-  of zero width, lift {f2(dg.lift.min())}–{f2(dg.lift.max())}); in every other variant the interval includes 1. Reported flood places are **not** distinguishable
-  from an ordinary settled place by this test. The threshold-free check (AUC of the flood score) agrees: {f2(au_h.auc.min())}–{f2(au_h.auc.max())}.
-- **Layers tested separately (Phase 4b, post-hoc; section 4b).** Neither layer does better than ordinary settled land.
-  Fluvial ({FLU.definition}, {MAIN_BUFFER} m): {int(FLU.hits)} of {int(FLU.n)} held-out places, settled land flagged
-  {pct(FLU.settled_share, 0)}, **lift {lift_iv(FLU)}**. Pluvial ({PLU.definition}): **lift {lift_iv(PLU)}**. Height above
-  drainage with no cut-off gives AUC {f2(hand_auc.auc)} ({iv(hand_auc.auc_lo, hand_auc.auc_hi)}). An earlier version of this
-  document said the fluvial layer "separates hits from misses". **That does not hold.** It was a comparison among event
-  places only, and a hit is defined by flood v2, which is built partly from the fluvial layer. The test is weak: at this
-  setting the smallest lift it could detect is {f2(FLU.min_detectable_lift)} (largest possible {f2(FLU.max_possible_lift)}).
-  So this is **no evidence of skill**, not evidence that skill is absent.
-- **Misses.** All {len(gw)} Gwagwalada rows are hits {'in every central and high variant' if gw_all else 'in the headline variant'},
-  and all {len(street)} street-precision rows are hits. The misses are city-district and estate floods whose reported
-  causes are blocked drains, culverts and building on waterways. These are processes the terrain-based map does not represent.
+- **Event log.** {n_read} rows read from {pubs.size} publishers and agency statements; after the Phase 4c clean-up
+  (rules R1–R8, section 1) **{n_kept} rows in {ev.event_id.nunique()} events** ({years[0]}–{years[-1]}).
+  {len(rej)} further items were read and rejected; {len(na)} pages refused automated access (HTTP 403/404) and were
+  **not** used. **Tested (held out, not ward-level): {int(H.n_rows)} rows from {int(H.n_events)} events**; one event
+  gives {n_largest} of the rows.
+- **Headline, event level** (flood score v2 central, {MB}, places used in tuning left out, each event weight 1,
+  n = {int(H.n_events)} events): hit rate **{hit_iv(H)}**; share of settled land flagged by the same rule
+  **{pct(H.settled_share, 0)}**; **lift {lift_iv(H)}**. Row level ({int(HR.n_rows)} rows from {int(HR.n_events)} events): lift
+  {lift_iv(HR)}. As first published (Phase 4: {int(pub.n_rows)} rows from {int(pub.n_events)} events, 250 m for all
+  rows, row bootstrap): lift {f2(pub.lift)} ({iv(pub.lift_lo, pub.lift_hi)}).
+- **No evidence of skill beyond the settled baseline.** At event level the lift is above 1 in {int(hr.variants_above_1)}
+  of {int(hr.variants)} variants and its lower 95 % bound is above 1 in {int(hr.variants_lower_bound_above_1)}
+  (rows: {int(hrr.variants_above_1)} and {int(hrr.variants_lower_bound_above_1)} of {int(hrr.variants)}). Without any
+  cut-off, event places are not lower or closer to the zone than population-weighted settled places: AUC
+  {f2(tfa.loc['-HAND at point', 'auc_events'])} for height above drainage and {f2(tfa.loc['-distance to zone', 'auc_events'])}
+  for distance to the zone (0.5 = no difference; figure in section 3). With {int(H.n_events)} events the test is weak:
+  the smallest lift it could detect at the headline setting is {f2(pw_h.loc['flood v2 (Phase 4)', 'min_detectable_lift'])}
+  (largest possible {f2(1 / H.settled_share)}). This is no evidence of skill, not evidence that skill is absent.
+- **Layers tested separately (Phase 4b, post-hoc; section 4b).** Fluvial ({FLU.definition}): lift {lift_iv(FLU)};
+  pluvial: lift {lift_iv(PLU)} (events). The earlier statement that the fluvial layer "separates hits from misses" was
+  withdrawn in Phase 4b: it compared event places only with each other, and a hit is defined by flood v2, which is
+  built partly from the fluvial layer.
+- **Misses.** {len(mh)} held-out rows are misses. Their cause cannot be determined from the reports:
+  {n_nocause} give no cause beyond rain, {n_drain} mention drainage and {n_river} mention a river or waterway (one says
+  "overflowing riverbanks"). All {len(mh)} are imprecisely geocoded: {gt.get('district or estate centre', 0)} to a district or
+  estate centre and {gt.get('village school / clinic proxy', 0)} to a village's school or clinic. The pattern points to
+  geocoding precision, not to a flood type (section 5).
+- **Street-level rows are not a finding.** {int(st.hits)} of {int(st.n_rows)} street rows ({int(st.n_events)} events) are
+  hits at 100 m, where {pct(st.settled_share, 0)} of settled land would be; by chance alone that happens with
+  probability {st.p_all_hit_by_chance:.3f}. It is one of {n_subgroups} post-hoc subgroups (by precision, geocode type and
+  council), uncorrected, from {int(st.n_events)} events. The Phase 4 version (6 of 6 at 250 m, settled share 69 %) had
+  a chance probability of 0.69⁶ ≈ {pub_street_p:.2f}.
 - **Kutunku.** The high exposure is **real in kind, probably overstated in size**: see section 6.
 
 ## 1. Event log
 
-`data/processed/flood_events.csv` (one row per place per event), `flood_events_rejected.csv`,
-`flood_sources_not_accessible.csv`; built by `src/s32_flood_events.py`. Every row was read on the source page (accessed
-14 Dec 2026). Quotes are verbatim and under 15 words. Deaths and displacement are as stated in the source (blank = not stated).
+`data/processed/flood_events.csv` (one row per place per event, with `status`, `cleanup_rule`, `merged_into`),
+`flood_events_rejected.csv`, `flood_sources_not_accessible.csv`; built by `src/s32_flood_events.py`. Every row was read
+on the source page (accessed 14 Dec 2026; the two pages behind rules R6 and R7 were read again on 16 Dec 2026). Quotes
+are verbatim and under 15 words, and name no victim (checked by a test). Deaths and displacement are as stated in the
+source (blank = not stated).
 
 **Search.** Web searches for FCT flood reports 2010–2026 in Nigerian news outlets (including Premium Times, Punch,
 Daily Trust, Vanguard, Channels, TheCable), FEMA / NEMA statements and ReliefWeb. The FCT Flood Guide (Phase 1b) is a
@@ -229,14 +306,25 @@ URL and access date is listed in `docs/sources.md` (section 15).
 **Coverage is uneven.** Kept events come from {', '.join(years)}. No accessible, dated, geocodable report was found for
 2010–2013 or 2015–2016, and many 2024–2026 reports (Sahara Reporters, The Guardian, TheCable, Leadership, AllAfrica
 copies) refused access. Reports concentrate on AMAC estates and city districts, where news outlets are, so the log
-over-represents urban, drainage-driven flooding and under-represents rural river flooding.
+over-represents city districts and estates and under-represents rural places.
+
+**Event assignment and clean-up rules (Phase 4c).** Every row keeps its original `row_id`; rows removed by a rule stay
+in the CSV with their status. R6–R8 record how existing assignments were made; the rows tagged R6 / R7 were checked
+against the source text again.
+
+{md(t_rules)}
+
+Rows merged or removed:
+{md(t_clean)}
 
 **Geocoding** (method and note recorded per row): OSM named features (HOT Raw Data API snapshot, `src/s31_osm_named.py`,
 ODbL); GRID3 school and health-facility points named after the community (centroid after dropping points > 1 km from
 the median; a village proxy); a point on a named OSM street nearest the named district; the Phase 1b Trademore pin; the
 midpoint of two OSM points for a bridge "linking A and B". **Precision classes:** exact point / street / neighbourhood /
 ward. No report gave an exact point. Ward-level rows (a district or town named without a smaller place) stay in the
-log but are **not tested**.
+log but are **not tested**. District-only rows are classed by name (R4), so some districts tested at neighbourhood
+precision are larger than some ward-level ones (OSM polygons: Katampe 9.8 km², Wuse 7.1 km²); section 4 breaks the
+results down by how each place was geocoded.
 
 **Hold-out.** A row is flagged `used_in_tuning` if it is geocoded to one of the 7 Phase 1b sanity places (Trademore,
 Lugbe, Lokogoma, Galadimawa, Yangoji, Kwali, Jabi) or lies within 1 km of one. Results are given with and without
@@ -251,25 +339,42 @@ them; the headline uses **without**.
 Rejected items:
 {md(t_rej)}
 
-All rows:
+Kept rows:
 {md(t_ev)}
 
 ## 2. Method
 
-`src/s33_validation.py`. Zone = flood score v2 ≥ 0.5 (low / central / high variants, 100 m). An exact point is a hit
-if its own cell is in the zone; a street or neighbourhood row is a hit if any zone cell lies within the buffer
-({MAIN_BUFFER} m main; 100 m and 500 m variants).
+`src/s33_validation.py`. Zone = flood score v2 ≥ 0.5 (low / central / high variants, 100 m).
 
+- **Hit rule and its real reach.** An exact point is a hit if its own cell is in the zone. Any other row is a hit if
+  any part of a 100 m zone cell lies within the radius of the point (the distance is measured from the point to the
+  cell's square, not to its centre). So with a 250 m radius a zone cell whose **centre is up to
+  {250 + REACH_EXTRA_M:.0f} m away** counts. Phase 4 reported a distance column measured from the centre of the event's
+  own cell, which is why some 250 m hits appeared to lie 283–316 m from the zone. Measured from the point, the farthest
+  250 m hit is {r250.max_edge_m_of_hits:.0f} m from a zone cell's edge and {r250.max_centre_m_of_hits:.0f} m from its centre.
+  The settled baseline uses the same rule, so the lift is not biased by this; the reach is just wider than the radius
+  suggests.
+- **Radii.** Main: {int(MAIN_RADIUS['neighbourhood'])} m for neighbourhood rows and {int(MAIN_RADIUS['street'])} m for
+  street rows (a street row is located to within about 100 m). Variants: 100, 250 and 500 m for every row.
+- **Units.** *Events* (primary): each event has weight 1, shared equally among its tested places, so the event with
+  {n_largest} places counts as much as an event with one. *All rows*: each place in each event counts 1. *Unique
+  places*: one row per geocoded point.
 - **Settled share**: the share of settled 100 m cells in the FCT (GHSL settled mask) whose centre would count as a hit
-  under the same rule and the same precision mix. **Lift = hit rate ÷ settled share**.
+  under the same rule, with the same weights and radius mix. **Lift = hit rate ÷ settled share**.
 - **Random baseline**: {N_RANDOM:,} random points on settled land, drawn in proportion to population (GHS-POP and WorldPop
   separately), each placed uniformly inside its cell, tested with the same rule.
-- **Intervals**: bootstrap over event rows ({N_BOOT:,} resamples; for a 0/1 outcome this is a binomial draw), and over the
-  random points for the baseline.
-- **Variants**: 3 flood variants × 3 buffers × all rows / unique places (one row per geocoded point) × with / without
-  tuning places. **Robust** = lift > 1 in every variant.
-- **Supplement without a threshold**: AUC of the flood score (maximum within 0, 100 or 250 m) at the event places
-  against the population-weighted random points (0.5 = no better than random).
+- **Intervals**: Wilson 95 % intervals for hit rates (never zero-width, also at 100 %), with n = number of events for
+  the event unit and n = rows otherwise. An event's hit share lies between 0 and 1, so its variance is at most
+  p(1 − p) and the binomial interval over events is conservative. Lift intervals = hit-rate bounds ÷ settled share.
+  For comparison, an **event-cluster percentile bootstrap** ({N_BOOT:,} resamples of events) is also shown. With
+  {int(H.n_events)} clusters a percentile bootstrap is unstable (few distinct resamples, intervals too narrow), so it is
+  not used for conclusions.
+- **Variants**: 3 flood variants × 4 radii × 3 units × with / without tuning places.
+- **Supplements without a threshold**: AUC of the flood score (maximum within 0, 100 or 250 m), of height above
+  drainage (HAND) and of distance to the zone, at the event places against the population-weighted random points
+  (0.5 = no difference), event-weighted with an event bootstrap.
+- **Sensitivity (not the headline)**: places named by a bridge, culvert or river crossing snapped to the nearest OSM
+  bridge (or OSM road / mapped stream crossing) within {SNAP_MAX_M:.0f} m.
 
 ## 3. Results
 
@@ -277,128 +382,144 @@ if its own cell is in the zone; a street or neighbourhood row is a hit if any zo
 
 ![hit rate vs baselines](../figures/phase4/hit_rate_vs_baselines.png)
 
-### Robustness
+### Robustness (without tuning places)
 {md(t_rb)}
 
 **Why the test cannot separate places.** The zone is a fine network along every valley and run-off path, so
-{pct(H.settled_share, 0)} of settled land has a zone cell within {MAIN_BUFFER} m (and
-{pct(row('without tuning', b=500).settled_share, 0)} within 500 m in the central variant). A test that almost every place
-passes cannot show skill. At 100 m the event hit rate is close to the settled share in the central variant
-({pct(row('without tuning', b=100).hit_rate, 0)} vs {pct(row('without tuning', b=100).settled_share, 0)}). Lift is above 1
-mainly in the low variant ({f2(row('without tuning', v='low', b=100).lift)} at 100 m), but its interval includes 1.
+{pct(row(b='250').settled_share, 0)} of settled land has a zone cell within 250 m (and
+{pct(row(b='500').settled_share, 0)} within 500 m in the central variant). A test that almost every place passes cannot
+show skill. Even a perfect hit rate would give a lift of at most {f2(1 / H.settled_share)} at the headline setting.
 
-### Threshold-free check (without tuning places, GHS-POP-weighted random points)
+### Threshold-free checks (without tuning places, GHS-POP-weighted random points)
 {md(t_auc)}
 
-### All variants
+Height above drainage and distance to the zone, with no cut-off (`threshold_free_*.csv`):
+{md(t_tf)}
+
+![threshold-free](../figures/phase4/threshold_free.png)
+
+### Real reach of the radius (`reach.csv`)
+{md(t_reach)}
+
+### Sensitivity: places named by a crossing snapped to it (`snap_sensitivity.csv`, `snap_rows.csv`)
+{md(t_snap)}
+
+{len(sd)} held-out rows are named by a bridge, culvert or river crossing; {int((~sd.hit_as_geocoded & sd.hit_snapped).sum())}
+of them changes from miss to hit when snapped. The event-level lift moves from {f2(sn_e.loc['as geocoded', 'lift'])} to
+{f2(sn_e.loc['snapped to crossing', 'lift'])}; the conclusion does not change. Snapping picks the nearest bridge, which
+may not be the one reported (distances in `snap_rows.csv`).
+
+### All variants (without tuning places)
 {md(t_all)}
 
-## 4. Breakdowns (central, {MAIN_BUFFER} m)
+## 4. Breakdowns (central, {MB}, held-out rows; Wilson intervals over rows)
+
+These are post-hoc subgroups with small n; none is a finding. `P(all hit by chance)` = settled share^n, shown where
+every row is a hit.
 
 ### By council
 {md(t_bc)}
+
+All {len(gw)} held-out Gwagwalada rows (from {gw.event_id.nunique()} events) are hits.
 
 ### By precision class
 {md(t_bp)}
 
 ![hit rate by precision](../figures/phase4/hit_rate_by_precision.png)
 
-### By layer (held-out rows: which 30 m layer lies within the buffer)
+At 250 m (the Phase 4 rule) {st250_hits} of {len(st250)} street rows are hits; Phase 4 reported 6 of 6 (settled share
+69 %, chance probability ≈ {pub_street_p:.2f}). Neither version is a finding.
+
+### By how the place was geocoded
+{md(t_bg)}
+
+### By layer (held-out rows: which 30 m layer lies within the radius)
 {md(t_bl)}
 
-Here a layer counts as present if any one of its 30 m cells lies within {MAIN_BUFFER} m. On that rule the pluvial layer
-is present at every tested place. The fluvial layer is present at {hit_flu} of the {int(held[hcol].sum())} held-out hits
-and at {miss_flu} of the {len(m_held)} misses. **This does not show that the fluvial layer has skill.** A hit means a
-flood v2 zone lies within the buffer, and flood v2 is built partly from the fluvial layer. So the fluvial layer is
-expected to sit near hits, and the table compares event places only with each other, never with ordinary settled land.
-Section 4b makes that comparison. The Aqueduct river-flood layer (100-year, reference only) reaches
-{int(held.layer_aqueduct_rp100.sum())} held-out rows.
+Here a layer counts as present if any one of its 30 m cells lies within the radius. On that rule the pluvial layer
+is present at almost every tested place. The fluvial layer is present at {hit_flu} of the {int(held[hcol].sum())} held-out
+hits and at {miss_flu} of the {int((~held[hcol]).sum())} misses. **This does not show that the fluvial layer has skill.**
+A hit means a flood v2 zone lies within the radius, and flood v2 is built partly from the fluvial layer, so the table
+compares event places only with each other, never with ordinary settled land. Section 4b makes that comparison.
 
 ![events map](../figures/phase4/events_hit_miss_map.png)
 
 ## 4b. Fluvial and pluvial layers tested separately (post-hoc)
 
 `src/s40_validation_layers.py`; `layers_summary.csv`, `layers_auc.csv`, `class_hit_rates.csv`, `power.csv`,
-`event_classes.csv`, `layers_fluvial_verdict.csv`; tests in `tests/test_phase4b.py`.
+`event_classes.csv`, `layers_fluvial_verdict.csv`; tests in `tests/test_phase4b.py` and `tests/test_phase4c.py`.
 
-**Everything in this section is post-hoc.** It was decided after the Phase 4 results were seen, and it does not change
-the Phase 4 headline. Flood v2 is only read here, not changed. The pass rule below was written with the analysis code
-and was not committed before the results existed, so treat it as post-hoc too.
+**Everything in this section is post-hoc.** It was decided after the Phase 4 results were seen. Flood v2 is only
+read here, not changed. The pass rule below was written with the analysis code and was not committed before the
+results existed, so it is post-hoc too. Phase 4c re-ran it on the cleaned log, at event level.
 
 **Method.** The two layers are taken from the frozen 30 m zones, without the Aqueduct overlay. The fluvial layer is
 FABDEM height above drainage (HAND) at or below 2 / 5 / 10 m. The pluvial layer is the top 5 / 10 / 20 % of FCT land by
 wetness index (TWI), plus any depression at least 0.5 m deep. A 100 m cell is in a layer's zone if at least half of its
-30 m cells are, the same rule flood v2 uses. The held-out places, buffers (0 / 100 / 250 m), settled baseline and
-bootstrap are the same as in Phase 4. **Power:** an exact one-sided binomial test (α = 0.025, power 0.8) gives the
-smallest lift each setting could detect. When a layer flags most settled land, even a perfect hit rate gives only a
-small lift (largest possible lift = 1 / settled share).
+30 m cells are, the same rule flood v2 uses. Held-out places, radii, units and intervals as in section 2. **Power**
+(`power.csv`, n = number of events): an exact one-sided binomial test (α = 0.025, power 0.8) gives the smallest lift
+each setting could detect. When a layer flags most settled land, even a perfect hit rate gives only a small lift
+(largest possible lift = 1 / settled share).
 
-### Headline setting (central, {MAIN_BUFFER} m, held-out rows)
+### Headline setting (central, {MB}, held-out)
 {md(t4b_head)}
 
-With each place counted once ({int(FLU_u.n)} unique places), the fluvial lift is {lift_iv(FLU_u)}.
-
-### All cut-offs and buffers
+### All cut-offs and radii (event level)
 {md(t4b_grid)}
 
 The lower 95 % bound is above 1 in {n_lo_above_1} of the {n_layer_rows} layer settings.
 
-### Threshold-free check (no cut-off; maximum within the radius; held-out rows)
+### Threshold-free check (no cut-off; maximum within the radius; event level)
 {md(t4b_auc)}
 
 No AUC against the GHS-POP-weighted baseline, for any layer or score, has a lower bound above 0.5 (highest lower
 bound {f2(auc_lo_max)}).
 
-### By reported flood type (central, {MAIN_BUFFER} m)
-Each row of the event log was hand-coded from the report text as **river / valley** ({ccount.get('river/valley', 0)} rows) or
-**urban drainage / flash** ({ccount.get('urban drainage/flash', 0)} rows), with {ccount.get('not stated', 0)} rows **not stated**.
-`event_classes.csv` gives the deciding text, where it comes from, and whether the report gives mixed signals. A test
-checks that each deciding text appears word for word in the text it cites. Rainfall words alone decide only when the
-report gives nothing else.
+### By reported flood type (central, {MB}; post-hoc)
+Each kept row was hand-coded from the report text (Phase 4c rules, `src/s40_validation_layers.py`):
+**river / valley** {ccount.get('river/valley', 0)} rows, **urban drainage** {ccount.get('urban drainage', 0)},
+**mixed** (the report names both a river / waterway process and a drainage process) {ccount.get('mixed', 0)},
+**not stated** {ccount.get('not stated', 0)}. Rain alone is a trigger, not a type, so rain-only rows are *not stated*
+(rule C3: {rcount.get('C3', 0)} rows). A flood at a bridge, culvert or river crossing is river / valley, or mixed if
+the row's own cause names drainage (rule C4: {rcount.get('C4', 0)} rows); a road underpass is not a crossing.
+`event_classes.csv` lists the class, rule, deciding text and its source for each row, for checking by hand; a test
+checks that each deciding text appears word for word in the text it cites.
 
 {md(t4b_cls)}
 
-The fluvial layer catches river / valley rows at about the same rate as drainage rows
-({int(cflu.loc['river/valley', 'hits'])} of {int(cheld['river/valley'])} against {int(cflu.loc['urban drainage/flash', 'hits'])} of
-{int(cheld['urban drainage/flash'])}). Neither rate is above the share of settled land the layer flags. The pluvial layer
-catches {int(pflu.loc['river/valley', 'hits'])} of {int(cheld['river/valley'])} river / valley rows (lift
-{f2(pflu.loc['river/valley', 'lift'])}). Its Wilson interval ({iv(pflu.loc['river/valley', 'hit_lo'], pflu.loc['river/valley', 'hit_hi'], lambda x: pct(x, 0))})
-includes the settled share ({pct(pflu.loc['river/valley', 'settled_share'], 0)}), and this split was not planned in
-advance, so it is not a finding. With {int(cheld['river/valley'])} river / valley rows the test can only rule out very
-large effects.
+With {int(cflu.loc['river/valley', 'n_events']) if 'river/valley' in cflu.index else 0} river / valley events among the
+held-out rows, no comparison between classes here can be more than descriptive.
 
 ### Fluvial pass rule
 {md(t4b_ver)}
 
-**Verdict: the fluvial layer fails.** Measured against ordinary settled land, it gives no evidence that it marks where
-floods are reported. That includes river and valley floods. No pass rule was set for the pluvial layer. It does no
-better: its lower bound is not above 1 in any setting, and at the widest cut-off it flags so much settled land
-(largest possible lift {f2(lrow('pluvial', 'high').max_possible_lift)}) that it could not show skill even if it had some.
+**Verdict: the fluvial layer fails**, at event level and at row level. Measured against ordinary settled land, it
+gives no evidence that it marks where floods are reported. No pass rule was set for the pluvial layer; its lower bound
+is not above 1 in any setting, and at the widest cut-off it flags so much settled land (largest possible lift
+{f2(lrow('pluvial', 'high').max_possible_lift)}) that it could not show skill even if it had some.
 
-## 5. Misses
+## 5. Misses (all, with tuning places marked)
 
 {md(t_ms)}
 
-Likely reasons are assigned from each row's own evidence: the reported cause, how it was geocoded and the distance to
-the nearest zone cell (`misses.csv`). Three patterns:
-
-- **Drainage and construction.** Most misses are in AMAC estates and districts (Lokogoma, Utako, Wuye, Gudu, Guzape,
-  Damangaza). The reports blame blocked or undersized drains, culverts and building on waterways. These are local
-  pluvial floods that a 30 m terrain model does not see.
-- **Geocoding.** Districts are geocoded to their centre point. Lokogoma is geocoded to Basic Estate (the Phase 1b point;
-  flood score 0.03), but the flooded estates lie along the stream. Villages are geocoded to their school or clinic, often
-  on higher ground than the stream bank.
-- **Near misses.** {int(ms.hit_at_500m.sum())} of {len(ms)} misses have a zone cell within 500 m (`hit_at_500m`); the nearest zone
-  cell is {ms.dist_zone_m.min():.0f}–{ms.dist_zone_m.max():.0f} m away.
+**What can be said about the misses.** Of the {len(mh)} held-out misses, {n_nocause} reports give no cause beyond rain,
+{n_drain} mention drainage and {n_river} mention a river or waterway. So **the cause of the misses cannot be determined
+from the reports.** What the misses share is how they were geocoded: {gt.get('district or estate centre', 0)} are district
+or estate centres and {gt.get('village school / clinic proxy', 0)} are a village's school or clinic, which locate the
+flooded spot only to within several hundred metres. Every held-out row geocoded to a street, bridge or named spot is a
+hit (`by_geocode_type.csv`). The pattern points to geocoding precision; it does not show which flood process the map
+misses. {int(mh.hit_at_500m.sum())} of {len(mh)} held-out misses have a zone cell within 500 m.
 
 ## 6. Kutunku check (Gwagwalada town)
+
 
 `src/s34_kutunku.py`; `kutunku_check.csv`, `kutunku_scenes.csv`, `kutunku_events.csv`.
 
 ![Kutunku](../figures/phase4/kutunku_check.jpg)
 
 - **Exposure figure under test (Phase 3):** {pct(kp.loc[ghs, 'flood_share_central'], 0)} (GHS-POP) /
-  {pct(kp.loc[wp, 'flood_share_central'], 0)} (WorldPop) of the ward's people are in flood zones. Here
+  {pct(kp.loc[wp, 'flood_share_central'], 0)} (WorldPop) of the ward's people are in flood zones in the central variant;
+  {pct(kp.loc[ghs, 'flood_share_low'], 0)} / {pct(kp.loc[wp, 'flood_share_low'], 0)} in the low variant. Here
   {pct(kc['share of settled cells in flood zone (central)'], 0)} of its settled cells are in the zone (low
   {pct(kc['share of settled cells in flood zone (low)'], 0)}, high {pct(kc['share of settled cells in flood zone (high)'], 0)}).
 - **Terrain.** The ward is bounded on the south and west by a river bend, and three tributary valleys run
@@ -413,7 +534,8 @@ the nearest zone cell (`misses.csv`). Three patterns:
   the built-up valleys on that date (late October, after the main floods).
 - **Reports.** {len(ke)} logged rows lie in or within 2 km of the ward: the July 2020 Gwagwalada floods (Angwan Dodo,
   Dagiri by the river bank, the Gwagwalada bridge, the town) and one person missing in a flooded culvert in
-  Gwagwalada town on 9 Sep 2026. All testable ones are hits.
+  Gwagwalada town on 9 Sep 2026. All testable ones are hits; given how much land the zone flags (section 3), that
+  is not evidence on its own.
 
 **Verdict: real in kind, probably overstated in size.** Kutunku really is a densely built river-bend and valley-floor
 ward with recurring reported floods, so its high *ranking* looks right. The {pct(kp.loc[ghs, 'flood_share_central'], 0)}–{pct(kp.loc[wp, 'flood_share_central'], 0)} share depends on zone bands
@@ -424,18 +546,16 @@ ward's share as an upper-range estimate. Use the low variant ({pct(kp.loc[ghs, '
 
 ## 7. What this means for the project
 
-- The flood map marks **flood-prone terrain**: valley floors, river banks and depressions. The reported events it
-  catches include river-side villages and towns (Gwagwalada, Zuba, Giri, Dagiri, Yaba, Abattoir). But it catches them no
-  more often than it catches ordinary settled places, and this holds for the fluvial layer alone and for river / valley
-  events alone (section 4b). So the map is a description of terrain. It has not been shown to predict floods.
-- It does **not** predict **drainage-driven** flooding in planned districts and estates. That is most of what Abuja
-  news reports, and it is caused by blocked or undersized drains and by building on waterways.
+- The flood map marks **{flood_caveat()}**. It is a description of terrain (valley floors, river banks and
+  depressions); the event test gives no evidence that it identifies where floods are reported, for the fluvial layer
+  alone or for river / valley events alone (section 4b).
+- The test cannot say which flood processes the map misses: most reports state no cause, and the misses are the
+  imprecisely geocoded places (section 5).
 - Exposure numbers from Phases 2–3 should be read as *living on flood-prone terrain*, not as *where floods are
-  reported*. They should not be described as validated: the event test gives no evidence of skill beyond the settled
-  baseline (lift {f2(H.lift)}, interval {iv(H.lift_lo, H.lift_hi)}).
-- The sample is small (n = {int(H.n)} held-out rows) and geocoded mostly to neighbourhood level, so the test has little
-  power: the 95 % interval on the headline lift spans {f2(H.lift_lo)}–{f2(H.lift_hi)}. Exact-point event data (for example FEMA incident coordinates, if
-  released) would allow a sharper test.
+  reported*, and should not be described as validated.
+- The test has little power: {int(H.n_events)} events, mostly geocoded to neighbourhood level, and a zone that flags
+  {pct(H.settled_share, 0)} of settled land at the headline setting. Event data with exact points (for example FEMA
+  incident coordinates, if released) would allow a sharper test.
 
 ## Frozen flood layer (Phase 3b)
 
@@ -450,18 +570,21 @@ The flood v2 layer validated here is **frozen**: Phase 3b and later revisions re
 | file | content |
 |---|---|
 | `data/processed/flood_v2_sha256.csv` | SHA-256 of the frozen flood v2 files |
-| `data/processed/flood_events.csv` | event log, one row per place per event |
+| `data/processed/flood_events.csv` | event log, one row per place per event; `status` / `cleanup_rule` (Phase 4c); snapped coordinates |
 | `data/processed/flood_events_rejected.csv` | items read and not kept, with reason |
 | `data/processed/flood_sources_not_accessible.csv` | pages that refused access (not used) |
-| `validation/event_hits.csv` | per row: hit flags (3 variants × 3 buffers), layer flags, distance, score, HAND |
-| `validation/validation_summary.csv` | hit rate, settled share, lift, random baselines, 95 % intervals, all variants |
-| `validation/robustness.csv`, `validation/score_auc.csv` | robustness counts; threshold-free AUC check |
-| `validation/by_council.csv`, `by_precision.csv`, `by_layer.csv`, `misses.csv`, `ward_rows_not_tested.csv` | breakdowns |
+| `validation/event_hits.csv` | per kept row: hit flags (3 variants × 4 radii), layer flags, distances, score, HAND, geocode type |
+| `validation/validation_summary.csv` | hit rate, settled share, lift, Wilson and event-bootstrap intervals, random baselines, all variants and units |
+| `validation/phase4_as_published.csv` | the Phase 4 headline as first published, for reference |
+| `validation/robustness.csv`, `validation/score_auc.csv` | robustness counts; threshold-free AUC of the flood score |
+| `validation/threshold_free_*.csv`, `validation/reach.csv` | HAND and distance to zone vs controls; real reach of the radius |
+| `validation/snap_sensitivity.csv`, `validation/snap_rows.csv` | sensitivity with crossings snapped |
+| `validation/by_council.csv`, `by_precision.csv`, `by_geocode_type.csv`, `by_layer.csv`, `misses.csv`, `ward_rows_not_tested.csv` | breakdowns |
 | `validation/kutunku_*.csv` | Kutunku check |
-| `validation/layers_summary.csv`, `layers_auc.csv`, `power.csv` | Phase 4b: fluvial / pluvial hit rate, lift, AUC, detectable lift |
-| `validation/event_classes.csv`, `class_hit_rates.csv` | Phase 4b: hand-coded flood type per row; hit rates by type |
+| `validation/layers_summary.csv`, `layers_auc.csv`, `power.csv` | Phase 4b: fluvial / pluvial hit rate, lift, AUC, detectable lift (n = events) |
+| `validation/event_classes.csv`, `class_hit_rates.csv` | Phase 4b/4c: hand-coded flood type per row (class, rule, deciding text); hit rates by type |
 | `validation/layers_fluvial_verdict.csv` | Phase 4b: fluvial pass rule |
-| `figures/phase4/*.png` | the four figures above |
+| `figures/phase4/*.png` | the figures above |
 """
     (DOCS / "04_validation.md").write_text(T, encoding="utf-8")
     print("wrote docs/04_validation.md", len(T))
