@@ -108,6 +108,16 @@ Headline: flood score v2 central, zone within 250 m, places used in tuning (Phas
 ```
 The flood v2 layer is frozen: Phase 3b reads it and does not change it (`data/processed/flood_v2_sha256.csv`).
 
+## Reproduce Phase 4b (post-hoc: fluvial and pluvial layers validated separately)
+```bash
+.venv/Scripts/python -m src.s40_validation_layers # layer hit rates / lift / power / AUC, hand-coded flood type per event row
+.venv/Scripts/python -m src.s36_validation_doc    # docs/04_validation.md section 4b and revised summary
+.venv/Scripts/python -m pytest -q tests/test_phase4b.py
+```
+Decided after the Phase 4 results were seen, so every result is post-hoc; the Phase 4 headline is unchanged. Result:
+neither layer does better than ordinary settled land (fluvial HAND <= 5 m, 250 m: lift 0.96, 95 % interval 0.66–1.26),
+so the earlier note that the fluvial layer "separates hits from misses" is withdrawn (docs/04_validation.md, 4b).
+
 ## Licences
 - **All flood-derived outputs inherit FABDEM's CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike): every flood
   column in `data/processed/` (including ward rows and the road section table), every figure showing flood zones or

@@ -16,11 +16,17 @@
   4, but only where every place, event or not, counts as a hit (high 250 m, high 500 m: hit rate 100 %, interval
   of zero width, lift 1.00–1.06); in every other variant the interval includes 1. Reported flood places are **not** distinguishable
   from an ordinary settled place by this test. The threshold-free check (AUC of the flood score) agrees: 0.47–0.58.
-- **What holds up.** The **fluvial** (valley / stream) layer separates hits from misses: it lies within the buffer of
-  15 of the 19 held-out hits and of 0 of the 11 held-out misses. All 6 Gwagwalada rows are hits
-  in the headline variant, and all 6 street-precision rows are hits. The misses
-  are city-district and estate floods whose reported causes are blocked drains, culverts and building on waterways:
-  processes the terrain-based map does not represent.
+- **Layers tested separately (Phase 4b, post-hoc; section 4b).** Neither layer does better than ordinary settled land.
+  Fluvial (HAND <= 5 m, 250 m): 16 of 30 held-out places, settled land flagged
+  55 %, **lift 0.96 (0.66–1.26)**. Pluvial (TWI top 10 % or sink >= 0.5 m): **lift 1.23 (0.87–1.59)**. Height above
+  drainage with no cut-off gives AUC 0.47 (0.36–0.59). An earlier version of this
+  document said the fluvial layer "separates hits from misses". **That does not hold.** It was a comparison among event
+  places only, and a hit is defined by flood v2, which is built partly from the fluvial layer. The test is weak: at this
+  setting the smallest lift it could detect is 1.46 (largest possible 1.81).
+  So this is **no evidence of skill**, not evidence that skill is absent.
+- **Misses.** All 6 Gwagwalada rows are hits in the headline variant,
+  and all 6 street-precision rows are hits. The misses are city-district and estate floods whose reported
+  causes are blocked drains, culverts and building on waterways. These are processes the terrain-based map does not represent.
 - **Kutunku.** The high exposure is **real in kind, probably overstated in size**: see section 6.
 
 ## 1. Event log
@@ -279,11 +285,113 @@ mainly in the low variant (1.17 at 100 m), but its interval includes 1.
 | neither | 0.0 | 0.0 |
 | pluvial only | 4.0 | 11.0 |
 
-The pluvial layer lies within 250 m of every tested place, so it cannot discriminate. The fluvial layer does:
-it is present at 15 of the 19 held-out hits and at 0 of the 11 misses. The
-Aqueduct river-flood layer (100-year, reference only) reaches 3 held-out rows.
+Here a layer counts as present if any one of its 30 m cells lies within 250 m. On that rule the pluvial layer
+is present at every tested place. The fluvial layer is present at 15 of the 19 held-out hits
+and at 0 of the 11 misses. **This does not show that the fluvial layer has skill.** A hit means a
+flood v2 zone lies within the buffer, and flood v2 is built partly from the fluvial layer. So the fluvial layer is
+expected to sit near hits, and the table compares event places only with each other, never with ordinary settled land.
+Section 4b makes that comparison. The Aqueduct river-flood layer (100-year, reference only) reaches
+3 held-out rows.
 
 ![events map](../figures/phase4/events_hit_miss_map.png)
+
+## 4b. Fluvial and pluvial layers tested separately (post-hoc)
+
+`src/s40_validation_layers.py`; `layers_summary.csv`, `layers_auc.csv`, `class_hit_rates.csv`, `power.csv`,
+`event_classes.csv`, `layers_fluvial_verdict.csv`; tests in `tests/test_phase4b.py`.
+
+**Everything in this section is post-hoc.** It was decided after the Phase 4 results were seen, and it does not change
+the Phase 4 headline. Flood v2 is only read here, not changed. The pass rule below was written with the analysis code
+and was not committed before the results existed, so treat it as post-hoc too.
+
+**Method.** The two layers are taken from the frozen 30 m zones, without the Aqueduct overlay. The fluvial layer is
+FABDEM height above drainage (HAND) at or below 2 / 5 / 10 m. The pluvial layer is the top 5 / 10 / 20 % of FCT land by
+wetness index (TWI), plus any depression at least 0.5 m deep. A 100 m cell is in a layer's zone if at least half of its
+30 m cells are, the same rule flood v2 uses. The held-out places, buffers (0 / 100 / 250 m), settled baseline and
+bootstrap are the same as in Phase 4. **Power:** an exact one-sided binomial test (α = 0.025, power 0.8) gives the
+smallest lift each setting could detect. When a layer flags most settled land, even a perfect hit rate gives only a
+small lift (largest possible lift = 1 / settled share).
+
+### Headline setting (central, 250 m, held-out rows)
+| layer | definition | n | hits | hit rate (95 %) | settled land flagged | lift (95 %) | max possible lift | smallest detectable lift |
+|---|---|---|---|---|---|---|---|---|
+| fluvial | HAND <= 5 m | 30 | 16 | 53 % (37 %–70 %) | 55 % | 0.96 (0.66–1.26) | 1.81 | 1.46 |
+| pluvial | TWI top 10 % or sink >= 0.5 m | 30 | 17 | 57 % (40 %–73 %) | 46 % | 1.23 (0.87–1.59) | 2.17 | 1.56 |
+| flood v2 (Phase 4) | central | 30 | 19 | 63 % (47 %–80 %) | 69 % | 0.92 (0.68–1.16) | 1.45 | 1.30 |
+
+With each place counted once (27 unique places), the fluvial lift is 1.00 (0.67–1.34).
+
+### All cut-offs and buffers
+| layer | variant | definition | lift, 0 m (95 %) | lift, 100 m (95 %) | lift, 250 m (95 %) |
+|---|---|---|---|---|---|
+| fluvial | low | HAND <= 2 m | 0.50 (0.00–1.51) | 1.04 (0.44–1.78) | 0.99 (0.61–1.37) |
+| fluvial | central | HAND <= 5 m | 0.88 (0.22–1.77) | 0.99 (0.50–1.49) | 0.96 (0.66–1.26) |
+| fluvial | high | HAND <= 10 m | 1.12 (0.61–1.63) | 0.82 (0.50–1.14) | 0.96 (0.73–1.19) |
+| pluvial | low | TWI top 5 % or sink >= 0.5 m | 5.40 (0.00–16.21) | 1.38 (0.00–3.45) | 1.58 (0.68–2.70) |
+| pluvial | central | TWI top 10 % or sink >= 0.5 m | 1.04 (0.00–3.11) | 0.35 (0.00–0.87) | 1.23 (0.87–1.59) |
+| pluvial | high | TWI top 20 % or sink >= 0.5 m | 1.02 (0.25–2.04) | 0.87 (0.56–1.18) | 1.07 (0.96–1.15) |
+| flood v2 (Phase 4) | low | low | 1.55 (0.39–3.09) | 1.17 (0.52–1.83) | 0.97 (0.62–1.32) |
+| flood v2 (Phase 4) | central | central | 1.08 (0.36–1.98) | 0.94 (0.55–1.34) | 0.92 (0.68–1.16) |
+| flood v2 (Phase 4) | high | high | 1.22 (0.81–1.63) | 1.04 (0.81–1.22) | 1.06 (1.06–1.06) |
+
+The lower 95 % bound is above 1 in 0 of the 18 layer settings.
+
+### Threshold-free check (no cut-off; maximum within the radius; held-out rows)
+| layer | measure | max within (m) | AUC vs GHS-POP-weighted (95 %) | AUC vs area-weighted (95 %) |
+|---|---|---|---|---|
+| fluvial | -HAND (no cut-off) | 0 | 0.46 (0.34–0.57) | 0.46 (0.36–0.58) |
+| fluvial | -HAND (no cut-off) | 100 | 0.45 (0.34–0.57) | 0.46 (0.36–0.57) |
+| fluvial | -HAND (no cut-off) | 250 | 0.47 (0.36–0.59) | 0.48 (0.37–0.58) |
+| pluvial | TWI (no cut-off) | 0 | 0.51 (0.40–0.61) | 0.51 (0.41–0.62) |
+| pluvial | TWI (no cut-off) | 100 | 0.48 (0.39–0.56) | 0.48 (0.40–0.56) |
+| pluvial | TWI (no cut-off) | 250 | 0.50 (0.39–0.61) | 0.49 (0.38–0.59) |
+
+No AUC against the GHS-POP-weighted baseline, for any layer or score, has a lower bound above 0.5 (highest lower
+bound 0.48).
+
+### By reported flood type (central, 250 m)
+Each row of the event log was hand-coded from the report text as **river / valley** (22 rows) or
+**urban drainage / flash** (35 rows), with 4 rows **not stated**.
+`event_classes.csv` gives the deciding text, where it comes from, and whether the report gives mixed signals. A test
+checks that each deciding text appears word for word in the text it cites. Rainfall words alone decide only when the
+report gives nothing else.
+
+| layer | class | n | hits | hit rate (Wilson 95 %) | settled flagged | lift |
+|---|---|---|---|---|---|---|
+| fluvial | river/valley | 11 | 6 | 55 % (28 %–79 %) | 55 % | 0.99 |
+| fluvial | urban drainage/flash | 16 | 8 | 50 % (28 %–72 %) | 55 % | 0.90 |
+| fluvial | not stated | 3 | 2 | 67 % (21 %–94 %) | 55 % | 1.20 |
+| fluvial | all | 30 | 16 | 53 % (36 %–70 %) | 55 % | 0.96 |
+| pluvial | river/valley | 11 | 8 | 73 % (43 %–90 %) | 46 % | 1.58 |
+| pluvial | urban drainage/flash | 16 | 7 | 44 % (23 %–67 %) | 46 % | 0.95 |
+| pluvial | not stated | 3 | 2 | 67 % (21 %–94 %) | 46 % | 1.45 |
+| pluvial | all | 30 | 17 | 57 % (39 %–73 %) | 46 % | 1.23 |
+| flood v2 (Phase 4) | river/valley | 11 | 8 | 73 % (43 %–90 %) | 69 % | 1.05 |
+| flood v2 (Phase 4) | urban drainage/flash | 16 | 9 | 56 % (33 %–77 %) | 69 % | 0.81 |
+| flood v2 (Phase 4) | not stated | 3 | 2 | 67 % (21 %–94 %) | 69 % | 0.97 |
+| flood v2 (Phase 4) | all | 30 | 19 | 63 % (46 %–78 %) | 69 % | 0.92 |
+
+The fluvial layer catches river / valley rows at about the same rate as drainage rows
+(6 of 11 against 8 of
+16). Neither rate is above the share of settled land the layer flags. The pluvial layer
+catches 8 of 11 river / valley rows (lift
+1.58). Its Wilson interval (43 %–90 %)
+includes the settled share (46 %), and this split was not planned in
+advance, so it is not a finding. With 11 river / valley rows the test can only rule out very
+large effects.
+
+### Fluvial pass rule
+| check | passed |
+|---|---|
+| headline lower bound > 1 | no |
+| lift > 1 in all 9 | no |
+| -HAND AUC lower bound > 0.5 | no |
+| PASS (all three) | no |
+
+**Verdict: the fluvial layer fails.** Measured against ordinary settled land, it gives no evidence that it marks where
+floods are reported. That includes river and valley floods. No pass rule was set for the pluvial layer. It does no
+better: its lower bound is not above 1 in any setting, and at the widest cut-off it flags so much settled land
+(largest possible lift 1.15) that it could not show skill even if it had some.
 
 ## 5. Misses
 
@@ -354,8 +462,10 @@ ward's share as an upper-range estimate. Use the low variant (19 % GHS-POP /
 
 ## 7. What this means for the project
 
-- The flood map marks **terrain-driven, valley and river flooding**: the reported events it catches are river-side
-  villages and towns (Gwagwalada, Zuba, Giri, Dagiri, Yaba, Abattoir) and city spots on valley floors.
+- The flood map marks **flood-prone terrain**: valley floors, river banks and depressions. The reported events it
+  catches include river-side villages and towns (Gwagwalada, Zuba, Giri, Dagiri, Yaba, Abattoir). But it catches them no
+  more often than it catches ordinary settled places, and this holds for the fluvial layer alone and for river / valley
+  events alone (section 4b). So the map is a description of terrain. It has not been shown to predict floods.
 - It does **not** predict **drainage-driven** flooding in planned districts and estates. That is most of what Abuja
   news reports, and it is caused by blocked or undersized drains and by building on waterways.
 - Exposure numbers from Phases 2–3 should be read as *living on flood-prone terrain*, not as *where floods are
@@ -396,4 +506,7 @@ The flood v2 layer validated here is **frozen**: Phase 3b and later revisions re
 | `validation/robustness.csv`, `validation/score_auc.csv` | robustness counts; threshold-free AUC check |
 | `validation/by_council.csv`, `by_precision.csv`, `by_layer.csv`, `misses.csv`, `ward_rows_not_tested.csv` | breakdowns |
 | `validation/kutunku_*.csv` | Kutunku check |
+| `validation/layers_summary.csv`, `layers_auc.csv`, `power.csv` | Phase 4b: fluvial / pluvial hit rate, lift, AUC, detectable lift |
+| `validation/event_classes.csv`, `class_hit_rates.csv` | Phase 4b: hand-coded flood type per row; hit rates by type |
+| `validation/layers_fluvial_verdict.csv` | Phase 4b: fluvial pass rule |
 | `figures/phase4/*.png` | the four figures above |

@@ -131,6 +131,51 @@ def main():
     gw_all = all(gw[f"hit_{v}_{b}"].all() for v in ("central", "high") for b in BUFFERS)
     street = t[t.precision == "street"]
 
+    # ---- Phase 4b (post-hoc): fluvial and pluvial layers separately (src/s40_validation_layers.py)
+    ls = pd.read_csv(V / "layers_summary.csv")
+    la = pd.read_csv(V / "layers_auc.csv")
+    lc = pd.read_csv(V / "class_hit_rates.csv")
+    lv = pd.read_csv(V / "layers_fluvial_verdict.csv").set_index("check").passed
+    lcls = pd.read_csv(V / "event_classes.csv")
+    la_all = ls[ls.unit == "all rows"]
+
+    def lrow(lay, v=MAIN_VARIANT, b=MAIN_BUFFER, unit="all rows"):
+        return ls[(ls.layer == lay) & (ls.variant == v) & (ls.buffer_m == b) & (ls.unit == unit)].iloc[0]
+
+    FLU, PLU, FV2 = lrow("fluvial"), lrow("pluvial"), lrow("flood v2 (Phase 4)")
+    assert (FV2.n, FV2.hits) == (H.n, H.hits)  # 4b reproduces the Phase 4 headline
+    FLU_u = lrow("fluvial", unit="unique places")
+    lift_iv = lambda r: f"{f2(r.lift)} ({iv(r.lift_lo, r.lift_hi)})"
+    t4b_head = pd.DataFrame([{
+        "layer": r.layer, "definition": r.definition, "n": int(r.n), "hits": int(r.hits),
+        "hit rate (95 %)": f"{pct(r.hit_rate, 0)} ({iv(r.hit_lo, r.hit_hi, lambda x: pct(x, 0))})",
+        "settled land flagged": pct(r.settled_share, 0), "lift (95 %)": lift_iv(r),
+        "max possible lift": f2(r.max_possible_lift),
+        "smallest detectable lift": "none" if pd.isna(r.min_detectable_lift) else f2(r.min_detectable_lift)}
+        for r in (FLU, PLU, FV2)])
+    t4b_grid = la_all.assign(cell=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(la_all.lift, la_all.lift_lo, la_all.lift_hi)]) \
+        .pivot_table(index=["layer", "variant", "definition"], columns="buffer_m", values="cell", aggfunc="first", sort=False) \
+        .rename(columns=lambda b: f"lift, {b} m (95 %)").reset_index()
+    n_lo_above_1 = int((la_all[la_all.layer != "flood v2 (Phase 4)"].lift_lo > 1).sum())
+    n_layer_rows = int((la_all.layer != "flood v2 (Phase 4)").sum())
+    cont = la[la.measure.isin(["-HAND (no cut-off)", "TWI (no cut-off)"])]
+    t4b_auc = cont.assign(auc=[f"{f2(a)} ({iv(b, c)})" for a, b, c in zip(cont.auc, cont.auc_lo, cont.auc_hi)]) \
+        .pivot_table(index=["layer", "measure", "radius_m"], columns="baseline", values="auc", aggfunc="first").reset_index() \
+        .rename(columns={"radius_m": "max within (m)", "ghs": "AUC vs GHS-POP-weighted (95 %)", "area": "AUC vs area-weighted (95 %)"})
+    t4b_auc = t4b_auc[["layer", "measure", "max within (m)", "AUC vs GHS-POP-weighted (95 %)", "AUC vs area-weighted (95 %)"]]
+    auc_lo_max = la[la.baseline == "ghs"].auc_lo.max()
+    hand_auc = cont[(cont.layer == "fluvial") & (cont.radius_m == MAIN_BUFFER) & (cont.baseline == "ghs")].iloc[0]
+    lc_m = lc[lc.buffer_m == MAIN_BUFFER]
+    t4b_cls = lc_m.assign(**{"hit rate (Wilson 95 %)": [f"{pct(a, 0)} ({iv(b, c, lambda x: pct(x, 0))})" for a, b, c in
+                                                         zip(lc_m.hit_rate, lc_m.hit_lo, lc_m.hit_hi)],
+                             "settled flagged": lc_m.settled_share.map(lambda x: pct(x, 0)), "lift": lc_m.lift.map(f2)})[
+        ["layer", "class", "n", "hits", "hit rate (Wilson 95 %)", "settled flagged", "lift"]]
+    ccount = lcls["class"].value_counts()
+    cheld = lc_m[(lc_m.layer == "fluvial")].set_index("class").n
+    cflu = lc_m[lc_m.layer == "fluvial"].set_index("class")
+    pflu = lc_m[lc_m.layer == "pluvial"].set_index("class")
+    t4b_ver = lv.rename_axis("check").reset_index().assign(passed=lambda d: d.passed.map({True: "yes", False: "no"}))
+
     # ---- Kutunku
     kp = ppl[(ppl.level == "ward") & (ppl.unit == "Kutunku")].set_index("product")
     ghs, wp = [p for p in kp.index if p.startswith("GHS")][0], [p for p in kp.index if p.startswith("World")][0]
@@ -156,11 +201,17 @@ def main():
   {int(hr.variants_lower_bound_above_1)}, but only where every place, event or not, counts as a hit ({degen}: hit rate 100 %, interval
   of zero width, lift {f2(dg.lift.min())}–{f2(dg.lift.max())}); in every other variant the interval includes 1. Reported flood places are **not** distinguishable
   from an ordinary settled place by this test. The threshold-free check (AUC of the flood score) agrees: {f2(au_h.auc.min())}–{f2(au_h.auc.max())}.
-- **What holds up.** The **fluvial** (valley / stream) layer separates hits from misses: it lies within the buffer of
-  {hit_flu} of the {int(held[hcol].sum())} held-out hits and of {miss_flu} of the {len(m_held)} held-out misses. All {len(gw)} Gwagwalada rows are hits
-  {'in every central and high variant' if gw_all else 'in the headline variant'}, and all {len(street)} street-precision rows are hits. The misses
-  are city-district and estate floods whose reported causes are blocked drains, culverts and building on waterways:
-  processes the terrain-based map does not represent.
+- **Layers tested separately (Phase 4b, post-hoc; section 4b).** Neither layer does better than ordinary settled land.
+  Fluvial ({FLU.definition}, {MAIN_BUFFER} m): {int(FLU.hits)} of {int(FLU.n)} held-out places, settled land flagged
+  {pct(FLU.settled_share, 0)}, **lift {lift_iv(FLU)}**. Pluvial ({PLU.definition}): **lift {lift_iv(PLU)}**. Height above
+  drainage with no cut-off gives AUC {f2(hand_auc.auc)} ({iv(hand_auc.auc_lo, hand_auc.auc_hi)}). An earlier version of this
+  document said the fluvial layer "separates hits from misses". **That does not hold.** It was a comparison among event
+  places only, and a hit is defined by flood v2, which is built partly from the fluvial layer. The test is weak: at this
+  setting the smallest lift it could detect is {f2(FLU.min_detectable_lift)} (largest possible {f2(FLU.max_possible_lift)}).
+  So this is **no evidence of skill**, not evidence that skill is absent.
+- **Misses.** All {len(gw)} Gwagwalada rows are hits {'in every central and high variant' if gw_all else 'in the headline variant'},
+  and all {len(street)} street-precision rows are hits. The misses are city-district and estate floods whose reported
+  causes are blocked drains, culverts and building on waterways. These are processes the terrain-based map does not represent.
 - **Kutunku.** The high exposure is **real in kind, probably overstated in size**: see section 6.
 
 ## 1. Event log
@@ -255,11 +306,74 @@ mainly in the low variant ({f2(row('without tuning', v='low', b=100).lift)} at 1
 ### By layer (held-out rows: which 30 m layer lies within the buffer)
 {md(t_bl)}
 
-The pluvial layer lies within {MAIN_BUFFER} m of every tested place, so it cannot discriminate. The fluvial layer does:
-it is present at {hit_flu} of the {int(held[hcol].sum())} held-out hits and at {miss_flu} of the {len(m_held)} misses. The
-Aqueduct river-flood layer (100-year, reference only) reaches {int(held.layer_aqueduct_rp100.sum())} held-out rows.
+Here a layer counts as present if any one of its 30 m cells lies within {MAIN_BUFFER} m. On that rule the pluvial layer
+is present at every tested place. The fluvial layer is present at {hit_flu} of the {int(held[hcol].sum())} held-out hits
+and at {miss_flu} of the {len(m_held)} misses. **This does not show that the fluvial layer has skill.** A hit means a
+flood v2 zone lies within the buffer, and flood v2 is built partly from the fluvial layer. So the fluvial layer is
+expected to sit near hits, and the table compares event places only with each other, never with ordinary settled land.
+Section 4b makes that comparison. The Aqueduct river-flood layer (100-year, reference only) reaches
+{int(held.layer_aqueduct_rp100.sum())} held-out rows.
 
 ![events map](../figures/phase4/events_hit_miss_map.png)
+
+## 4b. Fluvial and pluvial layers tested separately (post-hoc)
+
+`src/s40_validation_layers.py`; `layers_summary.csv`, `layers_auc.csv`, `class_hit_rates.csv`, `power.csv`,
+`event_classes.csv`, `layers_fluvial_verdict.csv`; tests in `tests/test_phase4b.py`.
+
+**Everything in this section is post-hoc.** It was decided after the Phase 4 results were seen, and it does not change
+the Phase 4 headline. Flood v2 is only read here, not changed. The pass rule below was written with the analysis code
+and was not committed before the results existed, so treat it as post-hoc too.
+
+**Method.** The two layers are taken from the frozen 30 m zones, without the Aqueduct overlay. The fluvial layer is
+FABDEM height above drainage (HAND) at or below 2 / 5 / 10 m. The pluvial layer is the top 5 / 10 / 20 % of FCT land by
+wetness index (TWI), plus any depression at least 0.5 m deep. A 100 m cell is in a layer's zone if at least half of its
+30 m cells are, the same rule flood v2 uses. The held-out places, buffers (0 / 100 / 250 m), settled baseline and
+bootstrap are the same as in Phase 4. **Power:** an exact one-sided binomial test (α = 0.025, power 0.8) gives the
+smallest lift each setting could detect. When a layer flags most settled land, even a perfect hit rate gives only a
+small lift (largest possible lift = 1 / settled share).
+
+### Headline setting (central, {MAIN_BUFFER} m, held-out rows)
+{md(t4b_head)}
+
+With each place counted once ({int(FLU_u.n)} unique places), the fluvial lift is {lift_iv(FLU_u)}.
+
+### All cut-offs and buffers
+{md(t4b_grid)}
+
+The lower 95 % bound is above 1 in {n_lo_above_1} of the {n_layer_rows} layer settings.
+
+### Threshold-free check (no cut-off; maximum within the radius; held-out rows)
+{md(t4b_auc)}
+
+No AUC against the GHS-POP-weighted baseline, for any layer or score, has a lower bound above 0.5 (highest lower
+bound {f2(auc_lo_max)}).
+
+### By reported flood type (central, {MAIN_BUFFER} m)
+Each row of the event log was hand-coded from the report text as **river / valley** ({ccount.get('river/valley', 0)} rows) or
+**urban drainage / flash** ({ccount.get('urban drainage/flash', 0)} rows), with {ccount.get('not stated', 0)} rows **not stated**.
+`event_classes.csv` gives the deciding text, where it comes from, and whether the report gives mixed signals. A test
+checks that each deciding text appears word for word in the text it cites. Rainfall words alone decide only when the
+report gives nothing else.
+
+{md(t4b_cls)}
+
+The fluvial layer catches river / valley rows at about the same rate as drainage rows
+({int(cflu.loc['river/valley', 'hits'])} of {int(cheld['river/valley'])} against {int(cflu.loc['urban drainage/flash', 'hits'])} of
+{int(cheld['urban drainage/flash'])}). Neither rate is above the share of settled land the layer flags. The pluvial layer
+catches {int(pflu.loc['river/valley', 'hits'])} of {int(cheld['river/valley'])} river / valley rows (lift
+{f2(pflu.loc['river/valley', 'lift'])}). Its Wilson interval ({iv(pflu.loc['river/valley', 'hit_lo'], pflu.loc['river/valley', 'hit_hi'], lambda x: pct(x, 0))})
+includes the settled share ({pct(pflu.loc['river/valley', 'settled_share'], 0)}), and this split was not planned in
+advance, so it is not a finding. With {int(cheld['river/valley'])} river / valley rows the test can only rule out very
+large effects.
+
+### Fluvial pass rule
+{md(t4b_ver)}
+
+**Verdict: the fluvial layer fails.** Measured against ordinary settled land, it gives no evidence that it marks where
+floods are reported. That includes river and valley floods. No pass rule was set for the pluvial layer. It does no
+better: its lower bound is not above 1 in any setting, and at the widest cut-off it flags so much settled land
+(largest possible lift {f2(lrow('pluvial', 'high').max_possible_lift)}) that it could not show skill even if it had some.
 
 ## 5. Misses
 
@@ -310,8 +424,10 @@ ward's share as an upper-range estimate. Use the low variant ({pct(kp.loc[ghs, '
 
 ## 7. What this means for the project
 
-- The flood map marks **terrain-driven, valley and river flooding**: the reported events it catches are river-side
-  villages and towns (Gwagwalada, Zuba, Giri, Dagiri, Yaba, Abattoir) and city spots on valley floors.
+- The flood map marks **flood-prone terrain**: valley floors, river banks and depressions. The reported events it
+  catches include river-side villages and towns (Gwagwalada, Zuba, Giri, Dagiri, Yaba, Abattoir). But it catches them no
+  more often than it catches ordinary settled places, and this holds for the fluvial layer alone and for river / valley
+  events alone (section 4b). So the map is a description of terrain. It has not been shown to predict floods.
 - It does **not** predict **drainage-driven** flooding in planned districts and estates. That is most of what Abuja
   news reports, and it is caused by blocked or undersized drains and by building on waterways.
 - Exposure numbers from Phases 2–3 should be read as *living on flood-prone terrain*, not as *where floods are
@@ -342,6 +458,9 @@ The flood v2 layer validated here is **frozen**: Phase 3b and later revisions re
 | `validation/robustness.csv`, `validation/score_auc.csv` | robustness counts; threshold-free AUC check |
 | `validation/by_council.csv`, `by_precision.csv`, `by_layer.csv`, `misses.csv`, `ward_rows_not_tested.csv` | breakdowns |
 | `validation/kutunku_*.csv` | Kutunku check |
+| `validation/layers_summary.csv`, `layers_auc.csv`, `power.csv` | Phase 4b: fluvial / pluvial hit rate, lift, AUC, detectable lift |
+| `validation/event_classes.csv`, `class_hit_rates.csv` | Phase 4b: hand-coded flood type per row; hit rates by type |
+| `validation/layers_fluvial_verdict.csv` | Phase 4b: fluvial pass rule |
 | `figures/phase4/*.png` | the four figures above |
 """
     (DOCS / "04_validation.md").write_text(T, encoding="utf-8")

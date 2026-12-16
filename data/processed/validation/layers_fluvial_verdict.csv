@@ -1,0 +1,5 @@
+check,passed
+headline lower bound > 1,False
+lift > 1 in all 9,False
+-HAND AUC lower bound > 0.5,False
+PASS (all three),False
