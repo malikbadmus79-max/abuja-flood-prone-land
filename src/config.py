@@ -21,4 +21,4 @@ FCT_COUNCILS = PROCESSED / "boundaries" / "fct_area_councils.geojson"
 FCT_WARDS = PROCESSED / "boundaries" / "fct_wards.geojson"
 FCT_BUFFER = PROCESSED / "boundaries" / "fct_buffer5km.geojson"
 
-USER_AGENT = "abuja-climate-risk-research/0.1 (non-commercial research script)"
+USER_AGENT = "abuja-flood-prone-land-research/0.1 (non-commercial research script)"

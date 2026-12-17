@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-17T05:18:57.817933</dc:date>
+    <dc:date>2026-12-17T09:31:21.823792</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -30,68 +30,68 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 151.2 306.18 
-L 475.2 306.18 
-L 475.2 146.680722 
-L 151.2 146.680722 
+    <path d="M 151.2 286.68 
+L 475.2 286.68 
+L 475.2 145.315722 
+L 151.2 145.315722 
 z
 " style="fill: #f6f2ea"/>
    </g>
    <g id="patch_3">
-    <path d="M 163.2 165.778662 
-L 403.2 165.778662 
-L 403.2 152.766879 
-L 163.2 152.766879 
+    <path d="M 163.2 162.242234 
+L 403.2 162.242234 
+L 403.2 150.709885 
+L 163.2 150.709885 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_4">
-    <path d="M 163.2 195.160108 
-L 259.881523 195.160108 
-L 259.881523 182.148325 
-L 163.2 182.148325 
+    <path d="M 163.2 188.283022 
+L 259.881523 188.283022 
+L 259.881523 176.750673 
+L 163.2 176.750673 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_5">
-    <path d="M 163.2 216.146855 
-L 196.565189 216.146855 
-L 196.565189 203.135072 
-L 163.2 203.135072 
+    <path d="M 163.2 206.883585 
+L 196.565189 206.883585 
+L 196.565189 195.351236 
+L 163.2 195.351236 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_6">
-    <path d="M 163.2 237.133602 
-L 217.938415 237.133602 
-L 217.938415 224.121819 
-L 163.2 224.121819 
+    <path d="M 163.2 225.484148 
+L 217.938415 225.484148 
+L 217.938415 213.951799 
+L 163.2 213.951799 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_7">
-    <path d="M 163.2 258.120349 
-L 178.808705 258.120349 
-L 178.808705 245.108566 
-L 163.2 245.108566 
+    <path d="M 163.2 244.084711 
+L 178.808705 244.084711 
+L 178.808705 232.552362 
+L 163.2 232.552362 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_8">
-    <path d="M 163.2 279.107096 
-L 189.297866 279.107096 
-L 189.297866 266.095313 
-L 163.2 266.095313 
+    <path d="M 163.2 262.685274 
+L 189.297866 262.685274 
+L 189.297866 251.152925 
+L 163.2 251.152925 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="patch_9">
-    <path d="M 163.2 300.093843 
-L 177.149227 300.093843 
-L 177.149227 287.08206 
-L 163.2 287.08206 
+    <path d="M 163.2 281.285837 
+L 177.149227 281.285837 
+L 177.149227 269.753488 
+L 163.2 269.753488 
 z
-" clip-path="url(#pde12c8360f)" style="fill: #1f4e79"/>
+" clip-path="url(#p1295cd6e9d)" style="fill: #1f4e79"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -99,7 +99,7 @@ z
      <g id="line2d_1"/>
      <g id="text_1">
       <!-- FCT (all) -->
-      <g style="fill: #14212b" transform="translate(104.484375 165.27277) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(104.484375 162.47606) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-7" d="M 576 0 
 L 576 4198 
@@ -241,7 +241,7 @@ z
      <g id="line2d_2"/>
      <g id="text_2">
       <!-- AMAC -->
-      <g style="fill: #14212b" transform="translate(116.686875 194.654216) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(116.686875 188.516848) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-2" d="M 1299 2349 
 L 1101 1709 
@@ -307,7 +307,7 @@ z
      <g id="line2d_3"/>
      <g id="text_3">
       <!-- Bwari -->
-      <g style="fill: #14212b" transform="translate(116.59125 215.640963) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(116.59125 207.117411) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-3" d="M 576 0 
 L 576 4198 
@@ -422,7 +422,7 @@ z
      <g id="line2d_4"/>
      <g id="text_4">
       <!-- Gwagwalada -->
-      <g style="fill: #14212b" transform="translate(80.863125 236.62771) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(80.863125 225.717974) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-8" d="M 2227 -77 
 Q 1677 -77 1248 182 
@@ -563,7 +563,7 @@ z
      <g id="line2d_5"/>
      <g id="text_5">
       <!-- Kuje -->
-      <g style="fill: #14212b" transform="translate(122.975625 257.614458) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(122.975625 244.318536) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-c" d="M 576 0 
 L 576 4198 
@@ -667,7 +667,7 @@ z
      <g id="line2d_6"/>
      <g id="text_6">
       <!-- Kwali -->
-      <g style="fill: #14212b" transform="translate(117.87375 278.601205) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(117.87375 262.919099) scale(0.12 -0.12)">
        <use xlink:href="#SourceSans3-Regular-c"/>
        <use xlink:href="#SourceSans3-Regular-32" transform="translate(56.3125 0)"/>
        <use xlink:href="#SourceSans3-Regular-1c" transform="translate(127.21875 0)"/>
@@ -680,7 +680,7 @@ z
      <g id="line2d_7"/>
      <g id="text_7">
       <!-- Abaji -->
-      <g style="fill: #14212b" transform="translate(120.24 299.587952) scale(0.12 -0.12)">
+      <g style="fill: #14212b" transform="translate(120.24 281.519662) scale(0.12 -0.12)">
        <defs>
         <path id="SourceSans3-Regular-1d" d="M 1901 -77 
 Q 1683 -77 1449 28 
@@ -723,13 +723,13 @@ z
     </g>
    </g>
    <g id="line2d_8">
-    <path d="M 163.2 306.18 
-L 163.2 146.680722 
-" clip-path="url(#pde12c8360f)" style="fill: none; stroke: #14212b; stroke-width: 0.8; stroke-linecap: square"/>
+    <path d="M 163.2 286.68 
+L 163.2 145.315722 
+" clip-path="url(#p1295cd6e9d)" style="fill: none; stroke: #14212b; stroke-width: 0.8; stroke-linecap: square"/>
    </g>
    <g id="text_8">
     <!-- +709k -->
-    <g style="fill: #14212b" transform="translate(410.4 162.97977) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(410.4 160.18306) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-872" d="M 1382 666 
 L 1382 1914 
@@ -842,7 +842,7 @@ z
    </g>
    <g id="text_9">
     <!-- +286k -->
-    <g style="fill: #14212b" transform="translate(267.081523 192.361216) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(267.081523 186.223848) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-537" d="M 256 0 
 L 256 320 
@@ -961,7 +961,7 @@ z
    </g>
    <g id="text_10">
     <!-- +99k -->
-    <g style="fill: #14212b" transform="translate(203.765189 213.347963) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(203.765189 204.824411) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-53e" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-53e" transform="translate(99.40625 0)"/>
@@ -970,7 +970,7 @@ z
    </g>
    <g id="text_11">
     <!-- +162k -->
-    <g style="fill: #14212b" transform="translate(225.138415 234.33471) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(225.138415 223.424974) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-536" d="M 506 0 
 L 506 435 
@@ -997,7 +997,7 @@ z
    </g>
    <g id="text_12">
     <!-- +46k -->
-    <g style="fill: #14212b" transform="translate(186.008705 255.321458) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(186.008705 242.025536) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-539" d="M 666 1549 
 L 1946 1549 
@@ -1032,7 +1032,7 @@ z
    </g>
    <g id="text_13">
     <!-- +77k -->
-    <g style="fill: #14212b" transform="translate(196.497866 276.308205) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(196.497866 260.626099) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-53c" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-53c" transform="translate(99.40625 0)"/>
@@ -1041,7 +1041,7 @@ z
    </g>
    <g id="text_14">
     <!-- +41k -->
-    <g style="fill: #14212b" transform="translate(184.349227 297.294952) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(184.349227 279.226662) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-539" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-536" transform="translate(99.40625 0)"/>
@@ -1050,7 +1050,7 @@ z
    </g>
    <g id="text_15">
     <!-- Growth part -->
-    <g style="fill: #1f4e79" transform="translate(151.2 140.680722) scale(0.13 -0.13)">
+    <g style="fill: #1f4e79" transform="translate(151.2 139.315722) scale(0.13 -0.13)">
      <defs>
       <path id="SourceSans3-Semibold-8" d="M 2285 -77 
 Q 1722 -77 1274 172 
@@ -1271,68 +1271,68 @@ z
   </g>
   <g id="axes_2">
    <g id="patch_10">
-    <path d="M 514.08 306.18 
-L 669.6 306.18 
-L 669.6 146.680722 
-L 514.08 146.680722 
+    <path d="M 514.08 286.68 
+L 669.6 286.68 
+L 669.6 145.315722 
+L 514.08 145.315722 
 z
 " style="fill: #f6f2ea"/>
    </g>
    <g id="patch_11">
-    <path d="M 603.563517 165.778662 
-L 559.550053 165.778662 
-L 559.550053 152.766879 
-L 603.563517 152.766879 
+    <path d="M 603.563517 162.242234 
+L 559.550053 162.242234 
+L 559.550053 150.709885 
+L 603.563517 150.709885 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_12">
-    <path d="M 603.563517 195.160108 
-L 613.798201 195.160108 
-L 613.798201 182.148325 
-L 603.563517 182.148325 
+    <path d="M 603.563517 188.283022 
+L 613.798201 188.283022 
+L 613.798201 176.750673 
+L 603.563517 176.750673 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_13">
-    <path d="M 603.563517 216.146855 
-L 601.166892 216.146855 
-L 601.166892 203.135072 
-L 603.563517 203.135072 
+    <path d="M 603.563517 206.883585 
+L 601.166892 206.883585 
+L 601.166892 195.351236 
+L 603.563517 195.351236 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_14">
-    <path d="M 603.563517 237.133602 
-L 554.650435 237.133602 
-L 554.650435 224.121819 
-L 603.563517 224.121819 
+    <path d="M 603.563517 225.484148 
+L 554.650435 225.484148 
+L 554.650435 213.951799 
+L 603.563517 213.951799 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_15">
-    <path d="M 603.563517 258.120349 
-L 613.027026 258.120349 
-L 613.027026 245.108566 
-L 603.563517 245.108566 
+    <path d="M 603.563517 244.084711 
+L 613.027026 244.084711 
+L 613.027026 232.552362 
+L 603.563517 232.552362 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_16">
-    <path d="M 603.563517 279.107096 
-L 622.267826 279.107096 
-L 622.267826 266.095313 
-L 603.563517 266.095313 
+    <path d="M 603.563517 262.685274 
+L 622.267826 262.685274 
+L 622.267826 251.152925 
+L 603.563517 251.152925 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="patch_17">
-    <path d="M 603.563517 300.093843 
-L 568.132695 300.093843 
-L 568.132695 287.08206 
-L 603.563517 287.08206 
+    <path d="M 603.563517 281.285837 
+L 568.132695 281.285837 
+L 568.132695 269.753488 
+L 603.563517 269.753488 
 z
-" clip-path="url(#pcfe63a6227)" style="fill: #6c93b8"/>
+" clip-path="url(#pe4573cbf04)" style="fill: #6c93b8"/>
    </g>
    <g id="matplotlib.axis_3"/>
    <g id="matplotlib.axis_4">
@@ -1359,13 +1359,13 @@ z
     </g>
    </g>
    <g id="line2d_16">
-    <path d="M 603.563517 306.18 
-L 603.563517 146.680722 
-" clip-path="url(#pcfe63a6227)" style="fill: none; stroke: #14212b; stroke-width: 0.8; stroke-linecap: square"/>
+    <path d="M 603.563517 286.68 
+L 603.563517 145.315722 
+" clip-path="url(#pe4573cbf04)" style="fill: none; stroke: #14212b; stroke-width: 0.8; stroke-linecap: square"/>
    </g>
    <g id="text_16">
     <!-- −13k -->
-    <g style="fill: #14212b" transform="translate(535.6745 162.97977) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(535.6745 160.18306) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-873" d="M 218 1914 
 L 218 2310 
@@ -1417,7 +1417,7 @@ z
    </g>
    <g id="text_17">
     <!-- +3k -->
-    <g style="fill: #14212b" transform="translate(615.826723 192.361216) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(615.826723 186.223848) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-538" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-26" transform="translate(99.40625 0)"/>
@@ -1425,7 +1425,7 @@ z
    </g>
    <g id="text_18">
     <!-- −1k -->
-    <g style="fill: #14212b" transform="translate(582.758683 213.347963) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(582.758683 204.824411) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-873"/>
      <use xlink:href="#SourceSans3-Regular-536" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-26" transform="translate(99.40625 0)"/>
@@ -1433,7 +1433,7 @@ z
    </g>
    <g id="text_19">
     <!-- −15k -->
-    <g style="fill: #14212b" transform="translate(530.774882 234.33471) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(530.774882 223.424974) scale(0.11 -0.11)">
      <defs>
       <path id="SourceSans3-Regular-53a" d="M 1498 -77 
 Q 1011 -77 691 96 
@@ -1472,7 +1472,7 @@ z
    </g>
    <g id="text_20">
     <!-- +3k -->
-    <g style="fill: #14212b" transform="translate(615.055548 255.321458) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(615.055548 242.025536) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-538" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-26" transform="translate(99.40625 0)"/>
@@ -1480,7 +1480,7 @@ z
    </g>
    <g id="text_21">
     <!-- +6k -->
-    <g style="fill: #14212b" transform="translate(624.296348 276.308205) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(624.296348 260.626099) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-872"/>
      <use xlink:href="#SourceSans3-Regular-53b" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-26" transform="translate(99.40625 0)"/>
@@ -1488,7 +1488,7 @@ z
    </g>
    <g id="text_22">
     <!-- −11k -->
-    <g style="fill: #14212b" transform="translate(544.257142 297.294952) scale(0.11 -0.11)">
+    <g style="fill: #14212b" transform="translate(544.257142 279.226662) scale(0.11 -0.11)">
      <use xlink:href="#SourceSans3-Regular-873"/>
      <use xlink:href="#SourceSans3-Regular-536" transform="translate(49.703125 0)"/>
      <use xlink:href="#SourceSans3-Regular-536" transform="translate(99.40625 0)"/>
@@ -1497,7 +1497,7 @@ z
    </g>
    <g id="text_23">
     <!-- Shift part -->
-    <g style="fill: #3f6e98" transform="translate(514.08 140.680722) scale(0.13 -0.13)">
+    <g style="fill: #3f6e98" transform="translate(514.08 139.315722) scale(0.13 -0.13)">
      <defs>
       <path id="SourceSans3-Semibold-14" d="M 1754 -77 
 Q 858 -77 243 538 
@@ -3121,8 +3121,8 @@ z
    </g>
   </g>
   <g id="footer">
-   <!-- Source: GHS-POP R2023A (modelled); flood v2 (Phase 1b); split as in docs/archive/05_panel.md, section 1. -->
-   <g style="fill: #6b7280" transform="translate(21.6 340.866141) scale(0.09 -0.09)">
+   <!-- Source: GHS-POP R2023A (modelled); flood v2 (Phase 1b); split as in docs/archive/05_panel.md, section 1. Data and code: -->
+   <g style="fill: #6b7280" transform="translate(21.6 316.697264) scale(0.105 -0.105)">
     <defs>
      <path id="SourceSans3-Regular-13" d="M 576 0 
 L 576 4198 
@@ -3161,6 +3161,25 @@ L 77 -454
 L 3123 -454 
 L 3123 -806 
 L 77 -806 
+z
+" transform="scale(0.015625)"/>
+     <path id="SourceSans3-Regular-5" d="M 576 0 
+L 576 4198 
+L 1626 4198 
+Q 2598 4198 3104 3657 
+Q 3610 3117 3610 2118 
+Q 3610 1114 3107 557 
+Q 2605 0 1651 0 
+L 576 0 
+z
+M 1107 435 
+L 1587 435 
+Q 2323 435 2691 880 
+Q 3059 1325 3059 2118 
+Q 3059 2912 2691 3337 
+Q 2323 3763 1587 3763 
+L 1107 3763 
+L 1107 435 
 z
 " transform="scale(0.015625)"/>
     </defs>
@@ -3268,9 +3287,79 @@ z
     <use xlink:href="#SourceSans3-Regular-1" transform="translate(4296.078125 0)"/>
     <use xlink:href="#SourceSans3-Regular-536" transform="translate(4316.078125 0)"/>
     <use xlink:href="#SourceSans3-Regular-56b" transform="translate(4365.78125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(4390.6875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-5" transform="translate(4410.6875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(4472.1875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2f" transform="translate(4521.1875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(4552.890625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(4603.296875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(4623.296875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(4673.703125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1f" transform="translate(4728.40625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(4783.90625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1e" transform="translate(4803.90625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(4847.40625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1f" transform="translate(4901.609375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-20" transform="translate(4957.109375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56d" transform="translate(5006.703125 0)"/>
    </g>
-   <!-- Licence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC -->
-   <g style="fill: #6b7280" transform="translate(21.6 356.294559) scale(0.09 -0.09)">
+   <!-- github.com/malikbadmus79-max/abuja-flood-prone-land. -->
+   <g style="fill: #6b7280" transform="translate(21.6 334.65525) scale(0.105 -0.105)">
+    <use xlink:href="#SourceSans3-Regular-22"/>
+    <use xlink:href="#SourceSans3-Regular-24" transform="translate(50.40625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2f" transform="translate(75 0)"/>
+    <use xlink:href="#SourceSans3-Regular-23" transform="translate(108.796875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-30" transform="translate(163.203125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1d" transform="translate(217.609375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(271.90625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1e" transform="translate(295.71875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(339.21875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-28" transform="translate(393.421875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-5a8" transform="translate(476.328125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-28" transform="translate(511.328125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(594.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-27" transform="translate(644.640625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-24" transform="translate(670.140625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-26" transform="translate(694.734375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1d" transform="translate(744.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(798.125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1f" transform="translate(848.53125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-28" transform="translate(904.03125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-30" transform="translate(986.9375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2e" transform="translate(1041.34375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-53c" transform="translate(1083.25 0)"/>
+    <use xlink:href="#SourceSans3-Regular-53e" transform="translate(1132.953125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-587" transform="translate(1182.65625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-28" transform="translate(1213.75 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(1296.65625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-33" transform="translate(1347.0625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-5a8" transform="translate(1391.65625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(1424.25 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1d" transform="translate(1474.65625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-30" transform="translate(1529.953125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-25" transform="translate(1584.359375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(1609.0625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-587" transform="translate(1659.46875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-21" transform="translate(1690.5625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-27" transform="translate(1719.765625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(1745.265625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(1799.46875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1f" transform="translate(1853.671875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-587" transform="translate(1909.171875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2b" transform="translate(1940.265625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2d" transform="translate(1995.765625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(2029.46875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(2083.671875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-20" transform="translate(2138.375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-587" transform="translate(2188.96875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-27" transform="translate(2220.0625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(2245.5625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(2295.96875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1f" transform="translate(2350.671875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(2406.171875 0)"/>
+   </g>
+   <!-- Licence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP -->
+   <g style="fill: #6b7280" transform="translate(21.6 352.796986) scale(0.105 -0.105)">
     <defs>
      <path id="SourceSans3-Regular-d" d="M 576 0 
 L 576 4198 
@@ -3279,25 +3368,6 @@ L 1107 454
 L 2944 454 
 L 2944 0 
 L 576 0 
-z
-" transform="scale(0.015625)"/>
-     <path id="SourceSans3-Regular-5" d="M 576 0 
-L 576 4198 
-L 1626 4198 
-Q 2598 4198 3104 3657 
-Q 3610 3117 3610 2118 
-Q 3610 1114 3107 557 
-Q 2605 0 1651 0 
-L 576 0 
-z
-M 1107 435 
-L 1587 435 
-Q 2323 435 2691 880 
-Q 3059 1325 3059 2118 
-Q 3059 2912 2691 3337 
-Q 2323 3763 1587 3763 
-L 1107 3763 
-L 1107 435 
 z
 " transform="scale(0.015625)"/>
      <path id="SourceSans3-Regular-6" d="M 576 0 
@@ -3405,60 +3475,6 @@ L 576 4198
 L 1107 4198 
 L 1107 0 
 L 576 0 
-z
-" transform="scale(0.015625)"/>
-     <path id="SourceSans3-Regular-5c4" d="M 2381 -70 
-Q 1965 -70 1590 80 
-Q 1216 230 928 508 
-Q 640 787 477 1184 
-Q 314 1581 314 2067 
-Q 314 2554 477 2944 
-Q 640 3334 928 3609 
-Q 1216 3885 1590 4032 
-Q 1965 4179 2381 4179 
-Q 2797 4179 3171 4032 
-Q 3546 3885 3834 3609 
-Q 4122 3334 4285 2944 
-Q 4448 2554 4448 2067 
-Q 4448 1581 4285 1184 
-Q 4122 787 3834 508 
-Q 3546 230 3171 80 
-Q 2797 -70 2381 -70 
-z
-M 2381 198 
-Q 2867 198 3267 432 
-Q 3667 666 3907 1088 
-Q 4147 1510 4147 2067 
-Q 4147 2624 3907 3040 
-Q 3667 3456 3267 3686 
-Q 2867 3917 2381 3917 
-Q 1901 3917 1497 3686 
-Q 1094 3456 854 3040 
-Q 614 2624 614 2067 
-Q 614 1510 854 1088 
-Q 1094 666 1497 432 
-Q 1901 198 2381 198 
-z
-M 2432 826 
-Q 2106 826 1840 973 
-Q 1574 1120 1420 1392 
-Q 1267 1664 1267 2048 
-Q 1267 2438 1433 2716 
-Q 1600 2995 1872 3145 
-Q 2144 3296 2451 3296 
-Q 2720 3296 2918 3190 
-Q 3117 3085 3258 2925 
-L 3027 2688 
-Q 2803 2944 2470 2944 
-Q 2125 2944 1907 2694 
-Q 1690 2445 1690 2048 
-Q 1690 1645 1898 1411 
-Q 2106 1178 2451 1178 
-Q 2675 1178 2809 1251 
-Q 2944 1325 3085 1453 
-L 3290 1197 
-Q 3117 1030 2918 928 
-Q 2720 826 2432 826 
 z
 " transform="scale(0.015625)"/>
     </defs>
@@ -3597,53 +3613,109 @@ z
     <use xlink:href="#SourceSans3-Regular-11" transform="translate(5647.59375 0)"/>
     <use xlink:href="#SourceSans3-Regular-10" transform="translate(5704.1875 0)"/>
     <use xlink:href="#SourceSans3-Regular-11" transform="translate(5770.59375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(5827.1875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-13" transform="translate(5847.1875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-537" transform="translate(5904.09375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-535" transform="translate(5953.796875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-537" transform="translate(6003.5 0)"/>
-    <use xlink:href="#SourceSans3-Regular-538" transform="translate(6053.203125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-2" transform="translate(6102.90625 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(6157.3125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-5c4" transform="translate(6177.3125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(6251.71875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-6" transform="translate(6271.71875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-30" transform="translate(6324.421875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-2d" transform="translate(6378.828125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(6412.53125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-2b" transform="translate(6466.734375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-20" transform="translate(6522.234375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(6570.421875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-29" transform="translate(6620.828125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(6675.53125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-16" transform="translate(6695.53125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-29" transform="translate(6760.03125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-24" transform="translate(6814.734375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(6839.328125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-29" transform="translate(6893.53125 0)"/>
-    <use xlink:href="#SourceSans3-Regular-56c" transform="translate(6948.234375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(6973.140625 0)"/>
-    <use xlink:href="#SourceSans3-Regular-4" transform="translate(6993.140625 0)"/>
-    <use xlink:href="#SourceSans3-Regular-4" transform="translate(7047.328125 0)"/>
    </g>
-   <!-- BY 4.0. -->
-   <g style="fill: #6b7280" transform="translate(21.6 372.420478) scale(0.09 -0.09)">
-    <use xlink:href="#SourceSans3-Regular-3"/>
-    <use xlink:href="#SourceSans3-Regular-1a" transform="translate(57.390625 0)"/>
-    <use xlink:href="#SourceSans3-Regular-1" transform="translate(104.984375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-539" transform="translate(124.984375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(174.6875 0)"/>
-    <use xlink:href="#SourceSans3-Regular-535" transform="translate(199.59375 0)"/>
-    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(249.296875 0)"/>
+   <!-- R2023A © European Union, CC BY 4.0. -->
+   <g style="fill: #6b7280" transform="translate(21.6 370.797628) scale(0.105 -0.105)">
+    <defs>
+     <path id="SourceSans3-Regular-5c4" d="M 2381 -70 
+Q 1965 -70 1590 80 
+Q 1216 230 928 508 
+Q 640 787 477 1184 
+Q 314 1581 314 2067 
+Q 314 2554 477 2944 
+Q 640 3334 928 3609 
+Q 1216 3885 1590 4032 
+Q 1965 4179 2381 4179 
+Q 2797 4179 3171 4032 
+Q 3546 3885 3834 3609 
+Q 4122 3334 4285 2944 
+Q 4448 2554 4448 2067 
+Q 4448 1581 4285 1184 
+Q 4122 787 3834 508 
+Q 3546 230 3171 80 
+Q 2797 -70 2381 -70 
+z
+M 2381 198 
+Q 2867 198 3267 432 
+Q 3667 666 3907 1088 
+Q 4147 1510 4147 2067 
+Q 4147 2624 3907 3040 
+Q 3667 3456 3267 3686 
+Q 2867 3917 2381 3917 
+Q 1901 3917 1497 3686 
+Q 1094 3456 854 3040 
+Q 614 2624 614 2067 
+Q 614 1510 854 1088 
+Q 1094 666 1497 432 
+Q 1901 198 2381 198 
+z
+M 2432 826 
+Q 2106 826 1840 973 
+Q 1574 1120 1420 1392 
+Q 1267 1664 1267 2048 
+Q 1267 2438 1433 2716 
+Q 1600 2995 1872 3145 
+Q 2144 3296 2451 3296 
+Q 2720 3296 2918 3190 
+Q 3117 3085 3258 2925 
+L 3027 2688 
+Q 2803 2944 2470 2944 
+Q 2125 2944 1907 2694 
+Q 1690 2445 1690 2048 
+Q 1690 1645 1898 1411 
+Q 2106 1178 2451 1178 
+Q 2675 1178 2809 1251 
+Q 2944 1325 3085 1453 
+L 3290 1197 
+Q 3117 1030 2918 928 
+Q 2720 826 2432 826 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#SourceSans3-Regular-13"/>
+    <use xlink:href="#SourceSans3-Regular-537" transform="translate(56.90625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-535" transform="translate(106.609375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-537" transform="translate(156.3125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-538" transform="translate(206.015625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2" transform="translate(255.71875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(310.125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-5c4" transform="translate(330.125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(404.53125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-6" transform="translate(424.53125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-30" transform="translate(477.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2d" transform="translate(531.640625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(565.34375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2b" transform="translate(619.546875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-20" transform="translate(675.046875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1c" transform="translate(723.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(773.640625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(828.34375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-16" transform="translate(848.34375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(912.84375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-24" transform="translate(967.546875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-2a" transform="translate(992.140625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-29" transform="translate(1046.34375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56c" transform="translate(1101.046875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(1125.953125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-4" transform="translate(1145.953125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-4" transform="translate(1200.140625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(1257.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-3" transform="translate(1277.234375 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1a" transform="translate(1334.625 0)"/>
+    <use xlink:href="#SourceSans3-Regular-1" transform="translate(1382.21875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-539" transform="translate(1402.21875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(1451.921875 0)"/>
+    <use xlink:href="#SourceSans3-Regular-535" transform="translate(1476.828125 0)"/>
+    <use xlink:href="#SourceSans3-Regular-56b" transform="translate(1526.53125 0)"/>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pde12c8360f">
-   <rect x="151.2" y="146.680722" width="324" height="159.499278"/>
+  <clipPath id="p1295cd6e9d">
+   <rect x="151.2" y="145.315722" width="324" height="141.364278"/>
   </clipPath>
-  <clipPath id="pcfe63a6227">
-   <rect x="514.08" y="146.680722" width="155.52" height="159.499278"/>
+  <clipPath id="pe4573cbf04">
+   <rect x="514.08" y="145.315722" width="155.52" height="141.364278"/>
   </clipPath>
  </defs>
 </svg>

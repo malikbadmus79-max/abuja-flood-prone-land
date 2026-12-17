@@ -42,6 +42,11 @@ BANNED = ("risk", "confirm", "validated")
 FORMATS = {"16x9": dict(size=(9.6, 5.4), dpi=2 * 1200 / 9.6),  # 1200 x 675 logical, 2400 x 1350 PNG
            "4x5": dict(size=(5.4, 6.75), dpi=2 * 1080 / 5.4)}   # 1080 x 1350 logical, 2160 x 2700 PNG
 # Readability check width (CSS px): 4:5 is the phone format (375 px); 16:9 is for slides and pages (640 px).
+REPO = "github.com/malikbadmus79-max/abuja-flood-prone-land"
+# footer (source and licence) size: at least 7.5 pt when the figure is printed at A4 width (210 mm)
+A4_WIDTH_IN = 210 / 25.4
+FOOTER_PT = {"16x9": 10.5, "4x5": 9.0}  # 16:9 -> 9.0 pt at A4 width; 4:5 -> 13.8 pt
+MIN_FOOTER_PT_A4 = 7.5
 CHECK_PX = {"4x5": 375, "16x9": 640}
 MIN_PX = {"4x5": 10.5, "16x9": 10.0}  # smallest body text at that width; footers may be smaller
 MIN_FOOTER_PX = {"4x5": 8.0, "16x9": 8.0}
@@ -84,7 +89,8 @@ class Page:
         self.fig = plt.figure(figsize=(w, h))
         wrap_t = 70 if fmt == "16x9" else 40
         wrap_s = 118 if fmt == "16x9" else 62
-        wrap_f = 165 if fmt == "16x9" else 88
+        fpt = FOOTER_PT[fmt]
+        wrap_f = round((165 if fmt == "16x9" else 88) * 9 / fpt)  # characters per line scale with the font size
         t = textwrap.fill(title, wrap_t)
         s = textwrap.fill(subtitle, wrap_s) if subtitle else ""
         y = 1 - 0.30 / h
@@ -95,11 +101,13 @@ class Page:
             y -= 0.10 / h
             st = self.fig.text(0.30 / w, y, s, fontsize=12, color=GREY, va="top", gid="subtitle", linespacing=1.2)
             y = st.get_window_extent(r).y0 / self.fig.bbox.height
-        foot = textwrap.fill("Source: " + source, wrap_f) + "\n" + textwrap.fill("Licence: " + licence, wrap_f)
-        self.fig.text(0.30 / w, 0.16 / h, foot, fontsize=9, color=GREY, va="bottom", gid="footer", linespacing=1.3)
+        source = source.rstrip() + f" Data and code: {REPO}."
+        foot = (textwrap.fill("Source: " + source, wrap_f, break_on_hyphens=False) + "\n" +
+                textwrap.fill("Licence: " + licence, wrap_f, break_on_hyphens=False))
+        self.fig.text(0.30 / w, 0.16 / h, foot, fontsize=fpt, color=GREY, va="bottom", gid="footer", linespacing=1.3)
         nfoot = foot.count("\n") + 1
         self.top = y - 0.22 / h if plot_top is None else plot_top
-        self.bottom = (0.16 + nfoot * 9 * 1.3 / 72 + 0.50) / h
+        self.bottom = (0.16 + nfoot * fpt * 1.3 / 72 + 0.50) / h
         self.left, self.right = 0.30 / w, 1 - 0.30 / w
 
     def axes(self, rect):
@@ -139,6 +147,7 @@ def check(fig, fmt):
     words = " ".join(t.get_text() for t in ts)
     return {"overlaps": overlaps, "outside": outside, "check_width_px": CHECK_PX[fmt], "min_body_px": round(min(body) * scale, 1),
             "min_footer_px": round(min(foot) * scale, 1) if foot else None,
+            "footer_pt_at_a4": round(min(foot) * A4_WIDTH_IN / FORMATS[fmt]["size"][0], 2) if foot else None,
             "banned": [w for w in BANNED if w in words.lower()], "text": words}
 
 
@@ -358,7 +367,7 @@ def fig_councils(fmt):
     if fmt == "16x9":
         r1, r2 = (0.20, 0.04, 0.56, 0.84), (0.62, 0.04, 0.98, 0.84)
     else:
-        r1, r2 = (0.37, 0.04, 0.66, 0.80), (0.71, 0.04, 1.0, 0.80)
+        r1, r2 = (0.37, 0.09, 0.66, 0.77), (0.71, 0.09, 1.0, 0.77)
     y = np.arange(len(t))
     for rect, col_g, col_w, scale, xt, fmt_v in (
             (r1, "share_on_flood_terrain_ghs", "share_on_flood_terrain_wp", 100, "Share of residents", "%"),

@@ -1,6 +1,9 @@
 # Methods annex: Did Abuja Grow Onto Flood-Prone Land?
 ### Urban growth, flood and heat exposure in the FCT, c.1986–2025
 
+Repository: [github.com/malikbadmus79-max/abuja-flood-prone-land](https://github.com/malikbadmus79-max/abuja-flood-prone-land) · Policy brief:
+[brief/Abuja_Flood_Prone_Land_Brief.pdf](../brief/Abuja_Flood_Prone_Land_Brief.pdf)
+
 This annex gathers the methods of every phase in one place. Every number is taken from the phase documents in
 [`docs/archive/`](archive/README.md), which keep the full tables. Those documents are generated from the CSVs in
 `data/processed/`. No new analysis was done for this annex.

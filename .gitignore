@@ -18,3 +18,26 @@ __pycache__/
 data/interim/**/*.geojson
 # private source data, never committed (Phase 5c-2: a source URL whose article names a person)
 data/private/
+# everything in data/interim is rebuilt from data/raw (pre-push: covers all file types, not only rasters)
+data/interim/*
+!data/interim/.gitkeep
+# credentials and secrets (never committed)
+.cdsapirc
+.netrc
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*.json
+# large rasters, grids and archives anywhere in the tree (rebuilt from the sources)
+*.tif
+*.tiff
+*.nc
+*.npz
+*.gpkg
+*.zip
+*.h5
+*.grib
+*.grib2
+*.jp2

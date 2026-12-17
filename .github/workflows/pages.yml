@@ -1,13 +1,13 @@
 # Deploy the web map (web/) to GitHub Pages.
-# The site is assembled in _site/: the contents of web/ plus the README and the methods annex, so the page can link
-# to them with relative paths (README.md, methods_annex.md). web/data/ is built by `python -m src.s50_web_data`
+# The site is assembled in _site/: the contents of web/ plus the policy brief PDF, so the page can link to it with a
+# relative path (Abuja_Flood_Prone_Land_Brief.pdf). The methods annex is linked on GitHub. web/data/ is built by `python -m src.s50_web_data`
 # and committed; this workflow does not run the analysis.
 name: Deploy web map to GitHub Pages
 
 on:
   push:
     branches: [main, master]  # this repo works on master locally
-    paths: ["web/**", "README.md", "docs/methods_annex.md", ".github/workflows/pages.yml"]
+    paths: ["web/**", "brief/Abuja_Flood_Prone_Land_Brief.pdf", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,8 +28,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r web/. _site/
-          cp README.md _site/README.md
-          cp docs/methods_annex.md _site/methods_annex.md
+          cp brief/Abuja_Flood_Prone_Land_Brief.pdf _site/
           rm -f _site/.gitkeep
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

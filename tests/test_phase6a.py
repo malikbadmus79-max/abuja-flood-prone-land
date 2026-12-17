@@ -148,7 +148,10 @@ def test_web_size_under_5_mb():
 def test_web_page_notices():
     html = text(WEB / "index.html")
     assert BANNER in html
-    assert "How to read this" in html and "Limitations" in html and 'href="methods_annex.md"' in html
+    assert "How to read this" in html and "Limitations" in html
+    assert html.count('href="Abuja_Flood_Prone_Land_Brief.pdf"') == 2  # copied next to index.html by the workflow
+    repo = "https://github.com/malikbadmus79-max/abuja-flood-prone-land"
+    assert f'href="{repo}/blob/master/docs/methods_annex.md"' in html and f'href="{repo}"' in html
     for notice in ("CC BY-NC-SA 4.0", "GHSL R2023A © European Union, CC BY 4.0", "WorldPop R2025A population, CC BY 4.0",
                    "GRID3 NGA wards, CC BY-SA 4.0", "geoBoundaries ADM2, CC BY 4.0", "OpenStreetMap contributors, ODbL",
                    "SIL Open Font License 1.1"):
@@ -216,8 +219,10 @@ def test_web_facilities_are_council_counts_only():
 def test_pages_workflow():
     wf = text(ROOT / ".github" / "workflows" / "pages.yml")
     for s in ("actions/upload-pages-artifact", "actions/deploy-pages", "cp -r web/. _site/",
-              "cp docs/methods_annex.md _site/methods_annex.md", "pages: write", "id-token: write"):
+              "cp brief/Abuja_Flood_Prone_Land_Brief.pdf _site/", "path: _site", "pages: write", "id-token: write"):
         assert s in wf, s
+    assert re.search(r"branches: \[[^\]]*\bmaster\b", wf)  # this repository's branch
+    assert (ROOT / "brief" / "Abuja_Flood_Prone_Land_Brief.pdf").stat().st_size > 100_000
 
 
 # ---------------------------------------------------------------- 3. README top page
@@ -230,7 +235,8 @@ def test_readme_top_page():
     assert len(re.findall(r"(?m)^[1-9]\. ", findings)) == 5
     figs = re.findall(r"!\[[^\]]*\]\((figures/publication/[^)]+\.png)\)", top)
     assert len(figs) == 3 and all((ROOT / f).exists() for f in figs)
-    for s in ("web/index.html", "docs/methods_annex.md", "Brief:", "docs/archive/"):
+    for s in ("web/index.html", "docs/methods_annex.md", "brief/Abuja_Flood_Prone_Land_Brief.pdf", "docs/archive/",
+              "github.com/malikbadmus79-max/abuja-flood-prone-land"):
         assert s in top, s
 
 
@@ -288,3 +294,23 @@ def test_no_personal_data_in_new_material():
     fac = text(WEB / "data" / "facilities.json").lower()
     for word in ("school ", "primary school", "hospital", "clinic", "lea ", "phc "):
         assert word not in fac.replace("all schools", "").replace("schools", ""), word
+
+
+# ---------------------------------------------------------------- pre-push (first push to GitHub)
+def test_footer_readable_at_a4_width():
+    for k, v in checks().items():
+        assert v["footer_pt_at_a4"] >= 7.5, k  # source and licence lines, figure printed 210 mm wide
+        assert "github.com/malikbadmus79-max/abuja-flood-prone-land" in " ".join(v["text"].split()), k
+
+
+def test_gitignore_covers_data_and_secrets():
+    import subprocess
+    paths = ["data/raw/x.tif", "data/interim/x.csv", "data/interim/sub/x.tif", "data/private/x.csv", ".venv/x",
+             ".cdsapirc", ".env", "credentials.json", "key.pem", "figures/x.tif", "x.nc", "x.zip", "x.gpkg"]
+    r = subprocess.run(["git", "check-ignore", *paths], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode == 128:
+        pytest.skip("git not available")
+    assert set(r.stdout.split()) == set(paths)
+    tracked_but_ignored = subprocess.run(["git", "ls-files", "-ci", "--exclude-standard"], cwd=ROOT,
+                                         capture_output=True, text=True).stdout.split()
+    assert tracked_but_ignored == []

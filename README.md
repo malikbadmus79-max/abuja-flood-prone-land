@@ -1,6 +1,9 @@
 # Did Abuja Grow Onto Flood-Prone Land?
 ### Urban growth, flood and heat exposure in the FCT, c.1986–2025
 
+Repository: [github.com/malikbadmus79-max/abuja-flood-prone-land](https://github.com/malikbadmus79-max/abuja-flood-prone-land) ·
+Policy brief (PDF): [brief/Abuja_Flood_Prone_Land_Brief.pdf](brief/Abuja_Flood_Prone_Land_Brief.pdf)
+
 ## Headline
 Did Abuja Grow Onto Flood-Prone Land? Mostly no. Since c.1986 about 23% of the FCT's built-up land has sat on flood-prone terrain, and on buildable land new growth slightly avoided it. But the population grew, so people living on such terrain rose from about 73,000 to 0.77–1.19 million (2025, modelled). Shares are highest in Kwali (about 38%) and Gwagwalada (32–35%); by count, the planned city has the most. The terrain map did no better than settled land at locating reported floods.
 
@@ -36,9 +39,10 @@ councils by share and count (e), Kwali vs FCT growth ratio (f) and the radar che
 
 ## Explore
 - **Web map:** [`web/`](web/index.html): flood-prone terrain, relative heat hotspots, built-up land c.1986 and 2025,
-  council outlines and ward points with people on flood-prone terrain. To be published with GitHub Pages
+  council outlines and ward points with people on flood-prone terrain. Published with GitHub Pages at
+  https://malikbadmus79-max.github.io/abuja-flood-prone-land/ once the repository is pushed and Pages is enabled
   (`.github/workflows/pages.yml`); to view locally run `python -m http.server -d web` and open http://localhost:8000.
-- **Brief:** planned, not yet written.
+- **Brief:** [brief/Abuja_Flood_Prone_Land_Brief.pdf](brief/Abuja_Flood_Prone_Land_Brief.pdf) (policy brief, 5 pages, December 2026; CC BY-NC-SA 4.0).
 - **Methods annex:** [docs/methods_annex.md](docs/methods_annex.md): data, hazard layers, growth, exposure, tests,
   satellite check, ward panel, decision log and limitations in one document.
 - **Phase documents (full tables):** [docs/archive/](docs/archive/README.md).
