@@ -35,7 +35,7 @@ def freeze_flood_hashes():
                         "sha256": sha256(FLOOD_DIR / f)} for f in FROZEN])
     df.to_csv(HASHES, index=False)
     return df
-from src.caveats import flood_caveat
+from src.caveats import event_counts_sentence, flood_caveat
 from src.s30_exposure_doc import md, pct
 from src.s32_flood_events import RULES, SNAP_MAX_M, kept_events
 from src.s33_validation import MAIN_BUFFER, MAIN_RADIUS, MAIN_VARIANT, N_BOOT, N_RANDOM, OUT, REACH_EXTRA_M, buffer_label
@@ -252,6 +252,7 @@ Revised in Phase 4c (second peer review): cleaned event log, event-level primary
 radius 250 m with street rows at 100 m. Everything added in Phases 4b and 4c is post-hoc.*
 
 > **Standard caveat (used in docs 02, 03 and the README):** the flood zones mark {flood_caveat()}.
+> {event_counts_sentence()}
 
 ## Summary
 
@@ -533,8 +534,8 @@ misses. {int(mh.hit_at_500m.sum())} of {len(mh)} held-out misses have a zone cel
   zone against {pct(k_wo)} outside it. That water is the river channel itself; no standing floodwater is visible in
   the built-up valleys on that date (late October, after the main floods).
 - **Reports.** {len(ke)} logged rows lie in or within 2 km of the ward: the July 2020 Gwagwalada floods (Angwan Dodo,
-  Dagiri by the river bank, the Gwagwalada bridge, the town) and one person missing in a flooded culvert in
-  Gwagwalada town on 9 Sep 2026. All testable ones are hits; given how much land the zone flags (section 3), that
+  Dagiri by the river bank, the Gwagwalada bridge, the town) and a flooded culvert in Gwagwalada town in 2026 (one
+  person missing). All testable ones are hits; given how much land the zone flags (section 3), that
   is not evidence on its own.
 
 **Verdict: real in kind, probably overstated in size.** Kutunku really is a densely built river-bend and valley-floor

@@ -3,4 +3,4 @@ row_id,event_date,place_as_reported,precision,deaths,publisher,source_url
 12,2020-07-25,"Dagiri (close to the river bank, Gwagwalada)",neighbourhood,,Daily Trust,https://dailytrust.com/?p=838068
 13,2020-07-25,Gwagwalada Bridge,street,,Daily Trust,https://dailytrust.com/?p=838068
 14,2020-07-25,Gwagwalada,ward,,Daily Trust,https://dailytrust.com/?p=838068
-61,2026-09-09,"Gwagwalada town (street withheld)",street,"one person missing",Daily Trust,"Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)"
+61,2026-09-09,Gwagwalada town (street withheld),street,one person missing,Daily Trust,"Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)"

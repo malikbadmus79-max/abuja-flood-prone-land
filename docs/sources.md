@@ -229,7 +229,7 @@ Phase 3 reuses files already listed above. The terms that apply to its outputs:
 | | |
 |---|---|
 | **Used for** | Facility exposure (`src/s28_exposure.py`); ward totals |
-| **Licence** | Health facilities v4.0 and education facilities: CC BY 4.0. Operational wards v4.0: **CC BY-SA 4.0**, so ward-level outputs (ward rows of `exposure_people*.csv`, `wards_people_in_flood_zones.png`) are shared under CC BY-SA 4.0. Attribution as in the citations of sections 2 and 9. |
+| **Licence** | Health facilities v4.0 and education facilities: CC BY 4.0. Operational wards v4.0: **CC BY-SA 4.0**. Ward rows of `exposure_people*.csv` that carry flood columns are summary tables (no geometry) under FABDEM's stricter CC BY-NC-SA 4.0 for those columns (16b). `wards_people_in_flood_zones.png` is **not** simply CC BY-SA: it shows FABDEM-derived values, so it is CC BY-NC-SA 4.0, and since Phase 5b it draws one point per ward instead of GRID3 polygons (16e). Attribution as in the citations of sections 2 and 9. |
 | **Derived outputs** | `data/processed/exposure_facilities*.csv` (cleaned and tagged points, named list), `exposure_people.csv` (ward rows). Credit: "Facility data: GRID3 Nigeria (CIESIN, Columbia University), CC BY 4.0; ward boundaries: GRID3 NGA Operational Wards v4.0, CC BY-SA 4.0." |
 | **Changes made** | 405 points outside the FCT boundary dropped; 2 school records removed as name-variant duplicates within 50 m (listed in `exposure_facilities_removed.csv`); flood and heat flags added. |
 
@@ -407,6 +407,19 @@ columns (CC BY-NC-SA 4.0) in separate, prefixed blocks; `ward_panel_dictionary.c
 
 The Phase 4 event log lists one Sahara Reporters page (2023) as "not accessible" without its URL. The page's address
 named a victim, so it was removed in Phase 5; the publisher and HTTP status are kept.
+
+## 16e. Ward geometry and flood values in one map (Phase 5b decision, 17 Dec 2026)
+GRID3 NGA Operational Wards v4.0 are CC BY-SA 4.0; FABDEM-derived values (flood zones, scores, counts) are CC BY-NC-SA
+4.0. Both are share-alike with different terms, so a map that combines GRID3 ward polygons with FABDEM-derived values
+cannot meet both. **Decision:** no published output combines them.
+- Public ward-level outputs are **tables without geometry** (ward rows of `exposure_people*.csv`, `ward_panel.csv`) or
+  **maps with one point per ward** (a point inside each GRID3 ward) over geoBoundaries council outlines (CC BY 4.0,
+  section 1): `figures/phase3/wards_people_in_flood_zones.png`, `figures/phase5/ward_high_columns_map.png` (also
+  internal only: a count of "high" columns acts as a composite index), and `figures/phase4/kutunku_check.jpg` (ward
+  outline replaced by a point).
+- **CC BY ward boundaries:** none found. geoBoundaries gbOpen has no Nigeria ADM3 (API `gbOpen/NGA/ADM3/`: "Boundary
+  not found", 17 Dec 2026). The OCHA COD-AB for Nigeria was not checked.
+- `data/processed/boundaries/fct_wards.geojson` (GRID3 geometry alone, no flood values) stays under CC BY-SA 4.0.
 
 ## 17. Planned, not yet downloaded
 - 2026 FCT budget and Ecological Fund figures (context only).

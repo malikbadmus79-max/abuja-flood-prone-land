@@ -1,23 +1,31 @@
 # Did Abuja Grow Into Risk?
 ### Urban Growth, Flood and Heat Exposure in the FCT, 1986–2026
 
+## Headline
+Abuja did not build disproportionately onto flood-prone terrain: about 23% of its built-up land has sat on such terrain since the 1980s. But because the city grew, about ten times as many people now live on it, roughly 0.77–1.19 million in 2025 (modelled). The share is highest in Gwagwalada and Kwali, about one in three residents. Kwali is the one council where new building between the late 1980s and 2015 leaned toward flood-prone terrain under most definitions. Radar imagery of the southern river valleys is consistent with the flood map; in the city it could not be checked against reported floods.
+
+- **By count, the planned city has the most people on flood-prone terrain:** the Federal Capital City (FCC-A) has about 192,000 (GHS-POP) to 323,000 (WorldPop) people on it, more than the rest of AMAC or any other council (central variant, 2025; units as in [docs/05_panel.md](docs/05_panel.md), section 2).
+- **Which population share:** people on flood-prone terrain are counted with the *fractional* share (Σ population × flood score ÷ population): 22.7 % of the FCT's people in 2025 (GHS-POP, central; 23.0 % WorldPop). The share living in cells with flood score ≥ 0.5 is lower (17.9 %); see [docs/02_growth.md](docs/02_growth.md).
+- "Flood-prone terrain" is a screening layer built from terrain, not a flood forecast or warning, and it is not validated against reported city floods (see Limitations).
+
 *Work in progress. Done: Phase 0 (setup, data inventory, literature check), Phases 1 and 1b (flood and heat hazard
 layers), Phase 2 (urban growth by decade), Phase 3 (present-day exposure), Phase 3b (first peer-review revisions),
 Phase 4 (validation against reported flood events), Phase 4b (fluvial and pluvial layers validated separately,
 post-hoc), Phase 4c (second peer-review revisions) and Phase 5 (independent satellite check, exposure split,
 planned city vs satellite towns, ward indicator panel).*
 
-> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). See [docs/04_validation.md](docs/04_validation.md).
+> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See [docs/04_validation.md](docs/04_validation.md).
 
 <!-- phase5:start -->
 **Phase 5 results** (details in [docs/05_satellite_check.md](docs/05_satellite_check.md) and [docs/05_panel.md](docs/05_panel.md)):
 - *Satellite check (pre-registered; radar, rural river valleys only):* flood v2 (fluvial or pluvial): agrees with observed flooding (enrichment 1.66, 1.58–1.71); fluvial alone: agrees with observed flooding (enrichment 1.83, 1.74–1.89); pluvial alone: agrees with observed flooding (enrichment 2.32, 2.01–2.56). 97 % of radar-flooded cells lie in flood v2 (highest possible enrichment 1.71). Radar cannot see floods in built-up areas, under trees or short flash floods.
-- *Exposure split, 1985–2025 (GHS-POP):* the rise in people on flood-prone terrain is mostly growth in the FCT (shift part -1.9 %); Abaji (mixed across variants), Gwagwalada (mixed across variants).
+- *Post-hoc terrain control (Phase 5b, not pre-registered):* GFM itself uses height above drainage (HAND) to decide where flooding can be detected, and flood v2's fluvial zone is a HAND threshold, so the agreement of flood v2 and its fluvial zone cannot be separated from terrain: 97 % of radar-flooded cells lie where flood v2 covers all land (HAND < 5 m). Compared within HAND bands, the pluvial zone still agrees (HAND-stratified enrichment 1.83, 1.52–2.16); flood v2 above 5 m has too few flooded cells to test (175).
+- *Exposure split, c.1986–2025 (GHS-POP):* the rise in people on flood-prone terrain is mostly growth in the FCT (shift part -1.9 %); Abaji (mixed across variants), Gwagwalada (mixed across variants).
 - *Planned city vs satellite towns:* on developable land the planned city's growth ratio is 0.93 (0.87–0.98); interval above 1: Kwali.
 - *Ward indicator panel (no composite index):* wards 'high' on 5 or more of 10 columns: Dutse (6), Kubwa (6), Kutunku (5), Kwali (5).
 <!-- phase5:end -->
 
-**Growth result.** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See [docs/02_growth.md](docs/02_growth.md), section 3b.
+**Growth result.** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See [docs/02_growth.md](docs/02_growth.md), section 3b.
 
 - Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - Data sources, licences and citations: [docs/sources.md](docs/sources.md)
@@ -171,6 +179,47 @@ see `data/processed/ward_panel_dictionary.csv`. Flood v2 stays frozen.
 
 CEMS data are for information only and are not an early warning; flood-prone terrain in this project is a screening layer, not a forecast or warning.
 
+**Internal only:** `figures/phase5/ward_high_columns_map.png` is not for public outputs. Counting the columns on which a
+ward is "high" acts as a composite index, which this project does not publish.
+
+## Phase 5b (pre-publication fixes)
+```bash
+.venv/Scripts/python -m src.s48_satellite_hand_control   # POST-HOC: satellite check with a terrain (HAND) control
+.venv/Scripts/python -m src.s32_flood_events      # event log (one event's personal details withheld)
+.venv/Scripts/python -m src.s33_validation        # validation tables (numbers unchanged)
+.venv/Scripts/python -m src.s40_validation_layers
+.venv/Scripts/python -c "from src.s43_split_towns import update_areas; update_areas()"   # unit areas from polygons
+.venv/Scripts/python -c "from src.s29_phase3_figures import fig_wards; fig_wards()"     # ward map as points
+.venv/Scripts/python -c "from src.s34_kutunku import redraw; redraw()"                  # Kutunku figure from cached scenes
+.venv/Scripts/python -m src.s46_phase5_figures fig_wards fig_split
+.venv/Scripts/python -c "from src.s27_phase2_figures import fig_ratio; fig_ratio()"
+.venv/Scripts/python -m src.s39_growth_doc; .venv/Scripts/python -m src.s30_exposure_doc
+.venv/Scripts/python -m src.s36_validation_doc; .venv/Scripts/python -m src.s47_phase5_doc
+.venv/Scripts/python -m pytest -q
+```
+- **Satellite check and terrain (post-hoc).** GFM's Exclusion Mask includes a HAND-based sub-layer (HAND ≥ 10 m marked
+  "not flood-prone"), and flood v2's fluvial zone is a HAND threshold. Within HAND bands, only the pluvial zone can be
+  tested, and it still agrees with radar-observed flooding; for flood v2 and its fluvial zone, the agreement cannot be
+  separated from terrain. Details: docs/05_satellite_check.md, "Post-hoc: terrain (HAND) control".
+- **Personal details.** One event row gave a missing person's personal details, a street and a nearby landmark. These are
+  withheld ("one person missing"; "Gwagwalada town (street withheld)"); the geocoded point and every result are
+  unchanged. `tests/test_phase5b.py` fails if victims' ages or names appear.
+- **One area per unit.** Unit areas are polygon areas clipped to the FCT (Federal Capital City, FCC-A: 334.2 km²).
+- **One start label:** "c.1986" (the GHSL 1985 epoch) everywhere in text and figures.
+
+## Limitations
+- **No skill against reported city floods.** Against the reported flood events the flood map does no better than
+  settled land in general (lift 0.91, 0.50–1.25; 12 events): reported places sit *higher* above drainage than typical
+  settled land. Urban flooding (drains, culverts, run-off from paved land) is therefore probably under-represented, and
+  exposure in the city is probably understated.
+- **Static terrain.** The terrain is FABDEM (Copernicus DEM, acquired 2011–2015). Later grading, filling, canals and
+  culverts are not in it, and the same terrain is used for every era.
+- **Projected population.** The 2025 population is modelled (GHS-POP 2025 is a projection; WorldPop R2025A is modelled
+  too), and the two products disagree on the FCT total by about 1.8 million.
+- **Relative heat.** Heat is relative land-surface temperature (hotter or cooler than other settled land in the FCT),
+  not air temperature or heat stress. Kwali's heat lead does not survive the elevation check: on elevation-adjusted
+  heat it drops to third (GHS-POP) or fourth (WorldPop) place (docs/03_exposure.md, section 5).
+
 ## History rewrite
 On 17 Dec 2026, git history was rewritten to remove a source URL that named a flood victim. Commit hashes from Phase 4 onward changed (plan commit b0a7e2a is now 3ccf221); the final file tree is byte-identical and the plan commit still contains only the plan file.
 
@@ -188,6 +237,10 @@ On 17 Dec 2026, git history was rewritten to remove a source URL that named a fl
   column in `data/processed/` (including ward rows and the road section table), every figure showing flood zones or
   flood-based counts, and any layer carrying flood scores. No GeoJSON with flood scores is published.
 - Ward rows also carry GRID3's CC BY-SA 4.0; road tables credit © OpenStreetMap contributors (ODbL 1.0).
+- **Ward maps (Phase 5b decision).** GRID3 ward polygons (CC BY-SA 4.0) and FABDEM-derived values (CC BY-NC-SA 4.0)
+  carry two different share-alike terms and are not combined in one published map. Public ward-level outputs are
+  tables (no geometry) or maps with one point per ward over geoBoundaries council outlines (CC BY 4.0). No CC BY ward
+  boundary was found: geoBoundaries has no Nigeria ADM3 (checked 17 Dec 2026). See `docs/sources.md`, section 16e.
 - Outputs using Copernicus EMS GFM (Phase 5 satellite check) carry the notice "Contains modified Copernicus Emergency
   Management Service information 2026" (GFM terms of service read 17 Dec 2026; see `docs/sources.md`, section 16d-1).
 - Details and citations: [`docs/sources.md`](docs/sources.md), section 16b.

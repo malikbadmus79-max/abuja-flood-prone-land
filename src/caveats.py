@@ -18,8 +18,24 @@ def flood_caveat():
             f"{h.lift_lo:.2f}–{h.lift_hi:.2f}; {int(h.n_events)} events)")
 
 
+def event_counts():
+    """(events kept in the cleaned log, held-out events tested, events checked against radar), from the CSVs."""
+    ev = pd.read_csv(PROCESSED / "flood_events.csv", keep_default_na=False)
+    kept = ev[ev.status == "kept"].event_id.nunique()
+    sat = PROCESSED / "satellite" / "satellite_events.csv"
+    radar = len(pd.read_csv(sat)) if sat.exists() else 0
+    return kept, int(headline().n_events), radar
+
+
+def event_counts_sentence():
+    """One wording for the event counts everywhere (Phase 5b)."""
+    kept, tested, radar = event_counts()
+    return f"{kept} events kept; {tested} held-out events tested; {radar} checked against radar."
+
+
 def flood_caveat_line():
-    return f"> **Flood layer caveat.** The flood zones mark {flood_caveat()}. See docs/04_validation.md."
+    return (f"> **Flood layer caveat.** The flood zones mark {flood_caveat()}. {event_counts_sentence()} "
+            f"See docs/04_validation.md.")
 
 
 def growth_developable():
@@ -40,7 +56,7 @@ def growth_developable():
 
 def growth_sentence():
     g = growth_developable()
-    return (f"On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio "
+    return (f"On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain "
             f"is {g['ratio_min']:.2f}–{g['ratio_max']:.2f} in every era, and the 2 km block-bootstrap interval excludes 1 in "
             f"every era (lowest lower bound {g['boot_lo_min']:.2f}, highest upper bound {g['boot_hi_max']:.2f}): on buildable "
             f"land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, "

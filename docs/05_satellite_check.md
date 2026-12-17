@@ -167,10 +167,13 @@ In the primary area (Gwagwalada, Kwali, Abaji, Kuje), pooled over five rainy sea
 
 **What this does and does not show.**
 - This is a test **in the rural river valleys**, where radar can see open water. It is independent of the news-based
-  check of Phase 4.
+  check of Phase 4, but **not independent of terrain**: GFM itself uses height above drainage (HAND) to decide where
+  flooding can be detected, and flood v2's fluvial zone is a HAND threshold. See "Post-hoc: terrain (HAND) control"
+  below.
 - It says nothing about flooding in Abuja city:
   - GFM's exclusion mask removes most built-up land;
-  - across all 17 logged events of Phase 4, radar saw 0 flooded cells within 2 km. 4 events had
+  - 21 events kept; 12 held-out events tested; 17 checked against radar. Across the 17 events checked against radar (the logged events with a full date
+    from 2015 onward), radar saw 0 flooded cells within 2 km. 4 events had
     no acquisition in their window, and around the rest little land was observable (events table). Most logged events
     are urban, and many are short. Radar cannot tell whether they flooded.
 - Radar misses floods in built-up areas, under trees and tall crops, and short flash floods. Over the FCT the
@@ -249,6 +252,42 @@ those places did not flood.
 
 ![Radar-observed flooding over flood-prone terrain](../figures/phase5/satellite_flood_over_v2.png)
 
+### Post-hoc: terrain (HAND) control (Phase 5b; not pre-registered)
+**Why.** GFM's Product Definition Document (v4.0, 14 Oct 2025, sections 2.2.4 and 4.4) states that the GFM Exclusion
+Mask includes a HAND-based sub-layer (HAND-EM): land with HAND ≥ 10 m (HydroSHEDS, from SRTM) is marked "not
+flood-prone" and excluded. The DLR and LIST flood algorithms also use HAND to remove false alarms (DLR takes HAND-EM as
+an input; LIST removes seeds inside the HAND mask and filters flood objects by their HAND distribution). Flood v2's
+fluvial zone is itself a HAND threshold (FABDEM HAND ≤ 5 m, central). So part of the agreement above may come from
+both products using height above drainage, not from flood v2 adding information.
+
+**Control.** Same set-up as the main run (primary area, GSW > 50 % removed, flooded on ≥ 1 day, central, five seasons
+pooled, 2 km block bootstrap, 2,000 resamples, seed 42), comparing layer and non-layer land *within* 1 m bins of FABDEM
+HAND (the HAND flood v2 is built from). HAND-stratified enrichment = observed flooded cells in the layer ÷ the number
+expected if, within each HAND bin, flooding fell on layer and non-layer land in proportion to their area; only bins
+where the layer covers 5–95 % of the observable land are informative. 1 = the layer adds nothing beyond HAND. Verdict
+rule as in the plan, applied post hoc. Script: `src/s48_satellite_hand_control.py`.
+
+| layer | pre-registered enrichment | HAND bins compared (layer covers 5–95 %) | flooded cells in those bins | HAND-stratified enrichment (2 km interval) | enrichment within those bins | post-hoc verdict |
+|---|---|---|---|---|---|---|
+| flood v2 (fluvial or pluvial) | 1.66 | 5–inf m | 175 (3 %) | 0.43 (0.00–0.61) | 0.44 (0.00–0.61) | not testable (too little detected) |
+| fluvial alone | 1.82 | none | 0 (0 %) | — | — | not testable (the layer is a HAND threshold: no HAND-matched comparison exists) |
+| pluvial alone | 2.32 | 0–inf m | 5,766 (100 %) | 1.83 (1.52–2.16) | 2.32 (2.01–2.56) | agrees with observed flooding |
+
+**Result.**
+- **Flood v2 and its fluvial zone: the agreement cannot be separated from terrain.** 97 %
+  of radar-flooded cells lie at FABDEM HAND < 5 m, where flood v2 covers all land, so there is no like-for-like
+  comparison there. The fluvial zone is a pure HAND threshold, so no HAND-matched comparison exists at all. Above 5 m,
+  where flood v2 is only the pluvial extension, 175 flooded cells fall: too few to test
+  (the plan's minimum is 1,111). Read the pre-registered "agrees" for these two layers as *consistent with* the
+  radar, not as an independent test.
+- **Pluvial zone: agrees after the HAND control** (HAND-stratified enrichment 1.83,
+  1.52–2.16, down from 2.32). Within the same
+  height above drainage, radar-flooded cells fall more often in the pluvial zone (flat, wet, low-lying cells) than on
+  other land.
+- Limits: GFM's HAND-EM uses HydroSHEDS HAND, not FABDEM HAND (14 % of the
+  observed land has FABDEM HAND ≥ 10 m), so the control matches on the project's HAND, not on GFM's.
+
+
 ### Outputs
 | File | Content |
 |---|---|
@@ -258,6 +297,7 @@ those places did not flood.
 | `data/processed/satellite/satellite_verdict.csv` | verdict per layer and robustness checks |
 | `data/processed/satellite/satellite_fluvial_minus_pluvial.csv` | paired difference with interval |
 | `data/processed/satellite/satellite_seasons.csv`, `satellite_events.csv`, `satellite_best_day.csv` | seasons, events, best day |
+| `data/processed/satellite/satellite_hand_control.csv`, `satellite_hand_bins.csv` | post-hoc HAND control (Phase 5b) and its 1 m HAND bins |
 | `data/processed/satellite/NOTICE.md` | the GFM notice for every CSV in that folder |
 | `figures/phase5/satellite_flood_over_v2.png` | best-observed day over flood-prone terrain (notice printed on the figure) |
 Built by `src/s42_gfm.py` (download; per-day masks in `data/interim/gfm/`, git-ignored) and

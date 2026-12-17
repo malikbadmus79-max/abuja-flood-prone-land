@@ -117,6 +117,30 @@ def town_units(L):
     return out
 
 
+def unit_areas_km2():
+    """Polygon areas (km², clipped to the FCT) of the town units: one value per unit, as in Phase 2 (FCC-A 334.2 km²).
+    Phase 5b: replaces the 100 m cell count, which differed slightly by rasterisation (FCC-A 335.4 km²)."""
+    import geopandas as gpd
+    from src.config import CRS_METRIC, FCT_BOUNDARY, FCT_COUNCILS, FCT_WARDS
+    fct = gpd.read_file(FCT_BOUNDARY).to_crs(CRS_METRIC).union_all()
+    w = gpd.read_file(FCT_WARDS).to_crs(CRS_METRIC)
+    fcc = w[w.ward.isin(FCC_WARDS)].union_all().intersection(fct)
+    c = gpd.read_file(FCT_COUNCILS).to_crs(CRS_METRIC)
+    c["unit"] = c["shapeName"].replace({"Municipal Area Council": "AMAC"})
+    area = {r.unit: r.geometry.intersection(fct).area / 1e6 for r in c.itertuples()}
+    out = {"Federal Capital City (FCC-A)": fcc.area / 1e6, "Rest of AMAC": area.pop("AMAC") - fcc.area / 1e6}
+    return {k: round(v, 1) for k, v in (out | area).items()}
+
+
+def update_areas():
+    """Rewrite only the area column of towns_comparison.csv (no re-run of the growth tests)."""
+    t = pd.read_csv(PROCESSED / "towns_comparison.csv")
+    t["area_km2"] = t.unit.map(unit_areas_km2())
+    assert t.area_km2.notna().all()
+    t.to_csv(PROCESSED / "towns_comparison.csv", index=False)
+    return t
+
+
 def growth_for_unit(m, built, masks, fs, block_cells):
     """Growth ratios for one unit: whole period and eras (10 % / central), ranges over 9 combinations."""
     slope, water, prot = masks
@@ -152,10 +176,11 @@ def towns(L=None):
     hot_o = L["hot"][20]
     hot_e = read(HV2B / "hotspot_elevadj_top20.tif") == 1
     rows, eras = [], []
+    areas = unit_areas_km2()
     for name, kind, m in town_units(L):
         g = growth_for_unit(m, built, (slope, water, prot), fs, int(2000 / G100.res))
         c, rng = g["c.1986–2025"]
-        r = {"unit": name, "kind": kind, "area_km2": round(m.sum() * 0.01, 1),
+        r = {"unit": name, "kind": kind, "area_km2": areas[name],
              "new_built_km2_1986_2025": round(c["new_km2"], 1),
              "growth_ratio_all_land": round(c["all land"], 3),
              "growth_ratio_all_land_range": f"{rng['all land'][0]:.2f}–{rng['all land'][1]:.2f}",

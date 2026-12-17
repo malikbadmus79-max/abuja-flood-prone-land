@@ -129,7 +129,7 @@ def fig_split():
         ax.hlines(y + off, a, b, color=INK, linewidth=1)
     ax.axvline(0, color=INK, linewidth=0.8)
     ax.set_yticks(y, units)
-    ax.set_xlabel("people (thousands), change c.1985–2025")
+    ax.set_xlabel("people (thousands), change c.1986–2025")
     ax.grid(axis="x", color=GRID_C, linewidth=0.5)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -139,7 +139,7 @@ def fig_split():
                        Patch(facecolor=ORANGE, label="shift part (change in where people live)"),
                        Line2D([], [], color=INK, lw=1, label="range over low / high variants")],
               loc="lower right", frameon=False, fontsize=7)
-    note(fig, f"GHS-POP R2023A, 1985 to 2025 (2025 is a projection); central variant of {SCREEN}. The two parts add up "
+    note(fig, f"GHS-POP R2023A, c.1986 (GHSL epoch 1985) to 2025 (2025 is a projection); central variant of {SCREEN}. The two parts add up "
               f"exactly to the change (symmetric split). WorldPop has 2020 and 2025 only: see docs/05_panel.md.", y=-0.04)
     save(fig, "exposure_split_by_council.png")
 
@@ -201,27 +201,33 @@ def fig_wards():
     w = w.merge(p[["ward_id", "summary_high_columns"]], on="ward_id")
     fct = gpd.read_file(FCT_BOUNDARY).to_crs(w.crs)
     w = gpd.clip(w, fct)
+    # Phase 5b licence fix: one point per ward, no GRID3 ward polygons (share-alike geometry not combined with
+    # FABDEM-derived columns). INTERNAL ONLY: a count of "high" columns acts like a composite index.
+    w = w.assign(geometry=w.representative_point())
     kmax = int(max(6, p.summary_high_columns.max()))
     classes = list(range(0, kmax + 1))
     cols = (["#f4f4f4"] + SEQ[1:] + ["#08254d"])[: kmax + 1]  # 0 neutral; 1.. single-hue blue, light -> dark
     assert len(cols) == kmax + 1, "more classes than ramp steps"
     cmap = ListedColormap(cols[: kmax + 1])
     fig, ax = plt.subplots(figsize=(6.4, 6.8))
-    w.plot(ax=ax, column="summary_high_columns", cmap=cmap, vmin=-0.5, vmax=kmax + 0.5, edgecolor="white", linewidth=0.5)
+    w.plot(ax=ax, column="summary_high_columns", cmap=cmap, vmin=-0.5, vmax=kmax + 0.5, edgecolor=INK, linewidth=0.5,
+           markersize=55, zorder=5)
     gpd.read_file(FCT_COUNCILS).to_crs(w.crs).boundary.plot(ax=ax, color=INK2, linewidth=0.8)
     fct.boundary.plot(ax=ax, color=INK, linewidth=1.0)
     x0, y0, x1, y1 = fct.total_bounds
     pad = 4000
     frame(ax, x0 - pad, y0 - pad, x1 + pad, y1 + pad, 20)
     counts = p.summary_high_columns.value_counts()
-    leg = [Patch(facecolor=cols[k], edgecolor=GRID_C, label=f"{k} ({int(counts.get(k, 0))} wards)") for k in classes]
+    leg = [Line2D([], [], marker="o", ls="", markerfacecolor=cols[k], markeredgecolor=INK, markersize=7,
+                  label=f"{k} ({int(counts.get(k, 0))} wards)") for k in classes]
     leg.append(Line2D([], [], color=INK2, lw=0.8, label="area council boundary"))
     ax.legend(handles=leg, title="columns classed 'high' (of 10)", loc="upper left", bbox_to_anchor=(1.0, 1.0),
               frameon=False, fontsize=7, title_fontsize=7)
-    ax.set_title("Ward indicator panel: on how many columns is a ward 'high'?", loc="left")
-    note(fig, f"'High' = in the top fifth of the 62 wards in at least 80 % of the variant combinations of that column. "
-              f"A count of columns, not an index: columns are not weighted or added. Columns: 4 heat (no flood input) and 6 "
-              f"using {SCREEN}. Ward boundaries: GRID3 v4.0 (CC BY-SA 4.0); flood columns: FABDEM-derived (CC BY-NC-SA 4.0).",
+    ax.set_title("INTERNAL ONLY. Ward panel: on how many columns is a ward 'high'?", loc="left")
+    note(fig, f"INTERNAL ONLY, not for public outputs: counting 'high' columns acts as a composite index. 'High' = in the "
+              f"top fifth of the 62 wards in at least 80 % of the variant combinations of that column. Columns: 4 heat (no "
+              f"flood input) and 6 using {SCREEN}. One point per ward (inside each GRID3 v4.0 ward; no ward polygons drawn); "
+              f"council outlines: geoBoundaries (CC BY 4.0); flood columns: FABDEM-derived (CC BY-NC-SA 4.0).",
          y=0.02)
     save(fig, "ward_high_columns_map.png")
 

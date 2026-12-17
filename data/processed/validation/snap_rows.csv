@@ -4,4 +4,4 @@ row_id,place_as_reported,snap_note,hit_as_geocoded,hit_snapped
 16,"Tungan Madaki (river crossing, Jiwa)","nearest OSM bridge (unclassified, osm_id 370853831), 589 m",True,True
 42,Bridge linking Gaduwa and Durumi,"nearest OSM road / mapped stream crossing, 457 m",True,True
 43,"Bridge around the Diamond Bank area, Wuse 2","nearest OSM bridge (primary, osm_id 582886065), 117 m",True,True
-61,"Gwagwalada town (street withheld)","nearest OSM bridge (primary, osm_id 574081544), 274 m",True,True
+61,Gwagwalada town (street withheld),"nearest OSM bridge (primary, osm_id 574081544), 274 m",True,True

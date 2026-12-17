@@ -1,6 +1,6 @@
 # Phase 5: exposure split, planned city vs satellite towns, ward indicator panel
 
-> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). See docs/04_validation.md.
+> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See docs/04_validation.md.
 
 Phase 5 adds an independent satellite check: see [05_satellite_check.md](05_satellite_check.md).
 
@@ -14,20 +14,20 @@ administrations.*
 - **Facility flood tests:** these now have the spatial block test that the heat tests already had. See
   docs/03_exposure.md, section 4, "Clustering (Phase 5)". Findings with the block test, vs settled land: AMAC all schools, AMAC school: primary. Binomial findings that no longer hold: FCT all schools, FCT school: secondary, Bwari health: primary, Gwagwalada all schools.
 - **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
-  `docs/sources.md`. The publisher and "not accessible" are kept. The URL is still in earlier commits of the local
-  history; rewriting history was not done.
+  `docs/sources.md`. The publisher and "not accessible" are kept. History was rewritten on 17 Dec 2026 (see README).
 - **Kutunku check:** `src/s34_kutunku.py` was re-run, because Planetary Computer was reachable on 2026-12-16. Its
-  outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical.
+  outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical. (Phase 5b later
+  withheld one event's personal details and replaced the ward outline in the figure by a ward point; see the README.)
 
 ## 1. Exposure split: more people, or people settling differently?
 
-People on flood-prone terrain F = population P × share s on flood-prone terrain. The change from 1985 to 2025 is
+People on flood-prone terrain F = population P × share s on flood-prone terrain. The change from c.1986 to 2025 is
 split exactly into two parts. There is no residual.
 - **Growth part:** (P₁ − P₀) × average share. This is the change if the share had stayed the same.
 - **Shift part:** (s₁ − s₀) × average population. This is the change from people settling more, or less, on
   flood-prone terrain.
 
-GHS-POP is the only product with 1985 (low estimate). WorldPop R2025A has 2020 and 2025 only, so it enters the
+GHS-POP is the only product with the c.1986 epoch (GHSL 1985; low estimate). WorldPop R2025A has 2020 and 2025 only, so it enters the
 2020–2025 split. Flood variants are low / central / high.
 
 The classes were fixed before the numbers were seen. They use the shift part as a share of the change in every
@@ -36,8 +36,8 @@ flood variant:
 - *meaningful shift towards / away from* flood-prone terrain: at least +20 % / at most −20 %;
 - *mixed across variants*: anything else.
 
-**c.1985–2025 (GHS-POP):**
-| unit | share on flood-prone terrain 1985 → 2025 | change (people) | growth part | shift part | shift, % of change (low–high) | class |
+**c.1986–2025 (GHS-POP):**
+| unit | share on flood-prone terrain c.1986 → 2025 | change (people) | growth part | shift part | shift, % of change (low–high) | class |
 |---|---|---|---|---|---|---|
 | FCT | 23.4 % → 22.7 % | +695,994 | +709,235 | -13,241 | -1.9 % (-6.7 to -1.2) | mostly growth |
 | Abaji | 38.5 % → 25.2 % | +30,563 | +41,222 | -10,659 | -34.9 % (-35.8 to -13.6) | mixed across variants |
@@ -84,8 +84,9 @@ GHS-POP numbers, not independent evidence on where people settled.
 ## 2. Planned city vs satellite towns
 
 Units:
-- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa. It
-  approximates the planned core and is a cross-check extent, not an official boundary;
+- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa
+  (334.2 km², polygon area clipped to the FCT). It approximates the planned core and is a cross-check extent,
+  not an official boundary;
 - the **rest of AMAC**;
 - each **other council**.
 
@@ -96,12 +97,12 @@ variant; the ranges cover 3 thresholds × 3 flood variants. The 2 km block boots
 
 | unit | area km² | new built-up km² (c.1986–2025) | growth ratio, all land (range) | growth ratio, developable (range) | developable, 2 km bootstrap |
 |---|---|---|---|---|---|
-| Federal Capital City (FCC-A) | 335.4 | 130.1 | 1.02 (0.79–1.10) | 0.93 (0.69–1.03) | 0.87–0.98 |
-| Rest of AMAC | 1140.5 | 155.8 | 1.02 (0.77–1.13) | 0.91 (0.68–1.00) | 0.83–0.99 |
-| Abaji | 948.4 | 15.1 | 0.84 (0.56–0.99) | 0.75 (0.50–0.89) | 0.63–0.91 |
+| Federal Capital City (FCC-A) | 334.2 | 130.1 | 1.02 (0.79–1.10) | 0.93 (0.69–1.03) | 0.87–0.98 |
+| Rest of AMAC | 1141.4 | 155.8 | 1.02 (0.77–1.13) | 0.91 (0.68–1.00) | 0.83–0.99 |
+| Abaji | 948.7 | 15.1 | 0.84 (0.56–0.99) | 0.75 (0.50–0.89) | 0.63–0.91 |
 | Bwari | 1030.8 | 81.8 | 1.23 (0.97–1.36) | 1.13 (0.86–1.22) | 0.99–1.26 |
 | Gwagwalada | 1036.8 | 46.7 | 1.05 (1.01–1.12) | 1.00 (0.96–1.07) | 0.85–1.15 |
-| Kuje | 1887.4 | 39.3 | 1.05 (0.83–1.24) | 0.83 (0.65–0.99) | 0.72–0.97 |
+| Kuje | 1887.8 | 39.3 | 1.05 (0.83–1.24) | 0.83 (0.65–0.99) | 0.72–0.97 |
 | Kwali | 1241.5 | 22.5 | 1.47 (1.25–1.61) | 1.27 (1.09–1.40) | 1.09–1.45 |
 
 Developable-land ratio by era (central):
@@ -137,8 +138,8 @@ Developable-land ratio by era (central):
 | Kwali | 88,338 (39,135–160,186) | 37.9 % (16.8 %–68.7 %) | 75,290 (38,720–129,821) | 38.0 % (19.6 %–65.6 %) |
 
 - **Counts:** the Federal Capital City (FCC-A) has the most people on flood-prone terrain with both population products. The units with the most people hold the most people on flood-prone terrain.
-- **Shares:** the planned city's share is 19.9 % (GHS-POP), against
-  22.7 % for the FCT.
+- **Shares** (fractional share: Σ population × flood score ÷ population, GHS-POP 2025, central): the planned city's
+  share is 19.9 %, against 22.7 % for the FCT.
 - **Highest shares:** Kwali and Gwagwalada.
 
 **Relative heat** (hotspots = top 20 % of the FCT's settled cells; relative to the FCT, not an absolute temperature)
@@ -251,8 +252,9 @@ fifth: 100 % means every combination agrees.
 - `summary_*`: combines heat and flood classes: CC BY-NC-SA 4.0 (FABDEM terms apply).
 
 Because the ward geometry is share-alike (GRID3) and the flood columns are non-commercial share-alike (FABDEM), the
-table is published as a summary table without geometry. The map below draws GRID3 polygons shaded by the count of
-"high" columns, under the stricter FABDEM terms.
+table is published as a summary table without geometry. GRID3 ward polygons and FABDEM-derived values are not combined
+in one published map: ward maps show one point per ward (Phase 5b). The map below is **internal only, not for public
+outputs**: counting "high" columns acts as a composite index.
 
 Column blocks:
 - ward: `ward_id`, `ward_name`, `ward_council`, `ward_area_km2`
@@ -261,7 +263,7 @@ Column blocks:
 - flood: `flood_people`, `flood_people_wp`, `flood_people_range`, `flood_people_class`, `flood_people_top_fifth_share`, `flood_people_share`, `flood_people_share_wp`, `flood_people_share_range`, `flood_people_share_class`, `flood_people_share_top_fifth_share`, `flood_schools`, `flood_schools_range`, `flood_schools_class`, `flood_schools_top_fifth_share`, `flood_health`, `flood_health_range`, `flood_health_class`, `flood_health_top_fifth_share`, `flood_major_road_km`, `flood_major_road_km_range`, `flood_major_road_km_class`, `flood_major_road_km_top_fifth_share`, `flood_growth_ratio_dev`, `flood_growth_ratio_dev_range`, `flood_growth_ratio_dev_class`, `flood_growth_ratio_dev_top_fifth_share`, `flood_major_road_km_total`, `flood_growth_new_dev_km2`, `flood_growth_computable`
 - summary: `summary_high_heat_columns`, `summary_high_flood_columns`, `summary_high_columns`, `summary_high_list`
 
-![Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
+![INTERNAL ONLY. Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
 
 ## 4. Limitations
 - **Screening layer.** Flood-prone terrain is a terrain-based screening layer. It is not validated against reported

@@ -270,22 +270,23 @@ def fig_wards():
                         ["< 5k", "5–10k", "10–20k", "20–40k", "40–80k", "≥ 80k"], "people in flood zones"),
               "share": ("flood_share_central", [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1.01],
                         ["< 10 %", "10–20 %", "20–30 %", "30–40 %", "40–50 %", "≥ 50 %"], "share of ward population")}
+    # Phase 5b licence fix: one point per ward (inside the ward), no GRID3 ward polygons, so GRID3's share-alike
+    # geometry is not combined with FABDEM-derived values in one map. Council outlines: geoBoundaries (CC BY 4.0).
+    pts = [label_point(gm) for gm in w.geometry]
+    w = pd.DataFrame({"ward": w["ward"], "council": w["council"], "px": [q.x for q in pts], "py": [q.y for q in pts]})
+    fct_shape = gpd.read_file(FCT_BOUNDARY).to_crs(G100.crs).union_all()
     fig, axes = plt.subplots(2, 2, figsize=(14, 15))
     for row, (kind, (col, breaks, labels, ltitle)) in enumerate(scales.items()):
         cmap, norm = ListedColormap(SEQ), BoundaryNorm(breaks, len(SEQ))
         for ax, prod in zip(axes[row], PROD):
-            g = w.merge(p[p["product"] == prod][["unit", "council", col]], left_on=["ward", "council"],
-                        right_on=["unit", "council"], how="left")
-            g.plot(ax=ax, column=col, cmap=cmap, norm=norm, edgecolor="white", linewidth=0.4)
+            sel = p[p["product"] == prod][["unit", "council", "flood_central", "flood_share_central"]]
+            g = w.merge(sel, left_on=["ward", "council"], right_on=["unit", "council"], how="left")
+            size = circle_size(g.flood_central) if kind == "share" else 60
+            ax.scatter(g.px, g.py, c=g[col], cmap=cmap, norm=norm, s=size, edgecolor=INK, linewidth=0.6, zorder=5)
             x0, y0, x1, y1 = bounds()
             ax.set_xlim(x0, x1), ax.set_ylim(y0, y1)
             handles = [Patch(color=c, label=lab) for c, lab in zip(SEQ, labels)]
-            if kind == "share":  # proportional symbols: people in flood zones (count) on top of the share
-                cnt = w.merge(p[p["product"] == prod][["unit", "council", "flood_central"]], left_on=["ward", "council"],
-                              right_on=["unit", "council"], how="left")
-                pts = [label_point(gm) for gm in cnt.geometry]
-                ax.scatter([q.x for q in pts], [q.y for q in pts], s=circle_size(cnt.flood_central), facecolor="none",
-                           edgecolor=INK, linewidth=0.9, zorder=5)
+            if kind == "share":  # circle size: people in flood zones (count); colour: share
                 ckey = ax.legend(handles=[Line2D([], [], marker="o", ls="", markerfacecolor="none", markeredgecolor=INK,
                                                  markersize=np.sqrt(circle_size(v)), label=f"{v / 1000:.0f}k")
                                           for v in CIRCLE_KEYS], title="circles: people in flood zones (central)",
@@ -295,10 +296,12 @@ def fig_wards():
             leg = ax.legend(handles=handles, title=ltitle, title_fontsize=7, loc="lower right", fontsize=7, frameon=True,
                             framealpha=1, edgecolor=GRID_C)
             what = "people in flood zones per ward" if kind == "count" else "share of each ward's people in flood zones"
-            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=w.union_all(),
+            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=fct_shape,
                       avoid_extra=[legend_box(ax, ckey)] if kind == "share" else [])
     note(fig, "People in flood zones = Σ population × flood score v2 (central) over the ward's 100 m cells; share = that ÷ ward population. "
-              "GRID3 operational wards v4.0 (62 wards, CC BY-SA 4.0); FCT cells outside every ward polygon (edge slivers) take the nearest ward. "
+              "One point per ward (a point inside each GRID3 operational ward v4.0); no ward polygons are drawn, so GRID3's "
+              "share-alike (CC BY-SA 4.0) geometry is not combined with FABDEM-derived (CC BY-NC-SA 4.0) values. Council "
+              "outlines: geoBoundaries (CC BY 4.0). FCT cells outside every ward polygon (edge slivers) take the nearest ward. "
               "EPSG:32632.", y=0.06)
     save(fig, "wards_people_in_flood_zones.png")
 

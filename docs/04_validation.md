@@ -5,6 +5,7 @@ Revised in Phase 4c (second peer review): cleaned event log, event-level primary
 radius 250 m with street rows at 100 m. Everything added in Phases 4b and 4c is post-hoc.*
 
 > **Standard caveat (used in docs 02, 03 and the README):** the flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events).
+> 21 events kept; 12 held-out events tested; 17 checked against radar.
 
 ## Summary
 
@@ -535,8 +536,8 @@ misses. 7 of 10 held-out misses have a zone cell within 500 m.
   zone against 0.5 % outside it. That water is the river channel itself; no standing floodwater is visible in
   the built-up valleys on that date (late October, after the main floods).
 - **Reports.** 5 logged rows lie in or within 2 km of the ward: the July 2020 Gwagwalada floods (Angwan Dodo,
-  Dagiri by the river bank, the Gwagwalada bridge, the town) and one person missing in a flooded culvert in
-  Gwagwalada town on 9 Sep 2026. All testable ones are hits; given how much land the zone flags (section 3), that
+  Dagiri by the river bank, the Gwagwalada bridge, the town) and a flooded culvert in Gwagwalada town in 2026 (one
+  person missing). All testable ones are hits; given how much land the zone flags (section 3), that
   is not evidence on its own.
 
 **Verdict: real in kind, probably overstated in size.** Kutunku really is a densely built river-bend and valley-floor

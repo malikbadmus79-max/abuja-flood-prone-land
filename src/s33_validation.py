@@ -222,7 +222,8 @@ def distance_to_zone(zone, grid=G100):
 def geocode_type(row):
     """How precisely the point locates the reported place (from the geocode method and note)."""
     note, m = str(row["geocode_note"]), row["geocode_method"]
-    if m in ("street", "osm_bridge", "mid") or "fuel station" in note or "bus_stop" in note.lower():
+    if (m in ("street", "osm_bridge", "mid") or "fuel station" in note or "bus_stop" in note.lower()
+            or "landmark withheld" in note):  # Phase 5b: row 61's named spot, withheld (it could identify a person)
         return "street, bridge or named spot"
     if m == "osm" and ("District" in note or "Basic Estate" in note):
         return "district or estate centre"

@@ -69,7 +69,7 @@ def test_quotes_name_no_victim(ev):
     the test until it is checked by hand. The Daily Trust 10 Sep article names the missing person; no quote does."""
     allowed = {"A", "AMAC", "Abuja", "Airport", "Among", "Apo", "August", "Azikiwe", "Carters", "Clobek", "Council",
                "Court", "Dawaki", "Dei", "Dei-", "Dogongada", "Estates", "Expressway", "FCT", "Galadimawa-", "Gold", "In",
-               "It", "Light", "Metropolis", "Nnamdi", "On", "Recent", "Several", "The", "Tiv", "Wisdom"}
+               "It", "Light", "Metropolis", "Nnamdi", "On", "Recent", "Road", "Several", "The", "Tiv", "Wisdom"}
     word = r"\b[A-Z][A-Za-z'\-]*"
     places = set(re.findall(word, " ".join(ev.place_as_reported)))
     for _, r in ev.iterrows():

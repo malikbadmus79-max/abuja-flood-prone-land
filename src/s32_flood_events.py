@@ -223,8 +223,10 @@ E = [
      "caused serious upset in the city's prime towns-Asokoro, Maitama, Guzape, Lokogoma, Garki and Wuse.", "", "", "as above"),
     ("E2026-08-18", "2026-08-18", "as above", "Wuse", "ward", "osm:Wuse District", "vanguard_2026",
      "caused serious upset in the city's prime towns-Asokoro, Maitama, Guzape, Lokogoma, Garki and Wuse.", "", "", "as above"),
+    # Phase 5b: street, landmark and the missing person's details withheld (they could identify the person); the point
+    # is the one geocoded in Phase 4c, kept as fixed coordinates so the analysis is unchanged.
     ("E2026-09-09", "2026-09-09", "'on Wednesday', article of Thu 10 Sep 2026", "Gwagwalada town (street withheld)",
-     "street", "kutunku_withheld", "dt_2026_0910", "fell into a flooded culvert as they attempted to cross a double-cell culvert",
+     "street", "fixed:288024.7081329727,989410.2380274147", "dt_2026_0910", "fell into a flooded culvert as they attempted to cross a double-cell culvert",
      "one person missing", "", "FCTA: inadequate drainage, undersized bridges, obstructed waterways"),
 ]
 
@@ -439,14 +441,9 @@ def geocode(spec, osm, fac, roads, manual_xy):
         b = b.assign(d=b.distance(town)).sort_values("d").iloc[0]
         p = b.geometry.interpolate(0.5, normalized=True)
         return p, "osm_bridge", f"OSM {b['highway']} bridge nearest OSM '{arg}' town node ({b['d']:.0f} m), osm_id {b['osm_id']}"
-    if spec == "kutunku_withheld":
-        m = osm[(osm["name"] == "(withheld)") & osm["kind"].fillna("").str.contains("fuel")]
-        ku = fac[fac["fname"].str.contains("Kutunku", na=False)]
-        c, _, _ = robust_centroid(np.c_[ku.geometry.x, ku.geometry.y])
-        d = m.geometry.distance(Point(c))
-        r = m.loc[d.idxmin()]
-        return r.geometry, "osm", (f"street-level OSM point (landmark withheld), {d.min():.0f} m from the "
-                                   f"centroid of the GRID3 Kutunku facilities")
+    if kind == "fixed":
+        x, y = (float(v) for v in arg.split(","))
+        return Point(x, y), "osm", "street-level OSM point (Phase 4c); landmark withheld because it could identify a missing person"
     raise ValueError(spec)
 
 

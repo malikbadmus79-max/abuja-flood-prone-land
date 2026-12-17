@@ -13,9 +13,9 @@ disproportionately onto flood-prone land. Every number comes from a CSV in `data
   represented, and FABDEM's elevation dates from 2011–2015.
 
 <!-- phase4c:start -->
-> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). See docs/04_validation.md.
+> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See docs/04_validation.md.
 
-**Main growth result (Phase 4c wording).** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See Section 3b.
+**Main growth result (Phase 4c wording).** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See Section 3b.
 <!-- phase4c:end -->
 
 ## 1. Method
@@ -71,8 +71,8 @@ These are the same dates Mahmoud et al. (2016) used for 1986, 2001 and 2014.
 ### 1.4 Cross-check extent: the Federal Capital City (FCC)
 - **Mahmoud et al.'s study area:** "the FCC … approximately 400 km²". The paper gives no boundary file.
 - **FCC-A (main):** the union of the GRID3 wards that hold the planned city's phases: **City Center 1, Garki 1, Wuse and
-  Gwarinpa**, 334 km².
-- **FCC-B (wider):** FCC-A plus **Kabusa**, 550 km².
+  Gwarinpa**, 334.2 km² (polygon area inside the FCT; the same value is used for the Federal Capital City in Phase 5).
+- **FCC-B (wider):** FCC-A plus **Kabusa**, 549.7 km².
 - FCC-A and FCC-B bracket the paper's 400 km². Wards are administrative units, so the match is approximate.
 
 ## 2. Results
@@ -474,7 +474,7 @@ exclusions do most of the work. Denominator size:
   c.1986–1995, developable, slope < 15 %, within 1 km of built-up, without Aqueduct, low flood, 20% built-up).
   Kwali's excess holds on the high flood definition and on almost every central combination; on the narrowest one (low variant: HAND ≤ 2 m and the
   wettest TWI cells), especially without the Aqueduct riverine overlay, it does not.
-- **FCT-wide, developable land:** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth-into-risk ratio is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00.
+- **FCT-wide, developable land:** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00.
 
 | era | FCT ratio, developable < 15 % (central) | 2 km block bootstrap 95 % | excludes 1 |
 |---|---|---|---|

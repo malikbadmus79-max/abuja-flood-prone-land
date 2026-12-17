@@ -424,11 +424,12 @@ Wards with the most people in flood zones (central; ranked by GHS-POP):
 
 Wards consistently and materially above the FCT flood share: {', '.join(f"{r.unit} ({r.council})" for _, r in above_w.iterrows())}.
 
-**Kutunku** (Gwagwalada town) stands out. On the cautious (low) flood variant, {pct(kut.loc[GHS, 'flood_share_low'], 0)}
-(GHS-POP) / {pct(kut.loc[WP, 'flood_share_low'], 0)} (WorldPop) of its people live on flood-prone terrain (central
-{pct(kut.loc[GHS, 'flood_share_central'], 0)} / {pct(kut.loc[WP, 'flood_share_central'], 0)}); and most of them are also in heat hotspots:
-{k(kut.loc[GHS, 'both_central'])} of {k(kut.loc[GHS, 'flood_central'])} (GHS-POP). It holds
-{pct(kut.loc[GHS, 'both_central'] / fg.both_central, 0)} of everyone in both hazards in the FCT.
+**Kutunku** (Gwagwalada town): the high exposure is **real in kind, probably overstated in size** (Phase 4 check,
+docs/04_validation.md section 6). On the cautious (low) flood variant, {pct(kut.loc[GHS, 'flood_share_low'], 0)}
+(GHS-POP) to {pct(kut.loc[WP, 'flood_share_low'], 0)} (WorldPop) of its people live on flood-prone terrain: use this
+as the cautious figure. The central
+variant ({pct(kut.loc[GHS, 'flood_share_central'], 0)} / {pct(kut.loc[WP, 'flood_share_central'], 0)}) is an upper-range estimate:
+its zone bands along the tributaries are wider than the channels visible in imagery.
 
 ## 2. Schools and health facilities
 
@@ -533,14 +534,19 @@ Other findings within councils (by level or category): {', '.join(f"{r.unit} {r.
 All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 
 **Findings.**
-- **Flood findings** (consistent, q < 0.05, FCR interval excludes the baseline): {'; '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}-exposed, ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in flood_findings.iterrows())}.
-  {'All are *under*-exposure: no group is a finding for over-exposure.' if (flood_findings.direction_vs_settled == 'below').all() else ''}
-- **Schools are under-exposed to flood across the FCT.** {pct(fs.flood_share_central)} of schools are in flood
-  zones, against {pct(fs.settled_flood_share_central)} of settled land (ratio {fs.ratio_vs_settled_central:.2f},
-  range over variants {min(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}–{max(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}).
-  The FCR interval excludes the settled share. The effect is strongest in AMAC (ratio {am.ratio_vs_settled_central:.2f}),
-  where school coverage is also weakest (section 2). Allowing for clustering (2 km block test, below), the FCT-wide
-  result is {st2(fb_fs)}; AMAC's is {st2(fb_am)}.
+- **Schools (main result: the 2 km block test, which allows for clustering; details below).** FCT schools:
+  **{fb_fs.status_vs_settled} vs settled land** ({pct(fb_fs.flood_share_central)} of schools vs
+  {pct(fb_fs.settled_flood_share_central)} of settled land, ratio {fb_fs.ratio_vs_settled:.2f}, q {fb_fs.q_block_vs_settled:.3f});
+  {fb_fs.status_vs_density_matched} only against the built-density-matched baseline (q {fb_fs.q_block_vs_density_matched:.3f}).
+  **AMAC schools are under-exposed** ({pct(fb_am.flood_share_central)} vs {pct(fb_am.settled_flood_share_central)},
+  ratio {fb_am.ratio_vs_settled:.2f}, q {fb_am.q_block_vs_settled:.3f}; {st2(fb_am)}), where school coverage is also
+  weakest (section 2).
+- *Older result (Phase 3b binomial test with FCR intervals, which treats facilities as independent and so overstates
+  the evidence):* FCT schools under-exposed ({pct(fs.flood_share_central)} vs {pct(fs.settled_flood_share_central)},
+  ratio {fs.ratio_vs_settled_central:.2f}, range over variants {min(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}–{max(fs.ratio_vs_settled_low, fs.ratio_vs_settled_central, fs.ratio_vs_settled_high):.2f}).
+  Binomial flood findings: {'; '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}-exposed, ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in flood_findings.iterrows())}.
+  {'All are *under*-exposure.' if (flood_findings.direction_vs_settled == 'below').all() else ''} The FCT-wide school
+  finding does not hold with the block test.
 - **Health facilities overall track settled land** ({pct(fh.flood_share_central)} vs {pct(fh.settled_flood_share_central)}; {fh.flood_status}).
   Bwari's primary health facilities are under-exposed ({pct(bwpri.flood_share_central)} vs {pct(bwpri.settled_flood_share_central)}; {bwpri.flood_status}).
 - **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
@@ -683,14 +689,16 @@ flood columns of all `exposure_*.csv` tables (people, wards, facilities, roads, 
 and every figure that shows flood zones. They may be shared for non-commercial use with attribution, under the same
 licence. Road geometry comes from OSM (ODbL); a GeoJSON that joins OSM geometry to flood scores would mix the two
 licences, so the section GeoJSON is kept local (`data/interim/roads/`, git-ignored) and not published. The CSV lists
-sections by name, ref and length only. Heat-only outputs follow the Landsat / MODIS / GHSL terms (`docs/sources.md`).
+sections by name, ref and length only. Likewise GRID3 ward polygons (CC BY-SA 4.0) are not combined with flood values in
+a published map: the ward figure draws one point per ward (`docs/sources.md`, section 16e). Heat-only outputs follow the
+Landsat / MODIS / GHSL terms (`docs/sources.md`).
 
 ## Figures (figures/phase3/)
 - `people_flood_heat_by_council.png`: people in flood zones, heat hotspots and both, by council, GHS-POP and WorldPop.
 - `facilities_in_flood_zones_map.png`: schools and health facilities in flood zones (central), with an inset for the
   AMAC / Bwari city area.
 - `roads_in_flood_zones_by_class.png`: road km in flood zones by class and council.
-- `wards_people_in_flood_zones.png`: per ward, GHS-POP and WorldPop: people in flood zones (top row, count) and the
+- `wards_people_in_flood_zones.png`: one point per ward (no ward polygons; see Licence), GHS-POP and WorldPop: people in flood zones (top row, count) and the
   share of the ward's people in flood zones (bottom row, with circles sized by the count). The count map highlights
   large urban wards; the share map highlights wards where most residents live on flood-prone land, whatever the ward's
   size.

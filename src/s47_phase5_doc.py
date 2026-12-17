@@ -10,7 +10,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
-from src.caveats import flood_caveat_line
+from src.caveats import event_counts_sentence, flood_caveat_line
 from src.config import DOCS, PROCESSED
 
 SAT = PROCESSED / "satellite"
@@ -66,7 +66,7 @@ def split_section():
     d = pd.read_csv(PROCESSED / "exposure_split.csv")
     main = s[s.period == "1985–2025"]
     t1 = pd.DataFrame([{"unit": r.unit,
-                        "share on flood-prone terrain 1985 → 2025": f"{pct(r.share_start_central)} → {pct(r.share_end_central)}",
+                        "share on flood-prone terrain c.1986 → 2025": f"{pct(r.share_start_central)} → {pct(r.share_end_central)}",
                         "change (people)": f"{r.change_central:+,}", "growth part": f"{r.growth_part_central:+,}",
                         "shift part": f"{r.shift_part_central:+,}",
                         "shift, % of change (low–high)": f"{r.shift_pct_central:+.1f} % ({r.shift_pct_min:+.1f} to {r.shift_pct_max:+.1f})",
@@ -89,13 +89,13 @@ def split_section():
                           f"(central {r.shift_pct_central:+.0f} %)" for _, r in mixed.iterrows())
     return f"""## 1. Exposure split: more people, or people settling differently?
 
-People on flood-prone terrain F = population P × share s on flood-prone terrain. The change from 1985 to 2025 is
+People on flood-prone terrain F = population P × share s on flood-prone terrain. The change from c.1986 to 2025 is
 split exactly into two parts. There is no residual.
 - **Growth part:** (P₁ − P₀) × average share. This is the change if the share had stayed the same.
 - **Shift part:** (s₁ − s₀) × average population. This is the change from people settling more, or less, on
   flood-prone terrain.
 
-GHS-POP is the only product with 1985 (low estimate). WorldPop R2025A has 2020 and 2025 only, so it enters the
+GHS-POP is the only product with the c.1986 epoch (GHSL 1985; low estimate). WorldPop R2025A has 2020 and 2025 only, so it enters the
 2020–2025 split. Flood variants are low / central / high.
 
 The classes were fixed before the numbers were seen. They use the shift part as a share of the change in every
@@ -104,7 +104,7 @@ flood variant:
 - *meaningful shift towards / away from* flood-prone terrain: at least +20 % / at most −20 %;
 - *mixed across variants*: anything else.
 
-**c.1985–2025 (GHS-POP):**
+**c.1986–2025 (GHS-POP):**
 {md(t1)}
 
 **In plain words.**
@@ -165,8 +165,9 @@ def towns_section():
     return f"""## 2. Planned city vs satellite towns
 
 Units:
-- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa. It
-  approximates the planned core and is a cross-check extent, not an official boundary;
+- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa
+  ({fcc.area_km2:.1f} km², polygon area clipped to the FCT). It approximates the planned core and is a cross-check extent,
+  not an official boundary;
 - the **rest of AMAC**;
 - each **other council**.
 
@@ -194,8 +195,8 @@ Developable-land ratio by era (central):
 {md(pop)}
 
 - **Counts:** {most_txt}. The units with the most people hold the most people on flood-prone terrain.
-- **Shares:** the planned city's share is {pct(fcc.share_on_flood_terrain_ghs)} (GHS-POP), against
-  {pct(fct_share)} for the FCT.
+- **Shares** (fractional share: Σ population × flood score ÷ population, GHS-POP 2025, central): the planned city's
+  share is {pct(fcc.share_on_flood_terrain_ghs)}, against {pct(fct_share)} for the FCT.
 - **Highest shares:** {top_share[0]} and {top_share[1]}.
 
 **Relative heat** (hotspots = top 20 % of the FCT's settled cells; relative to the FCT, not an absolute temperature)
@@ -297,8 +298,9 @@ fifth: 100 % means every combination agrees.
 - `summary_*`: {lic.get("summary", "")}.
 
 Because the ward geometry is share-alike (GRID3) and the flood columns are non-commercial share-alike (FABDEM), the
-table is published as a summary table without geometry. The map below draws GRID3 polygons shaded by the count of
-"high" columns, under the stricter FABDEM terms.
+table is published as a summary table without geometry. GRID3 ward polygons and FABDEM-derived values are not combined
+in one published map: ward maps show one point per ward (Phase 5b). The map below is **internal only, not for public
+outputs**: counting "high" columns acts as a composite index.
 
 Column blocks:
 - ward: {blocks.get("ward", "")}
@@ -334,10 +336,10 @@ administrations.*
 - **Facility flood tests:** these now have the spatial block test that the heat tests already had. See
   docs/03_exposure.md, section 4, "Clustering (Phase 5)". {flood_block_line()}
 - **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
-  `docs/sources.md`. The publisher and "not accessible" are kept. The URL is still in earlier commits of the local
-  history; rewriting history was not done.
+  `docs/sources.md`. The publisher and "not accessible" are kept. History was rewritten on 17 Dec 2026 (see README).
 - **Kutunku check:** `src/s34_kutunku.py` was re-run, because Planetary Computer was reachable on 2026-12-16. Its
-  outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical.
+  outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical. (Phase 5b later
+  withheld one event's personal details and replaced the ward outline in the figure by a ward point; see the README.)
 
 {split_section()}
 ![Exposure split by council](../figures/phase5/exposure_split_by_council.png)
@@ -346,7 +348,7 @@ administrations.*
 ![Planned vs satellite towns](../figures/phase5/planned_vs_satellite_towns.png)
 
 {panel_section()}
-![Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
+![INTERNAL ONLY. Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
 
 ## 4. Limitations
 - **Screening layer.** Flood-prone terrain is a terrain-based screening layer. It is not validated against reported
@@ -373,6 +375,70 @@ Built by `src/s43_split_towns.py`, `src/s44_ward_panel.py`, `src/s46_phase5_figu
 
 
 # ---------------------------------------------------------------- 05_satellite_check.md
+def hand_control():
+    """Post-hoc HAND control (src/s48_satellite_hand_control.py): rows by layer, and the flooded share below 5 m."""
+    h = pd.read_csv(SAT / "satellite_hand_control.csv").set_index("layer")
+    v2, flu, plu = (h.loc[k] for k in ("flood v2 (fluvial or pluvial)", "fluvial alone", "pluvial alone"))
+    return v2, flu, plu
+
+
+def hand_readme_line():
+    v2, _, plu = hand_control()
+    return (f"*Post-hoc terrain control (Phase 5b, not pre-registered):* GFM itself uses height above drainage (HAND) "
+            f"to decide where flooding can be detected, and flood v2's fluvial zone is a HAND threshold, so the agreement "
+            f"of flood v2 and its fluvial zone cannot be separated from terrain: {pct(1 - v2.flooded_share_in_band, 0)} of "
+            f"radar-flooded cells lie where flood v2 covers all land (HAND < 5 m). Compared within HAND bands, the pluvial "
+            f"zone still agrees (HAND-stratified enrichment {plu.hand_stratified_enrichment:.2f}, "
+            f"{plu.stratified_boot_lo:.2f}–{plu.stratified_boot_hi:.2f}); flood v2 above 5 m has too few flooded cells "
+            f"to test ({int(v2.flooded_cells_in_band)}).")
+
+
+def hand_section():
+    v2, flu, plu = hand_control()
+    rows = []
+    for name, r in (("flood v2 (fluvial or pluvial)", v2), ("fluvial alone", flu), ("pluvial alone", plu)):
+        st = (f"{r.hand_stratified_enrichment:.2f} ({r.stratified_boot_lo:.2f}–{r.stratified_boot_hi:.2f})"
+              if np.isfinite(r.hand_stratified_enrichment) else "—")
+        bd = (f"{r.band_enrichment:.2f} ({r.band_boot_lo:.2f}–{r.band_boot_hi:.2f})"
+              if np.isfinite(r.band_enrichment) else "—")
+        rows.append({"layer": name, "pre-registered enrichment": f"{r.enrichment_main_run:.2f}",
+                     "HAND bins compared (layer covers 5–95 %)": r.informative_hand_band,
+                     "flooded cells in those bins": f"{int(r.flooded_cells_in_band):,} ({pct(r.flooded_share_in_band, 0)})",
+                     "HAND-stratified enrichment (2 km interval)": st, "enrichment within those bins": bd,
+                     "post-hoc verdict": r.post_hoc_verdict})
+    return f"""### Post-hoc: terrain (HAND) control (Phase 5b; not pre-registered)
+**Why.** GFM's Product Definition Document (v4.0, 14 Oct 2025, sections 2.2.4 and 4.4) states that the GFM Exclusion
+Mask includes a HAND-based sub-layer (HAND-EM): land with HAND ≥ 10 m (HydroSHEDS, from SRTM) is marked "not
+flood-prone" and excluded. The DLR and LIST flood algorithms also use HAND to remove false alarms (DLR takes HAND-EM as
+an input; LIST removes seeds inside the HAND mask and filters flood objects by their HAND distribution). Flood v2's
+fluvial zone is itself a HAND threshold (FABDEM HAND ≤ 5 m, central). So part of the agreement above may come from
+both products using height above drainage, not from flood v2 adding information.
+
+**Control.** Same set-up as the main run (primary area, GSW > 50 % removed, flooded on ≥ 1 day, central, five seasons
+pooled, 2 km block bootstrap, 2,000 resamples, seed 42), comparing layer and non-layer land *within* 1 m bins of FABDEM
+HAND (the HAND flood v2 is built from). HAND-stratified enrichment = observed flooded cells in the layer ÷ the number
+expected if, within each HAND bin, flooding fell on layer and non-layer land in proportion to their area; only bins
+where the layer covers 5–95 % of the observable land are informative. 1 = the layer adds nothing beyond HAND. Verdict
+rule as in the plan, applied post hoc. Script: `src/s48_satellite_hand_control.py`.
+
+{md(pd.DataFrame(rows))}
+
+**Result.**
+- **Flood v2 and its fluvial zone: the agreement cannot be separated from terrain.** {pct(1 - v2.flooded_share_in_band, 0)}
+  of radar-flooded cells lie at FABDEM HAND < 5 m, where flood v2 covers all land, so there is no like-for-like
+  comparison there. The fluvial zone is a pure HAND threshold, so no HAND-matched comparison exists at all. Above 5 m,
+  where flood v2 is only the pluvial extension, {int(v2.flooded_cells_in_band)} flooded cells fall: too few to test
+  (the plan's minimum is 1,111). Read the pre-registered "agrees" for these two layers as *consistent with* the
+  radar, not as an independent test.
+- **Pluvial zone: agrees after the HAND control** (HAND-stratified enrichment {plu.hand_stratified_enrichment:.2f},
+  {plu.stratified_boot_lo:.2f}–{plu.stratified_boot_hi:.2f}, down from {plu.enrichment_main_run:.2f}). Within the same
+  height above drainage, radar-flooded cells fall more often in the pluvial zone (flat, wet, low-lying cells) than on
+  other land.
+- Limits: GFM's HAND-EM uses HydroSHEDS HAND, not FABDEM HAND ({pct(v2.observed_land_share_hand_ge_10m, 0)} of the
+  observed land has FABDEM HAND ≥ 10 m), so the control matches on the project's HAND, not on GFM's.
+"""
+
+
 def satellite_results():
     v = pd.read_csv(SAT / "satellite_verdict.csv")
     r = pd.read_csv(SAT / "satellite_results.csv")
@@ -486,10 +552,13 @@ In the primary area (Gwagwalada, Kwali, Abaji, Kuje), pooled over five rainy sea
 
 **What this does and does not show.**
 - This is a test **in the rural river valleys**, where radar can see open water. It is independent of the news-based
-  check of Phase 4.
+  check of Phase 4, but **not independent of terrain**: GFM itself uses height above drainage (HAND) to decide where
+  flooding can be detected, and flood v2's fluvial zone is a HAND threshold. See "Post-hoc: terrain (HAND) control"
+  below.
 - It says nothing about flooding in Abuja city:
   - GFM's exclusion mask removes most built-up land;
-  - across all {len(ev)} logged events of Phase 4, radar saw {ev_fl} flooded cells within 2 km. {n_none} events had
+  - {event_counts_sentence()} Across the {len(ev)} events checked against radar (the logged events with a full date
+    from 2015 onward), radar saw {ev_fl} flooded cells within 2 km. {n_none} events had
     no acquisition in their window, and around the rest little land was observable (events table). Most logged events
     are urban, and many are short. Radar cannot tell whether they flooded.
 - Radar misses floods in built-up areas, under trees and tall crops, and short flash floods. Over the FCT the
@@ -526,6 +595,8 @@ those places did not flood.
 
 ![Radar-observed flooding over flood-prone terrain](../figures/phase5/satellite_flood_over_v2.png)
 
+{hand_section()}
+
 ### Outputs
 | File | Content |
 |---|---|
@@ -535,6 +606,7 @@ those places did not flood.
 | `data/processed/satellite/satellite_verdict.csv` | verdict per layer and robustness checks |
 | `data/processed/satellite/satellite_fluvial_minus_pluvial.csv` | paired difference with interval |
 | `data/processed/satellite/satellite_seasons.csv`, `satellite_events.csv`, `satellite_best_day.csv` | seasons, events, best day |
+| `data/processed/satellite/satellite_hand_control.csv`, `satellite_hand_bins.csv` | post-hoc HAND control (Phase 5b) and its 1 m HAND bins |
 | `data/processed/satellite/NOTICE.md` | the GFM notice for every CSV in that folder |
 | `figures/phase5/satellite_flood_over_v2.png` | best-observed day over flood-prone terrain (notice printed on the figure) |
 Built by `src/s42_gfm.py` (download; per-day masks in `data/interim/gfm/`, git-ignored) and
@@ -566,11 +638,13 @@ def readme_block():
                      f"{pct(m0.share_flooded_in_layer, 0)} of radar-flooded cells lie in flood v2 (highest possible "
                      f"enrichment {m0.max_possible_enrichment:.2f}). Radar cannot see floods in built-up areas, under "
                      f"trees or short flash floods.")
+        if (SAT / "satellite_hand_control.csv").exists():
+            lines.append(f"- {hand_readme_line()}")
     s = pd.read_csv(PROCESSED / "exposure_split_summary.csv")
     m = s[s.period == "1985–2025"]
     fct = m[m.unit == "FCT"].iloc[0]
     mixed = m[(m.unit != "FCT") & (m["class"] != "mostly growth")]
-    lines.append(f"- *Exposure split, 1985–2025 (GHS-POP):* the rise in people on flood-prone terrain is "
+    lines.append(f"- *Exposure split, c.1986–2025 (GHS-POP):* the rise in people on flood-prone terrain is "
                  f"{fct['class']} in the FCT (shift part {fct.shift_pct_central:+.1f} %)"
                  + (f"; {', '.join(f'{r.unit} ({r['class']})' for _, r in mixed.iterrows())}" if len(mixed) else "") + ".")
     t = pd.read_csv(PROCESSED / "towns_comparison.csv")

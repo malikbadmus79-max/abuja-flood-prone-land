@@ -190,6 +190,25 @@ def main():
     print(evk[["row_id", "event_date", "place_as_reported"]].to_string())
 
 
+def redraw():
+    """Redraw kutunku_check.jpg from the cached scenes in kutunku_scenes.csv (no new scene search, no download)."""
+    w = ward_geom()
+    x0, y0, x1, y1 = w.bounds
+    bbox_m = (x0 - PAD_M, y0 - PAD_M, x1 + PAD_M, y1 + PAD_M)
+    sc = pd.read_csv(OUT / "kutunku_scenes.csv")
+    imgs = {}
+    for _, r in sc.iterrows():
+        with rasterio.open(CACHE / f"s2_{r.season}_{r['item']}.tif") as s:
+            arr, tr, shape = s.read(), s.transform, s.shape
+        b = dict(zip(BANDS, arr))
+        bad = np.isin(b["SCL"], BAD_SCL)
+        water = (mndwi(b["B03"], b["B11"]) > 0) & ~bad
+        imgs[r.season] = (stretch(np.dstack([b["B04"], b["B03"], b["B02"]])), water, bad, tr, shape)
+    ev = kept_events()
+    near = gpd.GeoSeries(gpd.points_from_xy(ev.x, ev.y), crs=CRS_METRIC).distance(w) <= 2000
+    fig_kutunku(w, imgs, sc, ev[near.values], bbox_m)
+
+
 def fig_kutunku(w, imgs, sc, evk, bbox_m):
     flu, ext = window((read(FL / "zone_fluvial_fabdem_central_g30.tif") == 1).astype(float), G30, bbox_m)
     z, _ = window(zone30().astype(float), G30, bbox_m)
@@ -207,7 +226,9 @@ def fig_kutunku(w, imgs, sc, evk, bbox_m):
                       alpha=0.45, interpolation="nearest")
         else:
             ax.imshow(np.ma.masked_where(~water, water), extent=e, cmap=matplotlib.colors.ListedColormap(["#00e5ff"]), alpha=0.9)
-        gpd.GeoSeries([w]).boundary.plot(ax=ax, color="white", lw=1.6, ls="--")
+        # Phase 5b licence fix: no GRID3 ward outline (CC BY-SA geometry) over the FABDEM-derived zone; one ward point.
+        wp = w.representative_point()
+        ax.scatter([wp.x], [wp.y], s=160, marker="P", facecolor="white", edgecolor="black", lw=1.0, zorder=6)
         ax.scatter(evk.x, evk.y, s=70, marker="o", facecolor="#30d158", edgecolor="black", lw=1.2, zorder=5)
         ax.set_xlim(bbox_m[0], bbox_m[2]); ax.set_ylim(bbox_m[1], bbox_m[3])
         ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
@@ -219,7 +240,8 @@ def fig_kutunku(w, imgs, sc, evk, bbox_m):
     handles = [Patch(color="#ff2d55", alpha=0.7, label="Flood zone: fluvial layer (river / stream banks)"),
                Patch(color="#ffcc00", alpha=0.6, label="Flood zone: pluvial layer only (local run-off paths)"),
                Patch(color="#00e5ff", label="Open water / wet surface, rainy scene (MNDWI > 0)"),
-               Line2D([], [], color="white", lw=1.6, ls="--", label="Kutunku ward"),
+               Line2D([], [], marker="P", ls="", markerfacecolor="white", markeredgecolor="black", ms=11,
+                      label="Kutunku ward (a point inside it; outline not drawn)"),
                Line2D([], [], marker="o", ls="", markerfacecolor="#30d158", markeredgecolor="black", ms=9,
                       label="Reported flood event (within 2 km of the ward)")]
     leg = fig.legend(handles=handles, loc="lower center", ncol=3, frameon=True, fontsize=9, bbox_to_anchor=(0.5, 0.0))

@@ -100,7 +100,7 @@ def fig_ratio():
         ax.grid(axis="y", color="#eeeeee")
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-    axes.flat[0].set_ylabel("growth-into-risk ratio\n(share of new built-up in flood zones ÷ share of all land)")
+    axes.flat[0].set_ylabel("growth ratio for flood-prone terrain\n(share of new built-up on flood-prone terrain ÷ share of all land)")
     ax = axes.flat[7]
     ax.axis("off")
     ax.text(0, 0.98, "● central (10 % built, flood v2 central),\n    consistent direction across 9 variants", fontsize=7.5, color=INK, va="top")

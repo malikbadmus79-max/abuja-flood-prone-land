@@ -8,6 +8,8 @@ Applies to every file in this folder, all derived from Copernicus EMS Global Flo
 - `satellite_best_day.csv`
 - `satellite_events.csv`
 - `satellite_fluvial_minus_pluvial.csv`
+- `satellite_hand_bins.csv`
+- `satellite_hand_control.csv`
 - `satellite_results.csv`
 - `satellite_seasons.csv`
 - `satellite_verdict.csv`
