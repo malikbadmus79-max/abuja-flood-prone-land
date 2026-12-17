@@ -311,11 +311,12 @@ def test_satellite_doc():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for text in (t, readme):
         assert doc.REWRITE_NOTE in text and doc.CEMS_NOT_WARNING in text and doc.GFM_NOTICE in text
-        for _, orig, first, current in doc.REWRITE_HASHES:
-            assert f"| `{first}` | `{current}` |" in text, first
+        for _, orig, first, second, current in doc.REWRITE_HASHES:
+            assert f"| `{second}` | `{current}` |" in text, second
+            assert first == "—" or f"| `{first}` |" in text, first
             assert orig == "—" or f"| `{orig}` |" in text, orig
     assert "read in a browser on 17 Dec 2026" in t
-    assert doc.PLAN_COMMIT.startswith(doc.REWRITE_HASHES[4][3])
+    assert doc.PLAN_COMMIT.startswith(doc.REWRITE_HASHES[4][4])
     # the GFM notice on every output that uses GFM
     assert gfm.ATTRIBUTION == doc.GFM_NOTICE
     notice = (SAT / "NOTICE.md").read_text(encoding="utf-8")

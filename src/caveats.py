@@ -65,6 +65,6 @@ def growth_sentence():
             f"{g['dev20_max']:.2f}, and on all land {g['all_min']:.2f}–{g['all_max']:.2f}.")
 
 
-# Phase 5c: the one missing-person report is cited in public docs by publisher, date and headline only (no URL; the
-# article names the person). The URL stays in the internal event data (docs/sources.md, section 16f).
-MISSING_PERSON_CITATION = 'Daily Trust, 10 Sep 2026, "report on flooding in Abuja and Abia"'
+# Phase 5c: the one missing-person report is cited in public docs by publisher, date and a description (no URL, no
+# headline; the article names the person). The URL is held privately (data/private/, git-ignored; docs/sources.md, 16f).
+MISSING_PERSON_CITATION = "Daily Trust, 10 September 2026, report on flooding in Abuja and Abia"

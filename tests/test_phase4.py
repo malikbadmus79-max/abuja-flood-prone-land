@@ -32,7 +32,8 @@ def test_event_and_rejected_lists_are_well_formed():
         assert e[4] in ("exact point", "street", "neighbourhood", "ward")
         assert len(e[7].split()) < 15, e[7]  # quotes under 15 words
     assert {r[4] for r in fe.R} <= {"outside FCT", "outside time window", "too vague", "duplicate", "not geocodable", "not a flood"}
-    assert all(u.startswith("https://") for u, _, _ in fe.S.values())
+    # every source has a URL, except the one held privately because its article names a person (Phase 5c)
+    assert all(u.startswith("https://") or u == fe.DT_0910_PLACEHOLDER for u, _, _ in fe.S.values())
     assert all(s in (403, 404) for _, _, s in fe.NOT_ACCESSIBLE)
     used = {fe.S[e[6]][0] for e in fe.E}
     assert not used & {u for u, _, _ in fe.NOT_ACCESSIBLE}  # nothing used from a refused page

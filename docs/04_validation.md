@@ -537,7 +537,7 @@ misses. 7 of 10 held-out misses have a zone cell within 500 m.
   the built-up valleys on that date (late October, after the main floods).
 - **Reports.** 5 logged rows lie in or within 2 km of the ward: the July 2020 Gwagwalada floods (Angwan Dodo,
   Dagiri by the river bank, the Gwagwalada bridge, the town) and a flooded culvert in Gwagwalada town in 2026 (one
-  person missing; Daily Trust, 10 Sep 2026, "report on flooding in Abuja and Abia"). All testable ones are hits; given how much land the zone flags (section 3), that
+  person missing; Daily Trust, 10 September 2026, report on flooding in Abuja and Abia). All testable ones are hits; given how much land the zone flags (section 3), that
   is not evidence on its own.
 
 **Verdict: real in kind, probably overstated in size.** Kutunku really is a densely built river-bend and valley-floor

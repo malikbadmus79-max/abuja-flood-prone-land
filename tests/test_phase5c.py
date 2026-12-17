@@ -1,5 +1,6 @@
 """Phase 5c tests: final pre-publication fixes (title, headline, radar wording, Kwali, ward panel without a composite,
 facility statuses, growth figure, citation of the missing-person report, second history rewrite, polish)."""
+import hashlib
 import re
 import subprocess
 
@@ -127,24 +128,44 @@ def test_growth_figure_source():
 
 
 # ---------------------------------------------------------------- 8. missing-person report: citation, URL, coordinates
-URL_ID = "dailytrust.com/?p="
+# SHA-256 of the private URL (data/private/event_urls.csv, git-ignored): the test never holds the URL itself.
+PRIVATE_URL_SHA256 = "f71f2592446adffae973ec403cd5d736e7e9513f8299e24a11aea214f90218fb"
+DT_URL = re.compile(r"https?://(?:www\.)?dailytrust\.com/[^\s|,\"')\]]*")
+PLACEHOLDER = "Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)"
+
+
+def has_private_url(t):
+    return any(hashlib.sha256(u.encode()).hexdigest() == PRIVATE_URL_SHA256 for u in DT_URL.findall(t))
 
 
 def test_missing_person_citation(readme, docs):
     cit = caveats.MISSING_PERSON_CITATION
-    assert cit.startswith("Daily Trust, 10 Sep 2026, ")
-    assert cit in docs["04_validation.md"] and "report on flooding in Abuja and Abia" in docs["sources.md"]
+    assert cit == "Daily Trust, 10 September 2026, report on flooding in Abuja and Abia"
+    assert cit in docs["04_validation.md"] and cit in docs["sources.md"]
     for name, t in public_text(readme, docs):
-        assert URL_ID not in t, name
+        assert "flood " + "sweeps" not in t.lower() and "school " + "boy" not in t.lower(), name  # no headline
     assert "## 16f. One missing-person report: citation without URL" in docs["sources.md"]
     ev = pd.read_csv(PROCESSED / "flood_events.csv", dtype=str, keep_default_na=False)
-    assert ev[ev.row_id == "61"].source_url.str.contains(URL_ID).all()  # kept in the internal event data
+    assert (ev[ev.row_id == "61"].source_url == PLACEHOLDER).all()
     s34 = text(ROOT / "src" / "s34_kutunku.py")
     assert "evk.lon.round(3), evk.lat.round(3)" in s34
     assert "label positions only" in docs["sources.md"]
 
 
-# ---------------------------------------------------------------- 9. second history rewrite
+def test_private_url_in_no_tracked_file():
+    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+    if not files or files == [""]:
+        pytest.skip("git not available")
+    for f in files:
+        p = ROOT / f
+        if f and p.is_file() and p.suffix.lower() in {".py", ".md", ".csv", ".json", ".geojson", ".txt", ".yml", ""}:
+            assert not has_private_url(p.read_text(encoding="utf-8", errors="ignore")), f
+    assert "data/private/" in text(ROOT / ".gitignore")
+    from src import s32_flood_events as fe
+    assert fe.S["dt_2026_0910"][0] == PLACEHOLDER
+
+
+# ---------------------------------------------------------------- 9. history rewrites
 def test_history_scrubbed():
     log = subprocess.run(["git", "log", "-p", "--all"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                          errors="ignore")
@@ -156,9 +177,10 @@ def test_history_scrubbed():
                 "gwagwalada " + "boy", "a boy " + "swept"):
         assert bad not in low, bad
     assert "mau" + "tech" not in low
+    assert not has_private_url(log.stdout) and "flood " + "sweeps" not in low and "school " + "boy" not in low
     hashes = {h[:7] for h in subprocess.run(["git", "rev-list", "--all"], cwd=ROOT, capture_output=True,
                                             text=True).stdout.split()}
-    for _, _orig, _first, current in doc.REWRITE_HASHES:
+    for *_, current in doc.REWRITE_HASHES:
         assert current in hashes, current
 
 

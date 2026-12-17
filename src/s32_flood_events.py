@@ -30,6 +30,7 @@ TUNING_NAMES = ["trademore", "lugbe", "lokogoma", "galadimawa", "yangoji", "kwal
 TUNING_RADIUS_M = 1000.0
 
 # ---------------------------------------------------------------- sources (all read in full, Dec 2026)
+DT_0910_PLACEHOLDER = "Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)"
 S = {
     "eagle_2014": ("https://theeagleonline.com.ng/downpour-abuja-bridge-collapses", "The Eagle Online (NAN)", "2014-08-22"),
     "dt_2017_nyanya": ("https://dailytrust.com/?p=128111", "Daily Trust", "2017-06-21"),
@@ -67,7 +68,9 @@ S = {
     "legit_2026": ("https://www.legit.ng/nigeria/1725488-floods-submerge-cars-leave-residents-stranded-abuja/", "Legit.ng", "2026-08-16"),
     "dt_2026_mansions": ("https://allafrica.com/stories/202608190065.html", "Daily Trust (via AllAfrica)", "2026-08-18"),
     "vanguard_2026": ("https://allafrica.com/stories/202608240811.html", "Vanguard (via AllAfrica)", "2026-08-23"),
-    "dt_2026_0910": ("Daily Trust, 10 Sep 2026 (URL held privately; the article names a person)", "Daily Trust", "2026-09-10"),
+    # The article names a person: its URL is held privately in data/private/event_urls.csv (git-ignored) and is
+    # in no tracked file; this placeholder stands in for it downstream (docs/sources.md, section 16f).
+    "dt_2026_0910": (DT_0910_PLACEHOLDER, "Daily Trust", "2026-09-10"),
 }
 
 # ---------------------------------------------------------------- events: one row per place per event

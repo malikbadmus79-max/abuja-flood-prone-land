@@ -164,7 +164,7 @@ checks that this README and docs 02-04 carry the current text. Flood v2 stays fr
 
 ## Reproduce Phase 5 (satellite check, exposure split, towns, ward panel)
 ```bash
-# the test plan in docs/05_satellite_check.md was committed alone (1d47b25; was b0a7e2a, then 3ccf221, see "History rewrite" below) before any flood pixel was downloaded
+# the test plan in docs/05_satellite_check.md was committed alone (8274c32; was b0a7e2a, then 3ccf221, then 1d47b25, see "History rewrite" below) before any flood pixel was downloaded
 .venv/Scripts/python -m src.s42_gfm               # Copernicus GFM flood extents (public STAC, window reads; ~1-2 h), per-day masks
 .venv/Scripts/python -m src.s45_satellite_check   # pre-registered test: enrichment by layer, block bootstrap, verdicts
 .venv/Scripts/python -m src.s41_facility_heat_block   # facility heat AND flood tests with the 2 km block randomisation
@@ -227,8 +227,9 @@ ward is "high" acts as a composite index, which this project does not publish.
 - **Ward panel:** no ranking by the number of "high" columns in public text; docs/05_panel.md lists "high" wards column
   by column.
 - **Facility tests:** binomial statuses in docs/03_exposure.md, section 4, are labelled as superseded by the block test.
-- **Missing-person report:** cited in public docs by publisher, date and headline only; the URL stays in the internal
-  event data (`docs/sources.md`, section 16f). Event points in public figures are rounded to 3 decimals of a degree.
+- **Missing-person report:** cited in public docs as "Daily Trust, 10 September 2026, report on flooding in Abuja and
+  Abia". Its URL is held privately in `data/private/event_urls.csv` (git-ignored) and was removed from every tracked
+  file and from git history (`docs/sources.md`, section 16f). Event points in public figures are rounded to 3 decimals of a degree.
   The analysis keeps the exact geocoded point: rounding it would change the threshold-free validation results.
 - **Second history rewrite:** the missing person's details, street and landmark were removed from every commit (see
   "History rewrite" below).
@@ -247,18 +248,19 @@ ward is "high" acts as a composite index, which this project does not publish.
   heat it drops to third (GHS-POP) or fourth (WorldPop) place (docs/03_exposure.md, section 5).
 
 ## History rewrite
-Git history was rewritten twice on 17 Dec 2026, before the first push. First rewrite: a source URL that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a street and a nearby landmark were replaced by "one person missing" and "(withheld)" in every commit. Commit hashes from Phase 4 onward changed (plan commit b0a7e2a, then 3ccf221, is now 1d47b25); the plan commit still contains only the plan file, and the plan block is byte-identical.
+Git history was rewritten three times on 17 Dec 2026, before the first push. First rewrite: a source URL that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a street and a nearby landmark were replaced by "one person missing" and "(withheld)" in every commit. Third rewrite: the URL of the article that names the missing person, and its headline, were removed from every commit (the URL is held privately). Commit hashes from Phase 4 onward changed (plan commit b0a7e2a, then 3ccf221, then 1d47b25, is now 8274c32); the plan commit still contains only the plan file, and the plan block is byte-identical.
 
-| Commit | Original hash | After first rewrite | Current hash |
-|---|---|---|---|
-| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` | `7cd4b5c` |
-| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` | `9b9857c` |
-| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` | `bb60442` |
-| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` | `da16c92` |
-| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` | `1d47b25` |
-| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` | `98be3fc` |
-| Record history rewrite, confirm GFM licence, add CEMS caveat | — | `b558084` | `4cdac57` |
-| Phase 5b: pre-publication fixes | — | `83f2551` | `388c99e` |
+| Commit | Original hash | After first rewrite | After second rewrite | Current hash |
+|---|---|---|---|---|
+| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` | `7cd4b5c` | `3150972` |
+| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` | `9b9857c` | `7b0c1b0` |
+| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` | `bb60442` | `afdc299` |
+| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` | `da16c92` | `4b09217` |
+| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` | `1d47b25` | `8274c32` |
+| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` | `98be3fc` | `2787375` |
+| Record history rewrite, confirm GFM licence, add CEMS caveat | — | `b558084` | `4cdac57` | `8c0094f` |
+| Phase 5b: pre-publication fixes | — | `83f2551` | `388c99e` | `f82d551` |
+| Phase 5c: final pre-publication fixes | — | — | `2a48b9d` | `340a319` |
 
 ## Licences
 - **All flood-derived outputs inherit FABDEM's CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike): every flood

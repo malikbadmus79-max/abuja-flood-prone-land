@@ -296,7 +296,7 @@ Sources read (access date 2026-12-14):
 | Daily Trust | 2026-08-17 | https://dailytrust.com/?p=1941241 | 2026-12-14 | event rows |
 | Daily Trust (via AllAfrica) | 2026-08-18 | https://allafrica.com/stories/202608190065.html | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
 | Vanguard (via AllAfrica) | 2026-08-23 | https://allafrica.com/stories/202608240811.html | 2026-12-14 | event rows |
-| Daily Trust | 2026-09-10 | headline: "report on flooding in Abuja and Abia" (URL withheld here; see section 16f) | 2026-12-14 | event rows |
+| Daily Trust | 2026-09-10 | Daily Trust, 10 September 2026, report on flooding in Abuja and Abia (URL held privately; see section 16f) | 2026-12-14 | event rows |
 | Daily Trust (via AllAfrica) | — | https://allafrica.com/stories/202604010024.html | 2026-12-14 | read; item rejected (not a flood) |
 | Daily Trust | — | https://dailytrust.com/?p=129695 | 2026-12-14 | read; item rejected (too vague) |
 | Daily Trust | — | https://dailytrust.com/?p=1714023 | 2026-12-14 | read; item rejected (not a flood) |
@@ -426,9 +426,12 @@ cannot meet both. **Decision:** no published output combines them.
 
 ## 16f. One missing-person report: citation without URL (Phase 5c, 17 Dec 2026)
 The Daily Trust article of 10 Sep 2026 on a flood in Gwagwalada that left one person missing names that person. In
-public docs and outputs it is cited by **publisher, date and headline only** (Daily Trust, 10 Sep 2026, "report on flooding in Abuja and Abia"), without its URL. The URL is kept only in the internal event data
+public docs it is cited as **"Daily Trust, 10 September 2026, report on flooding in Abuja and Abia"**, without its URL or headline. **The URL is held privately**
+in `data/private/event_urls.csv`, which is git-ignored, and is in no tracked file. In the code and data
 (`src/s32_flood_events.py`, `data/processed/flood_events.csv`, `flood_events_rejected.csv`,
-`validation/event_hits.csv`, `validation/kutunku_events.csv`) so the event can be checked. The event's street and
+`validation/event_hits.csv`, `validation/kutunku_events.csv`) the URL field reads "Daily Trust, 10 Sep 2026 (URL held
+privately; the article names a person)". The URL was also removed from git history (third rewrite, 17 Dec 2026; see
+the README). The analysis does not use the URL, so every result is unchanged. The event's street and
 landmark are withheld (Phase 5b). Its geocoded point stays exact in the internal data, because rounding it changes the
 threshold-free validation results; public figures draw event points rounded to 3 decimals of a degree (about 100 m).
 

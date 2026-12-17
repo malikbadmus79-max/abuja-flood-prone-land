@@ -14,25 +14,28 @@ from src.caveats import event_counts_sentence, flood_caveat_line
 from src.config import DOCS, PROCESSED
 
 SAT = PROCESSED / "satellite"
-PLAN_COMMIT = "1d47b254b871d799a13ff39521db62ceb3751a70"  # was b0a7e2a, then 3ccf221 (history rewrites of 17 Dec 2026)
+PLAN_COMMIT = "8274c3206e1ec8de2997532bcd3cb0425634105c"  # was b0a7e2a, 3ccf221, 1d47b25 (history rewrites, 17 Dec 2026)
 PLAN_SHA256 = "e8269c22f6962e2abd6755ff88f9a2c94d58d10856f2c353052ff8b2d47b1487"
 START, END = "<!-- plan:start -->", "<!-- plan:end -->"
 SCREEN = "flood-prone terrain (screening layer)"
 GFM_NOTICE = "Contains modified Copernicus Emergency Management Service information 2026"
-REWRITE_NOTE = ("Git history was rewritten twice on 17 Dec 2026, before the first push. First rewrite: a source URL that "
-                "named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a "
-                "street and a nearby landmark were replaced by \"one person missing\" and \"(withheld)\" in every commit. "
-                "Commit hashes from Phase 4 onward changed (plan commit b0a7e2a, then 3ccf221, is now 1d47b25); the plan "
-                "commit still contains only the plan file, and the plan block is byte-identical.")
-REWRITE_HASHES = (  # (commit subject, original, after the first rewrite, current), oldest first
-    ("Phase 4: validation against reported flood events", "4b85da9", "30b4f2d", "7cd4b5c"),
-    ("Phase 3b: peer-review revisions", "b64cc0c", "6a10338", "9b9857c"),
-    ("Phase 4b: post-hoc layer validation", "ad6dec6", "6757805", "bb60442"),
-    ("Phase 4c: second peer-review fixes", "4bc654e", "9acb7cd", "da16c92"),
-    ("Phase 5 plan: satellite flood check", "b0a7e2a", "3ccf221", "1d47b25"),
-    ("Phase 5: satellite check, exposure split, ward panel", "f5fee55", "33adcf2", "98be3fc"),
-    ("Record history rewrite, confirm GFM licence, add CEMS caveat", "—", "b558084", "4cdac57"),
-    ("Phase 5b: pre-publication fixes", "—", "83f2551", "388c99e"),
+REWRITE_NOTE = ("Git history was rewritten three times on 17 Dec 2026, before the first push. First rewrite: a source URL "
+                "that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, "
+                "a street and a nearby landmark were replaced by \"one person missing\" and \"(withheld)\" in every "
+                "commit. Third rewrite: the URL of the article that names the missing person, and its headline, were "
+                "removed from every commit (the URL is held privately). Commit hashes from Phase 4 onward changed (plan "
+                "commit b0a7e2a, then 3ccf221, then 1d47b25, is now 8274c32); the plan commit still contains only the plan "
+                "file, and the plan block is byte-identical.")
+REWRITE_HASHES = (  # (commit subject, original, after the 1st rewrite, after the 2nd, current), oldest first
+    ("Phase 4: validation against reported flood events", "4b85da9", "30b4f2d", "7cd4b5c", "3150972"),
+    ("Phase 3b: peer-review revisions", "b64cc0c", "6a10338", "9b9857c", "7b0c1b0"),
+    ("Phase 4b: post-hoc layer validation", "ad6dec6", "6757805", "bb60442", "afdc299"),
+    ("Phase 4c: second peer-review fixes", "4bc654e", "9acb7cd", "da16c92", "4b09217"),
+    ("Phase 5 plan: satellite flood check", "b0a7e2a", "3ccf221", "1d47b25", "8274c32"),
+    ("Phase 5: satellite check, exposure split, ward panel", "f5fee55", "33adcf2", "98be3fc", "2787375"),
+    ("Record history rewrite, confirm GFM licence, add CEMS caveat", "—", "b558084", "4cdac57", "8c0094f"),
+    ("Phase 5b: pre-publication fixes", "—", "83f2551", "388c99e", "f82d551"),
+    ("Phase 5c: final pre-publication fixes", "—", "—", "2a48b9d", "340a319"),
 )
 NOT_SEPARABLE = "(consistent with; not separable from terrain)"
 RADAR_SENTENCE = ("Satellite radar (rural river valleys only) saw flooding mostly where the map marks flood-prone terrain, "
@@ -43,8 +46,9 @@ CEMS_NOT_WARNING = ("CEMS data are for information only and are not an early war
 
 def rewrite_table():
     q = lambda h: h if h == "—" else f"`{h}`"  # noqa: E731
-    rows = "\n".join(f"| {s} | {q(o)} | {q(a)} | {q(n)} |" for s, o, a, n in REWRITE_HASHES)
-    return "| Commit | Original hash | After first rewrite | Current hash |\n|---|---|---|---|\n" + rows
+    rows = "\n".join(f"| {s} | {q(o)} | {q(a)} | {q(b)} | {q(n)} |" for s, o, a, b, n in REWRITE_HASHES)
+    return ("| Commit | Original hash | After first rewrite | After second rewrite | Current hash |\n"
+            "|---|---|---|---|---|\n" + rows)
 
 
 def verdict_label(layer, verdict):
