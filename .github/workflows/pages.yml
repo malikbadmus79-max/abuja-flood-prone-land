@@ -6,7 +6,7 @@ name: Deploy web map to GitHub Pages
 
 on:
   push:
-    branches: [main, master]  # this repo works on master locally
+    branches: [master]  # the default branch of this repository
     paths: ["web/**", "brief/Abuja_Flood_Prone_Land_Brief.pdf", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
