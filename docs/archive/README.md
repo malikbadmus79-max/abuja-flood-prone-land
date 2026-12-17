@@ -15,7 +15,7 @@ folder. Generated sections are still written by their scripts, which now write h
 | [02_growth.md](02_growth.md) | 2, 3b: growth by decade | hand-written; Phase 3b and caveat blocks by `src/s39_growth_doc.py` |
 | [03_exposure.md](03_exposure.md) | 3, 3b, 4c: present-day exposure | `src/s30_exposure_doc.py` |
 | [04_validation.md](04_validation.md) | 4, 4b, 4c: test against reported floods | `src/s36_validation_doc.py` |
-| [05_satellite_check.md](05_satellite_check.md) | 5, 5b: satellite check (plan block SHA-256 locked, committed alone in 8274c32) | results section by `src/s47_phase5_doc.py` |
+| [05_satellite_check.md](05_satellite_check.md) | 5, 5b: satellite check (plan block SHA-256 locked, committed alone in ff71c8a) | results section by `src/s47_phase5_doc.py` |
 | [05_panel.md](05_panel.md) | 5: exposure split, planned city vs satellite towns, ward panel | `src/s47_phase5_doc.py` |
 
 Some older wording in these documents predates the Phase 5c and 6a wording rules. Where they differ, the README and the

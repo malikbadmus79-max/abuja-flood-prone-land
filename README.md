@@ -74,7 +74,7 @@ Raw downloads (`data/raw/`) and clipped layers (`data/interim/`) are git-ignored
   heat it drops to third (GHS-POP) or fourth (WorldPop) place (docs/archive/03_exposure.md, section 5).
 
 ## History-rewrite note
-Git history was rewritten three times on 17 Dec 2026, before the first push, to remove a victim's name, one missing person's personal details and the URL of an article that names that person. Old and new commit hashes are listed under [History rewrite](#history-rewrite) below.
+Git history was rewritten four times on 17 Dec 2026, before the first push, to remove a victim's name, one missing person's personal details, the URL of an article that names that person, and one file whose licence terms conflicted (OSM road geometry joined to flood scores). Old and new commit hashes are listed under [History rewrite](#history-rewrite) below.
 
 ## Licences
 - **All flood-derived outputs inherit FABDEM's CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike): every flood
@@ -111,19 +111,24 @@ The material below records each phase: results blocks, reproduction commands and
 <!-- phase5:end -->
 
 ## History rewrite
-Git history was rewritten three times on 17 Dec 2026, before the first push. First rewrite: a source URL that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a street and a nearby landmark were replaced by "one person missing" and "(withheld)" in every commit. Third rewrite: the URL of the article that names the missing person, and its headline, were removed from every commit (the URL is held privately). Commit hashes from Phase 4 onward changed (plan commit b0a7e2a, then 3ccf221, then 1d47b25, is now 8274c32); the plan commit still contains only the plan file, and the plan block is byte-identical.
+Git history was rewritten four times on 17 Dec 2026, before the first push. First rewrite: a source URL that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a street and a nearby landmark were replaced by "one person missing" and "(withheld)" in every commit. Third rewrite: the URL of the article that names the missing person, and its headline, were removed from every commit (the URL is held privately). Fourth rewrite (pre-push): the file data/processed/exposure_major_roads_flood.geojson, deleted in Phase 3b because it joined OSM road geometry (ODbL) to FABDEM-derived flood scores (CC BY-NC-SA 4.0), was removed from every commit. Commit hashes from Phase 3 onward changed (plan commit b0a7e2a, then 3ccf221, then 1d47b25, then 8274c32, is now ff71c8a); the plan commit still contains only the plan file, and the plan block is byte-identical.
 
-| Commit | Original hash | After first rewrite | After second rewrite | Current hash |
-|---|---|---|---|---|
-| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` | `7cd4b5c` | `3150972` |
-| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` | `9b9857c` | `7b0c1b0` |
-| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` | `bb60442` | `afdc299` |
-| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` | `da16c92` | `4b09217` |
-| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` | `1d47b25` | `8274c32` |
-| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` | `98be3fc` | `2787375` |
-| Record history rewrite, confirm GFM licence, add CEMS caveat | — | `b558084` | `4cdac57` | `8c0094f` |
-| Phase 5b: pre-publication fixes | — | `83f2551` | `388c99e` | `f82d551` |
-| Phase 5c: final pre-publication fixes | — | — | `2a48b9d` | `340a319` |
+| Commit | Original hash | After first rewrite | After second rewrite | After third rewrite | Current hash |
+|---|---|---|---|---|---|
+| Phase 3: exposure of people, schools, clinics and roads | `bf1505c` | `bf1505c` | `bf1505c` | `bf1505c` | `d806425` |
+| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` | `7cd4b5c` | `3150972` | `a9648c4` |
+| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` | `9b9857c` | `7b0c1b0` | `e4085ed` |
+| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` | `bb60442` | `afdc299` | `b6ddd01` |
+| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` | `da16c92` | `4b09217` | `ee8d47a` |
+| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` | `1d47b25` | `8274c32` | `ff71c8a` |
+| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` | `98be3fc` | `2787375` | `1a7187d` |
+| Record history rewrite, confirm GFM licence, add CEMS caveat | — | `b558084` | `4cdac57` | `8c0094f` | `4fd1e2e` |
+| Phase 5b: pre-publication fixes | — | `83f2551` | `388c99e` | `f82d551` | `71a5007` |
+| Phase 5c: final pre-publication fixes | — | — | `2a48b9d` | `340a319` | `9b2b3d6` |
+| Hold the missing-person article URL privately; neutral citation | — | — | — | `dd62931` | `83402e8` |
+| Phase 6a: publication figures, web map, README, methods annex | — | — | — | `809b373` | `802f10d` |
+| Prepare first push to github.com/malikbadmus79-max/abuja-flood-prone-land | — | — | — | `7635343` | `5345678` |
+| Brief: Kwali heading uses the approved wording | — | — | — | `6197c45` | `09e89dc` |
 
 ## Status
 Done: Phase 0 (setup, data inventory, literature check), Phases 1 and 1b (flood and heat hazard layers), Phase 2 (urban growth by decade), Phase 3 (present-day exposure), Phase 3b (first peer-review revisions), Phase 4 (validation against reported flood events), Phase 4b (fluvial and pluvial layers validated separately, post-hoc), Phase 4c (second peer-review revisions), Phase 5 (independent satellite check, exposure split, planned city vs satellite towns, ward indicator panel), Phases 5b and 5c (pre-publication fixes) and Phase 6a (publication figures, web map, README, methods annex). Phase documents moved to `docs/archive/` in Phase 6a.
@@ -251,7 +256,7 @@ checks that this README and docs 02-04 carry the current text. Flood v2 stays fr
 
 ## Reproduce Phase 5 (satellite check, exposure split, towns, ward panel)
 ```bash
-# the test plan in docs/archive/05_satellite_check.md was committed alone (8274c32; was b0a7e2a, then 3ccf221, then 1d47b25, see "History rewrite" below) before any flood pixel was downloaded
+# the test plan in docs/archive/05_satellite_check.md was committed alone (ff71c8a; was b0a7e2a, then 3ccf221, then 1d47b25, then 8274c32, see "History rewrite" below) before any flood pixel was downloaded
 .venv/Scripts/python -m src.s42_gfm               # Copernicus GFM flood extents (public STAC, window reads; ~1-2 h), per-day masks
 .venv/Scripts/python -m src.s45_satellite_check   # pre-registered test: enrichment by layer, block bootstrap, verdicts
 .venv/Scripts/python -m src.s41_facility_heat_block   # facility heat AND flood tests with the 2 km block randomisation

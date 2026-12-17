@@ -156,7 +156,7 @@ Radar saw no flooding near any of them, because it cannot see most built-up land
 
 Details: [`archive/05_satellite_check.md`](archive/05_satellite_check.md).
 
-**Plan.** The test plan was committed on its own before any radar pixel was downloaded (commit 8274c32; the plan block
+**Plan.** The test plan was committed on its own before any radar pixel was downloaded (commit ff71c8a; the plan block
 is SHA-256 locked). It used Copernicus EMS Global Flood Monitoring (Sentinel-1 radar), five rainy seasons 2020–2026.
 The primary area is the rural river valleys of Gwagwalada, Kwali, Abaji and Kuje.
 

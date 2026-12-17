@@ -314,3 +314,12 @@ def test_gitignore_covers_data_and_secrets():
     tracked_but_ignored = subprocess.run(["git", "ls-files", "-ci", "--exclude-standard"], cwd=ROOT,
                                          capture_output=True, text=True).stdout.split()
     assert tracked_but_ignored == []
+
+
+def test_roads_geojson_gone_from_history():
+    import subprocess
+    r = subprocess.run(["git", "log", "--all", "--format=%h", "--", "data/processed/exposure_major_roads_flood.geojson"],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("git not available")
+    assert r.stdout.strip() == ""  # fourth history rewrite: OSM geometry joined to flood scores is not published
