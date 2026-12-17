@@ -233,6 +233,19 @@ def main():
     print(days.describe().to_string())
     season_rasters(items)
     log_gfm(items)
+    write_notice()
+
+
+def write_notice():
+    """The GFM notice for every CSV in data/processed/satellite/ (CSV files cannot carry it themselves)."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    files = "\n".join(f"- `{p.name}`" for p in sorted(OUT.glob("*.csv")))
+    (OUT / "NOTICE.md").write_text(
+        f"# Notice\n\n**{ATTRIBUTION}.**\n\nApplies to every file in this folder, all derived from Copernicus EMS "
+        f"Global Flood Monitoring (GFM):\n{files}\n\nGFM terms of service: "
+        f"https://global-flood.emergency.copernicus.eu/terms-of-service/ (read 17 Dec 2026). Files that combine GFM "
+        f"with the flood screening layer also carry FABDEM's CC BY-NC-SA 4.0. CEMS data are for information only and "
+        f"are not an early warning; see `docs/sources.md`, section 16d-1.\n", encoding="utf-8")
 
 
 def log_gfm(items):

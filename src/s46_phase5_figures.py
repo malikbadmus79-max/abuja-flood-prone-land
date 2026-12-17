@@ -72,7 +72,7 @@ def best_window(fl, size_cells=900):
 
 
 def fig_satellite():
-    from src.s42_gfm import load_day
+    from src.s42_gfm import ATTRIBUTION as GFM_ATTRIBUTION, load_day
     from src.s45_satellite_check import water_rules
     bd = pd.read_csv(SAT / "satellite_best_day.csv").iloc[0]
     obs, fl = load_day(bd.date)
@@ -107,8 +107,8 @@ def fig_satellite():
     note(fig, f"Best-observed day in Gwagwalada, Kwali, Abaji and Kuje: {bd.primary_flooded_km2:.2f} km² flooded. "
               f"Pooled over five rainy seasons (2020, 2022, 2024-26) the enrichment of flooding in {SCREEN} is "
               f"{m.enrichment:.2f} (2 km block bootstrap {m.boot_lo:.2f}-{m.boot_hi:.2f}); verdict: {m.verdict}. Radar "
-              f"misses floods in built-up areas, under trees and short flash floods. Contains modified Copernicus "
-              f"Emergency Management Service information 2026; flood layer from FABDEM (CC BY-NC-SA 4.0).", y=-0.06)
+              f"misses floods in built-up areas, under trees and short flash floods. {GFM_ATTRIBUTION}; "
+              f"flood layer from FABDEM (CC BY-NC-SA 4.0).", y=-0.06)
     save(fig, "satellite_flood_over_v2.png")
 
 

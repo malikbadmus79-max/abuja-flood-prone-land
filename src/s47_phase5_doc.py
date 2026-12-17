@@ -14,10 +14,29 @@ from src.caveats import flood_caveat_line
 from src.config import DOCS, PROCESSED
 
 SAT = PROCESSED / "satellite"
-PLAN_COMMIT = "b0a7e2a82d338504286170ccfa248a83179b46dd"
+PLAN_COMMIT = "3ccf221d44218edc9cb23b44e10da1016359cef7"  # was b0a7e2a before the 17 Dec 2026 history rewrite
 PLAN_SHA256 = "e8269c22f6962e2abd6755ff88f9a2c94d58d10856f2c353052ff8b2d47b1487"
 START, END = "<!-- plan:start -->", "<!-- plan:end -->"
 SCREEN = "flood-prone terrain (screening layer)"
+GFM_NOTICE = "Contains modified Copernicus Emergency Management Service information 2026"
+REWRITE_NOTE = ("On 17 Dec 2026, git history was rewritten to remove a source URL that named a flood victim. Commit "
+                "hashes from Phase 4 onward changed (plan commit b0a7e2a is now 3ccf221); the final file tree is "
+                "byte-identical and the plan commit still contains only the plan file.")
+REWRITE_HASHES = (  # (commit subject, old short hash, new short hash), oldest first
+    ("Phase 4: validation against reported flood events", "4b85da9", "30b4f2d"),
+    ("Phase 3b: peer-review revisions", "b64cc0c", "6a10338"),
+    ("Phase 4b: post-hoc layer validation", "ad6dec6", "6757805"),
+    ("Phase 4c: second peer-review fixes", "4bc654e", "9acb7cd"),
+    ("Phase 5 plan: satellite flood check", "b0a7e2a", "3ccf221"),
+    ("Phase 5: satellite check, exposure split, ward panel", "f5fee55", "33adcf2"),
+)
+CEMS_NOT_WARNING = ("CEMS data are for information only and are not an early warning; flood-prone terrain in this "
+                    "project is a screening layer, not a forecast or warning.")
+
+
+def rewrite_table():
+    rows = "\n".join(f"| {s} | `{o}` | `{n}` |" for s, o, n in REWRITE_HASHES)
+    return "| Commit | Old hash | New hash |\n|---|---|---|\n" + rows
 
 
 def pct(v, d=1):
@@ -427,6 +446,18 @@ def satellite_results():
 before any flood pixel was downloaded. SHA-256 of the plan block above (line endings normalised):
 `{PLAN_SHA256}`. `tests/test_phase5.py` checks it is unchanged.
 
+**History rewrite.** {REWRITE_NOTE}
+
+{rewrite_table()}
+
+**Licence (update to the plan).** The plan above says the GFM terms-of-service page could not be read by a script. It
+was read in a browser on 17 Dec 2026 (https://global-flood.emergency.copernicus.eu/terms-of-service/): it allows
+reproduction, distribution, communication to the public, and adaptation or combination with other data; intellectual
+property in modified outputs belongs to their creator. Every output here that uses GFM carries the required notice
+"{GFM_NOTICE}". See `docs/sources.md`, section 16d-1.
+
+**Not a warning.** {CEMS_NOT_WARNING}
+
 **Deviations from the plan.**
 1. {n_skip} of {len(items.drop_duplicates('item_id'))} GFM items have no exclusion mask in the catalogue, so "observed"
    cannot be defined for them and they were skipped. Nothing else changed.
@@ -504,9 +535,10 @@ those places did not flood.
 | `data/processed/satellite/satellite_verdict.csv` | verdict per layer and robustness checks |
 | `data/processed/satellite/satellite_fluvial_minus_pluvial.csv` | paired difference with interval |
 | `data/processed/satellite/satellite_seasons.csv`, `satellite_events.csv`, `satellite_best_day.csv` | seasons, events, best day |
-| `figures/phase5/satellite_flood_over_v2.png` | best-observed day over flood-prone terrain |
+| `data/processed/satellite/NOTICE.md` | the GFM notice for every CSV in that folder |
+| `figures/phase5/satellite_flood_over_v2.png` | best-observed day over flood-prone terrain (notice printed on the figure) |
 Built by `src/s42_gfm.py` (download; per-day masks in `data/interim/gfm/`, git-ignored) and
-`src/s45_satellite_check.py`. Contains modified Copernicus Emergency Management Service information 2026.
+`src/s45_satellite_check.py`. {GFM_NOTICE}.
 """
 
 

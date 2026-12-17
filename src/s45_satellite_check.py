@@ -1,4 +1,4 @@
-"""Phase 5 step 2b: the pre-registered satellite check (docs/05_satellite_check.md, plan committed in b0a7e2a).
+"""Phase 5 step 2b: the pre-registered satellite check (docs/05_satellite_check.md, plan committed in 3ccf221).
 
 Observed flooding (GFM, src/s42_gfm.py) against the flood v2 screening layer (frozen, read only), its fluvial zone and
 its pluvial zone, on the 30 m grid.
@@ -311,6 +311,8 @@ def main():
     et.to_csv(OUT / "satellite_events.csv", index=False)
     bd = best_day(items, A)
     bd.to_csv(OUT / "satellite_best_day.csv", index=False)
+    from src.s42_gfm import write_notice
+    write_notice()
     pd.set_option("display.width", 250)
     print(st.to_string())
     print(vt.T.to_string())

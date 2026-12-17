@@ -29,11 +29,11 @@ def test_plan_block_unchanged_and_hash_recorded():
 
 
 def test_plan_committed_alone():
-    try:
-        out = subprocess.run(["git", "show", "--name-only", "--format=%s", doc.PLAN_COMMIT], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.strip().splitlines()
-    except (OSError, subprocess.CalledProcessError):
-        pytest.skip("git not available")
+    # Fails (never skips) if the plan commit is missing: the pre-registration claim rests on it.
+    r = subprocess.run(["git", "show", "--name-only", "--format=%s", doc.PLAN_COMMIT], cwd=ROOT,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"plan commit {doc.PLAN_COMMIT} not found in git: {r.stderr.strip()}"
+    out = r.stdout.strip().splitlines()
     assert out[0] == "Phase 5 plan: satellite flood check"
     assert [l for l in out[1:] if l.strip()] == ["docs/05_satellite_check.md"]
     committed = subprocess.run(["git", "show", f"{doc.PLAN_COMMIT}:docs/05_satellite_check.md"], cwd=ROOT,
@@ -306,3 +306,21 @@ def test_satellite_doc():
     assert doc.PLAN_COMMIT[:7] in t and doc.PLAN_SHA256 in t
     assert "built-up areas" in t and "Contains modified Copernicus Emergency Management Service information" in t
     assert (ROOT / "figures" / "phase5" / "satellite_flood_over_v2.png").stat().st_size > 20_000
+    # history rewrite recorded openly, CEMS "not a warning" line, GFM licence update (doc and README)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for text in (t, readme):
+        assert doc.REWRITE_NOTE in text and doc.CEMS_NOT_WARNING in text and doc.GFM_NOTICE in text
+        for _, old, new in doc.REWRITE_HASHES:
+            assert f"| `{old}` | `{new}` |" in text, old
+    assert "read in a browser on 17 Dec 2026" in t
+    assert doc.PLAN_COMMIT.startswith(doc.REWRITE_HASHES[4][2])
+    # the GFM notice on every output that uses GFM
+    assert gfm.ATTRIBUTION == doc.GFM_NOTICE
+    notice = (SAT / "NOTICE.md").read_text(encoding="utf-8")
+    assert doc.GFM_NOTICE in notice
+    for p in SAT.glob("*.csv"):
+        assert f"`{p.name}`" in notice, p.name
+    figs = (ROOT / "src" / "s46_phase5_figures.py").read_text(encoding="utf-8")
+    assert "ATTRIBUTION as GFM_ATTRIBUTION" in figs and "{GFM_ATTRIBUTION}" in figs  # printed on the figure
+    sources = (DOCS / "sources.md").read_text(encoding="utf-8")
+    assert "GFM terms of service confirmed" in sources and "Not verified for GFM" not in sources

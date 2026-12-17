@@ -154,7 +154,7 @@ checks that this README and docs 02-04 carry the current text. Flood v2 stays fr
 
 ## Reproduce Phase 5 (satellite check, exposure split, towns, ward panel)
 ```bash
-# the test plan in docs/05_satellite_check.md was committed alone (b0a7e2a) before any flood pixel was downloaded
+# the test plan in docs/05_satellite_check.md was committed alone (3ccf221; was b0a7e2a, see "History rewrite" below) before any flood pixel was downloaded
 .venv/Scripts/python -m src.s42_gfm               # Copernicus GFM flood extents (public STAC, window reads; ~1-2 h), per-day masks
 .venv/Scripts/python -m src.s45_satellite_check   # pre-registered test: enrichment by layer, block bootstrap, verdicts
 .venv/Scripts/python -m src.s41_facility_heat_block   # facility heat AND flood tests with the 2 km block randomisation
@@ -169,11 +169,27 @@ GFM data: "Contains modified Copernicus Emergency Management Service information
 identifiers (GRID3, CC BY-SA 4.0), heat columns and flood-derived columns (FABDEM, CC BY-NC-SA 4.0) in separate blocks;
 see `data/processed/ward_panel_dictionary.csv`. Flood v2 stays frozen.
 
+CEMS data are for information only and are not an early warning; flood-prone terrain in this project is a screening layer, not a forecast or warning.
+
+## History rewrite
+On 17 Dec 2026, git history was rewritten to remove a source URL that named a flood victim. Commit hashes from Phase 4 onward changed (plan commit b0a7e2a is now 3ccf221); the final file tree is byte-identical and the plan commit still contains only the plan file.
+
+| Commit | Old hash | New hash |
+|---|---|---|
+| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` |
+| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` |
+| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` |
+| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` |
+| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` |
+| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` |
+
 ## Licences
 - **All flood-derived outputs inherit FABDEM's CC BY-NC-SA 4.0** (non-commercial, attribution, share-alike): every flood
   column in `data/processed/` (including ward rows and the road section table), every figure showing flood zones or
   flood-based counts, and any layer carrying flood scores. No GeoJSON with flood scores is published.
 - Ward rows also carry GRID3's CC BY-SA 4.0; road tables credit © OpenStreetMap contributors (ODbL 1.0).
+- Outputs using Copernicus EMS GFM (Phase 5 satellite check) carry the notice "Contains modified Copernicus Emergency
+  Management Service information 2026" (GFM terms of service read 17 Dec 2026; see `docs/sources.md`, section 16d-1).
 - Details and citations: [`docs/sources.md`](docs/sources.md), section 16b.
 
 ## Framing

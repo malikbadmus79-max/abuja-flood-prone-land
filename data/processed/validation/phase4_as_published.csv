@@ -1,2 +1,2 @@
 what,n_rows,n_events,hits,hit_rate,settled_share,lift,lift_lo,lift_hi
-"Phase 4 headline as published (commit 4b85da9): flood v2 central, 250 m, held-out rows, row-level bootstrap",30,13,19,0.6333333333333333,0.6908411486204582,0.9167568182613871,0.6755050239820747,1.1580086125406996
+"Phase 4 headline as published (commit 30b4f2d): flood v2 central, 250 m, held-out rows, row-level bootstrap",30,13,19,0.6333333333333333,0.6908411486204582,0.9167568182613871,0.6755050239820747,1.1580086125406996
