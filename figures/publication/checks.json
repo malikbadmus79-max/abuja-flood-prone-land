@@ -1,0 +1,184 @@
+{
+ "a_built_up_c1986_2025_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "c.1986: 97 km² built up 20 km 2025: 588 km² built up Built-up land grew from about 97 km² (c.1986) to about 588 km² (2025) Built-up cells (at least 10% built surface, 100 m grid), same scale in both panels Source: GHSL GHS-BUILT-S R2023A (2025 is a projection); geoBoundaries ADM1/ADM2.\nLicence: GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0; council outlines: geoBoundaries, CC BY 4.0.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "a_built_up_c1986_2025_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "c.1986: 97 km² built up 20 km 2025: 588 km² built up Built-up land grew from about 97 km²\n(c.1986) to about 588 km² (2025) Built-up cells (at least 10% built surface, 100 m grid), same\nscale in both panels Source: GHSL GHS-BUILT-S R2023A (2025 is a projection); geoBoundaries ADM1/ADM2.\nLicence: GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0; council\noutlines: geoBoundaries, CC BY 4.0.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "b_share_built_on_flood_prone_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 11.1,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "Built-up land\n23% All land\n24% c.1986 1995 2005 2015 2025 0% 10% 20% 30% 40% Since c.1986 about 23% of the FCT's built-up land has sat on flood-\nprone terrain Share of built-up land on flood-prone terrain (central variant) against the share of all FCT land (24%) Source: GHSL GHS-BUILT-S R2023A (built-up = at least 10% built surface); flood v2 (Phase 1b).\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC\nBY 4.0.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "b_share_built_on_flood_prone_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 11.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "Built-up land\n23% All land\n24% c.1986 1995 2005 2015 2025 0% 10% 20% 30% 40% Since c.1986 about 23% of the FCT's\nbuilt-up land has sat on flood-prone\nterrain Share of built-up land on flood-prone terrain (central\nvariant) against the share of all FCT land (24%) Source: GHSL GHS-BUILT-S R2023A (built-up = at least 10% built surface); flood v2 (Phase\n1b).\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "c_people_on_flood_prone_terrain_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "WorldPop\n1.19 M GHS-POP\n0.77 M c.1986: about\n73,000 low–high flood variant c.1986 1995 2005 2015 2025 0 0.5 1.0 1.5 2.0 2.5 million People living on flood-prone terrain rose from about 73,000 to\n0.77–1.19 million (2025, modelled) FCT; line = GHS-POP (central), band = low to high flood variant; points = WorldPop 2020 and 2025 Source: GHS-POP R2023A (modelled; 2025 projected), WorldPop R2025A (modelled); flood v2 (Phase 1b).\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC\nBY 4.0; WorldPop R2025A, CC BY 4.0.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "c_people_on_flood_prone_terrain_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "WorldPop\n1.19 M GHS-POP\n0.77 M c.1986: about\n73,000 low–high flood variant c.1986 1995 2005 2015 2025 0 0.5 1.0 1.5 2.0 2.5 million People living on flood-prone terrain\nrose from about 73,000 to 0.77–1.19\nmillion (2025, modelled) FCT; line = GHS-POP (central), band = low to high flood\nvariant; points = WorldPop 2020 and 2025 Source: GHS-POP R2023A (modelled; 2025 projected), WorldPop R2025A (modelled); flood v2\n(Phase 1b).\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0;\nWorldPop R2025A, CC BY 4.0.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "d_exposure_split_by_council_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "+709k +286k +99k +162k +46k +77k +41k FCT (all) AMAC Bwari Gwagwalada Kuje Kwali Abaji Growth part −13k +3k −1k −15k +3k +6k −11k Shift part The rise came mostly from population growth; the settlement shift is\n−1.9% of the change in the FCT Change in people on flood-prone terrain, c.1986–2025 (GHS-POP, central). Growth = more people at the same share; shift\n= the share changed; k = thousand people. Gwagwalada and Abaji: mixed across variants. Source: GHS-POP R2023A (modelled); flood v2 (Phase 1b); split as in docs/archive/05_panel.md, section 1.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC\nBY 4.0.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "d_exposure_split_by_council_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "+709k +286k +99k +162k +46k +77k +41k FCT (all) AMAC Bwari Gwagwalada Kuje Kwali Abaji Growth part −13k +3k −1k −15k +3k +6k −11k Shift part The rise came mostly from population\ngrowth; the settlement shift is −1.9% of\nthe change in the FCT Change in people on flood-prone terrain, c.1986–2025 (GHS-POP,\ncentral). Growth = more people at the same share; shift = the\nshare changed; k = thousand people. Gwagwalada and Abaji:\nmixed across variants. Source: GHS-POP R2023A (modelled); flood v2 (Phase 1b); split as in\ndocs/archive/05_panel.md, section 1.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "e_councils_share_and_count_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "17–20% 19–20% 20–22% 20–22% 25–28% 32–35% 38% 0 20 40 Kuje Rest of AMAC Planned city (FCC-A) Bwari Abaji Gwagwalada Kwali Share of residents 52–65k 130–310k 192–323k 106–201k 36–37k 165–177k 75–88k 0 200 400 People (thousands) Shares are highest in Kwali (about 38%) and Gwagwalada (32–35%); by\ncount, the planned city has the most People on flood-prone terrain in 2025 (central variant), two population products; planned city = approximate extent\n(FCC-A), shown apart from the rest of AMAC Source: GHS-POP R2023A (2025 projected), WorldPop R2025A; flood v2 (Phase 1b); FCC-A = GRID3 wards City Center 1, Garki 1, Wuse, Gwarinpa.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC\nBY 4.0; WorldPop R2025A, CC BY 4.0; planned-city extent from GRID3 wards (CC BY-SA 4.0; no ward polygons drawn). ●  GHS-POP     ◆  WorldPop",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "e_councils_share_and_count_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "17–20% 19–20% 20–22% 20–22% 25–28% 32–35% 38% 0 20 40 Kuje Rest of AMAC Planned city (FCC-A) Bwari Abaji Gwagwalada Kwali Share of residents 52–65k 130–310k 192–323k 106–201k 36–37k 165–177k 75–88k 0 200 400 People (thousands) Shares are highest in Kwali (about 38%)\nand Gwagwalada (32–35%); by count, the\nplanned city has the most People on flood-prone terrain in 2025 (central variant), two\npopulation products; planned city = approximate extent\n(FCC-A), shown apart from the rest of AMAC Source: GHS-POP R2023A (2025 projected), WorldPop R2025A; flood v2 (Phase 1b); FCC-A =\nGRID3 wards City Center 1, Garki 1, Wuse, Gwarinpa.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0;\nWorldPop R2025A, CC BY 4.0; planned-city extent from GRID3 wards (CC BY-SA 4.0; no ward\npolygons drawn). ●  GHS-POP     ◆  WorldPop",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "f_kwali_vs_fct_growth_ratio_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "Kwali FCT in proportion to the land c.1986–1995 c.1995–2005 c.2005–2015 c.2015–2025 0.50 0.75 1.00 1.25 1.50 1.75 2.00 Kwali is where new building most clearly leaned toward flood-prone\nterrain (c.1986–2015; holds on most, not all, definitions) Growth ratio on developable land (central) with 2 km block-bootstrap 95% interval; 1 = new building on flood-prone\nterrain in proportion to the land Source: GHSL GHS-BUILT-S R2023A; flood v2 (Phase 1b); developable = slope < 15% (FABDEM), not water (JRC GSW), not protected (OSM), not yet built.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC\nBY 4.0; protected areas © OpenStreetMap contributors, ODbL 1.0; permanent water: EC JRC/Google Global Surface Water.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "f_kwali_vs_fct_growth_ratio_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "Kwali FCT in proportion to the land c.1986–\n1995 c.1995–\n2005 c.2005–\n2015 c.2015–\n2025 0.5 1.0 1.5 2.0 Kwali is where new building most clearly\nleaned toward flood-prone terrain\n(c.1986–2015; holds on most, not all,\ndefinitions) Growth ratio on developable land (central) with 2 km block-\nbootstrap 95% interval; 1 = new building on flood-prone\nterrain in proportion to the land Source: GHSL GHS-BUILT-S R2023A; flood v2 (Phase 1b); developable = slope < 15%\n(FABDEM), not water (JRC GSW), not protected (OSM), not yet built.\nLicence: Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). GHSL GHS-BUILT-S / GHS-POP R2023A © European Union, CC BY 4.0;\nprotected areas © OpenStreetMap contributors, ODbL 1.0; permanent water: EC JRC/Google\nGlobal Surface Water.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ },
+ "g_radar_check_16x9": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 640,
+  "min_body_px": 10.2,
+  "min_footer_px": 8.3,
+  "banned": [],
+  "text": "5 km flooded (radar, at least one day) flood-prone terrain (screening layer) other observed land not observable by radar permanent water Satellite radar saw flooding mostly where the map marks flood-prone\nterrain Rural river valleys only; consistent with the map, not an independent test. 97% of radar-flooded cells (five rainy\nseasons, 2020–2026) lie on flood-prone terrain Source: Copernicus EMS Global Flood Monitoring (Sentinel-1); flood v2 (Phase 1b); JRC GSW; docs/archive/05_satellite_check.md.\nLicence: Contains modified Copernicus Emergency Management Service information 2026. Flood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-\ncommercial, share-alike). permanent water: EC JRC/Google Global Surface Water; council outlines: geoBoundaries, CC BY 4.0.",
+  "png_px": [
+   2400,
+   1350
+  ]
+ },
+ "g_radar_check_4x5": {
+  "overlaps": [],
+  "outside": [],
+  "check_width_px": 375,
+  "min_body_px": 10.6,
+  "min_footer_px": 8.7,
+  "banned": [],
+  "text": "5 km flooded (radar, at least one day) flood-prone terrain (screening layer) other observed land not observable by radar permanent water Satellite radar saw flooding mostly\nwhere the map marks flood-prone terrain Rural river valleys only; consistent with the map, not an\nindependent test. 97% of radar-flooded cells (five rainy\nseasons, 2020–2026) lie on flood-prone terrain Source: Copernicus EMS Global Flood Monitoring (Sentinel-1); flood v2 (Phase 1b); JRC\nGSW; docs/archive/05_satellite_check.md.\nLicence: Contains modified Copernicus Emergency Management Service information 2026.\nFlood-prone terrain: FABDEM-derived screening layer, CC BY-NC-SA 4.0 (non-commercial,\nshare-alike). permanent water: EC JRC/Google Global Surface Water; council outlines:\ngeoBoundaries, CC BY 4.0.",
+  "png_px": [
+   2160,
+   2700
+  ]
+ }
+}

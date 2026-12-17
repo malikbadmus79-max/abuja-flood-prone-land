@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did Abuja Grow Onto Flood-Prone Land? Web map</title>
+<meta name="description" content="Screening map of flood-prone terrain, relative heat and built-up land in the FCT, c.1986–2025.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Did Abuja Grow Onto Flood-Prone Land?</h1>
+  <p class="sub">Urban growth, flood and heat exposure in the FCT, c.1986–2025</p>
+</header>
+
+<div id="banner" role="note">
+  <strong>Screening layer, not a flood forecast or warning. Not validated against reported city floods.</strong>
+</div>
+
+<main>
+  <div id="map" aria-label="Map of the Federal Capital Territory"></div>
+
+  <aside id="panel">
+    <section>
+      <h2>Layers</h2>
+      <label class="row"><input type="checkbox" id="lyr-flood" checked>
+        <span class="sw sw-flood"></span>Flood-prone terrain (screening layer, central)</label>
+      <label class="row"><input type="checkbox" id="lyr-heat">
+        <span class="sw sw-heat"></span>Relative heat hotspots (hottest 20% of settled land)</label>
+      <fieldset class="row">
+        <legend><span class="sw sw-built"></span>Built-up land</legend>
+        <label><input type="radio" name="built" value="off" checked> off</label>
+        <label><input type="radio" name="built" value="built_1986.png"> c.1986</label>
+        <label><input type="radio" name="built" value="built_2025.png"> 2025</label>
+      </fieldset>
+      <label class="row"><input type="checkbox" id="lyr-councils" checked>
+        <span class="sw sw-line"></span>Area council outlines</label>
+      <label class="row"><input type="checkbox" id="lyr-wards" checked>
+        <span class="sw sw-dot"></span>Wards (label positions only; tap for numbers)</label>
+      <label class="row"><input type="checkbox" id="lyr-osm">
+        <span class="sw sw-osm"></span>Street map for reference (OpenStreetMap, loads map tiles)</label>
+    </section>
+
+    <section>
+      <h2>How to read this</h2>
+      <ul>
+        <li><b>Blue</b> marks flood-prone terrain: low-lying land near streams or in hollows, from a bare-earth
+          elevation model (FABDEM). It shows where water <i>can</i> collect, not where it will.</li>
+        <li><b>Ochre</b> marks relative heat hotspots: the hottest 20% of settled land, relative land-surface
+          temperature (day and night satellite data). It is not air temperature or heat stress.</li>
+        <li><b>Dark cells</b> are built-up land (at least 10% built surface in a 100 m cell, GHSL). 2025 is a
+          projection.</li>
+        <li><b>Ward points</b> only place a label; the ward's boundary is not drawn. Tap a point for the number and
+          share of residents on flood-prone terrain, from two population products, with a low–high range.</li>
+        <li>Since c.1986 about 23% of the FCT's built-up land has sat on flood-prone terrain. The terrain map did no
+          better than settled land at locating reported floods.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Schools and health facilities by council</h2>
+      <p class="small">On flood-prone terrain (central variant; low–high in brackets). Counts only; no named
+        facilities.</p>
+      <div id="fac"></div>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul class="small">
+        <li><b>No skill against reported city floods.</b> Against reported flood events the map does no better
+          than settled land in general; urban flooding (drains, culverts, run-off) is probably under-represented.</li>
+        <li><b>Static terrain.</b> The terrain is from 2011–2015; later grading, filling and culverts are not in it.</li>
+        <li><b>Projected population.</b> 2025 population is modelled; the two products differ by about 1.8 million
+          people for the FCT.</li>
+        <li><b>Relative heat.</b> Hotter or cooler than other settled land in the FCT, not air temperature.</li>
+      </ul>
+      <p class="small"><a href="methods_annex.md">Methods annex and full limitations</a> ·
+        <a href="README.md">Project summary</a></p>
+    </section>
+
+    <section>
+      <h2>Sources and licences</h2>
+      <ul class="small" id="licences">
+        <li>Flood-prone terrain: FABDEM-derived screening layer, <b>CC BY-NC-SA 4.0</b> (non-commercial,
+          share-alike). FABDEM V1-2, University of Bristol / Fathom.</li>
+        <li>Built-up land and GHS-POP: GHSL R2023A © European Union, CC BY 4.0.</li>
+        <li>WorldPop R2025A population, CC BY 4.0.</li>
+        <li>Ward names and label positions: GRID3 NGA wards, CC BY-SA 4.0. Schools and health facilities: GRID3,
+          CC BY 4.0.</li>
+        <li>Council outlines: geoBoundaries ADM2, CC BY 4.0.</li>
+        <li>Heat: Landsat land-surface temperature (USGS, public domain) and MODIS (NASA, no restrictions on use).</li>
+        <li>Optional reference map: © OpenStreetMap contributors, ODbL.</li>
+        <li>Font: Source Sans 3, SIL Open Font License 1.1.</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

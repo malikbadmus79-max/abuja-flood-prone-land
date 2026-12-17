@@ -1,9 +1,9 @@
 """Phase 5 documents, generated from CSVs.
 
-- docs/05_satellite_check.md: the pre-registered plan block (between <!-- plan:start --> and <!-- plan:end -->) is
+- docs/archive/05_satellite_check.md: the pre-registered plan block (between <!-- plan:start --> and <!-- plan:end -->) is
   kept byte for byte as committed in PLAN_COMMIT (its SHA-256 is checked); only the results section after it is
   (re)written.
-- docs/05_panel.md: exposure split, planned city vs satellite towns, ward indicator panel.
+- docs/archive/05_panel.md: exposure split, planned city vs satellite towns, ward indicator panel.
 """
 import hashlib
 
@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.caveats import event_counts_sentence, flood_caveat_line
-from src.config import DOCS, PROCESSED
+from src.config import ARCHIVE, PROCESSED
 
 SAT = PROCESSED / "satellite"
 PLAN_COMMIT = "8274c3206e1ec8de2997532bcd3cb0425634105c"  # was b0a7e2a, 3ccf221, 1d47b25 (history rewrites, 17 Dec 2026)
@@ -344,7 +344,7 @@ administrations.*
 - **Project plan:** `docs/PROJECT_PLAN.md` now says "ward-level indicator panel (no composite index)" instead of
   "exposure index".
 - **Facility flood tests:** these now have the spatial block test that the heat tests already had. See
-  docs/03_exposure.md, section 4, "Clustering (Phase 5)". {flood_block_line()}
+  docs/archive/03_exposure.md, section 4, "Clustering (Phase 5)". {flood_block_line()}
 - **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
   `docs/sources.md`. The publisher and "not accessible" are kept. History was rewritten on 17 Dec 2026 (see README).
   A second rewrite the same day (Phase 5c) withheld one event's personal details in every commit.
@@ -353,10 +353,10 @@ administrations.*
   withheld one event's personal details and replaced the ward outline in the figure by a ward point; see the README.)
 
 {split_section()}
-![Exposure split by council](../figures/phase5/exposure_split_by_council.png)
+![Exposure split by council](../../figures/phase5/exposure_split_by_council.png)
 
 {towns_section()}
-![Planned vs satellite towns](../figures/phase5/planned_vs_satellite_towns.png)
+![Planned vs satellite towns](../../figures/phase5/planned_vs_satellite_towns.png)
 
 {panel_section()}
 
@@ -380,8 +380,8 @@ administrations.*
 | `figures/phase5/*.png` | figures |
 Built by `src/s43_split_towns.py`, `src/s44_ward_panel.py`, `src/s46_phase5_figures.py`, `src/s47_phase5_doc.py`.
 """
-    (DOCS / "05_panel.md").write_text(body, encoding="utf-8")
-    print("wrote docs/05_panel.md", len(body))
+    (ARCHIVE / "05_panel.md").write_text(body, encoding="utf-8")
+    print("wrote docs/archive/05_panel.md", len(body))
 
 
 # ---------------------------------------------------------------- 05_satellite_check.md
@@ -617,7 +617,7 @@ is just rivers inside their own channels.
 expected under the plan: the logged events are mostly urban, where radar cannot see water. It is not evidence that
 those places did not flood.
 
-![Radar-observed flooding over flood-prone terrain](../figures/phase5/satellite_flood_over_v2.png)
+![Radar-observed flooding over flood-prone terrain](../../figures/phase5/satellite_flood_over_v2.png)
 
 {hand_section()}
 
@@ -639,21 +639,21 @@ Built by `src/s42_gfm.py` (download; per-day masks in `data/interim/gfm/`, git-i
 
 
 def satellite_doc():
-    p = DOCS / "05_satellite_check.md"
+    p = ARCHIVE / "05_satellite_check.md"
     text = p.read_text(encoding="utf-8")
     assert plan_hash(text) == PLAN_SHA256, "the pre-registered plan block has changed"
     head = text.replace("\r\n", "\n")
     head = head[: head.index(END) + len(END)]
     body = head + "\n\n" + satellite_results()
     p.write_text(body, encoding="utf-8")
-    print("wrote docs/05_satellite_check.md", len(body))
+    print("wrote docs/archive/05_satellite_check.md", len(body))
 
 
 def readme_block():
     """Short Phase 5 results block for the README, between <!-- phase5:start --> and <!-- phase5:end -->."""
     from src.config import ROOT
-    lines = ["**Phase 5 results** (details in [docs/05_satellite_check.md](docs/05_satellite_check.md) and "
-             "[docs/05_panel.md](docs/05_panel.md)):"]
+    lines = ["**Phase 5 results** (details in [docs/archive/05_satellite_check.md](docs/archive/05_satellite_check.md) and "
+             "[docs/archive/05_panel.md](docs/archive/05_panel.md)):"]
     if (SAT / "satellite_verdict.csv").exists():
         v = pd.read_csv(SAT / "satellite_verdict.csv")
         m0 = v[v.layer.str.startswith("flood v2")].iloc[0]
@@ -683,7 +683,7 @@ def readme_block():
     up = t[t.developable_boot_excludes_1 & (t.growth_ratio_developable > 1)].unit.tolist()
     lines.append(f"- *Approximate planned city (FCC-A) vs satellite towns:* on developable land its growth ratio is "
                  f"{f.growth_ratio_developable:.2f} ({f.developable_boot2km}); interval above 1: {', '.join(up) or 'none'}.")
-    lines.append("- *Ward indicator panel (no composite index):* each column is read on its own; docs/05_panel.md, "
+    lines.append("- *Ward indicator panel (no composite index):* each column is read on its own; docs/archive/05_panel.md, "
                  "section 3, lists the wards that are 'high' column by column. Wards are not ranked by a count of "
                  "columns.")
     rd = ROOT / "README.md"

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from shapely.geometry import LineString
 
-from src.config import DOCS, INTERIM, PROCESSED, ROOT
+from src.config import ARCHIVE, DOCS, INTERIM, PROCESSED, ROOT
 from src import s28_exposure as ex
 from src import s37_heat_elevation as he
 from src import s38_growth_variants as gv
@@ -110,7 +110,7 @@ def test_merge_sections_by_name_and_gap():
 
 
 def test_road_docs_use_centreline_headline():
-    doc = (DOCS / "03_exposure.md").read_text(encoding="utf-8")
+    doc = (ARCHIVE / "03_exposure.md").read_text(encoding="utf-8")
     assert "possible access cut-off" not in doc
     assert "Major road sections crossing flood-prone terrain (candidates for field checks)" in doc
     assert "exposure_major_roads_flood.geojson" not in doc
@@ -168,7 +168,7 @@ def test_heat_elevation_outputs():
 
 
 def test_hotspots_described_as_relative():
-    doc = (DOCS / "03_exposure.md").read_text(encoding="utf-8")
+    doc = (ARCHIVE / "03_exposure.md").read_text(encoding="utf-8")
     assert "relatively hottest settled land" in doc
     assert "not independent" in doc
     assert "mostly a between-council\neffect" not in doc and "is mostly a between-council effect" not in doc
@@ -247,7 +247,7 @@ def test_growth_robustness_flags_renamed():
 
 # ---------------------------------------------------------------- 7. wording and green cover
 def test_doc02_wording():
-    doc = (DOCS / "02_growth.md").read_text(encoding="utf-8")
+    doc = (ARCHIVE / "02_growth.md").read_text(encoding="utf-8")
     for bad in ("16-fold", "11-fold", "0.34–2.38 million", "**323 km²**", "robustly"):
         assert bad not in doc, bad
     assert "about 10-fold" in doc and "p. 18" in doc and "17.9 %" in doc and "22.7 %" in doc
@@ -256,7 +256,7 @@ def test_doc02_wording():
 
 
 def test_doc03_wording_and_kutunku_low_variant():
-    doc = (DOCS / "03_exposure.md").read_text(encoding="utf-8")
+    doc = (ARCHIVE / "03_exposure.md").read_text(encoding="utf-8")
     assert "Estimated people living on flood-prone terrain" in doc
     assert "(robust)" not in doc and "robustly" not in doc
     ppl = pd.read_csv(PROCESSED / "exposure_people.csv")
@@ -319,7 +319,7 @@ def test_flood_v2_files_match_recorded_hashes():
     from src.s36_validation_doc import FROZEN, HASHES, sha256
     h = pd.read_csv(HASHES)
     assert len(h) == len(FROZEN)
-    doc = (DOCS / "04_validation.md").read_text(encoding="utf-8")
+    doc = (ARCHIVE / "04_validation.md").read_text(encoding="utf-8")
     for _, r in h.iterrows():
         assert r.sha256 in doc
         f = ROOT / r.file
@@ -331,16 +331,16 @@ def test_flood_v2_files_match_recorded_hashes():
 # ---------------------------------------------------------------- generated docs match the code
 def test_doc03_matches_generator(tmp_path, monkeypatch):
     from src import s30_exposure_doc as d
-    monkeypatch.setattr(d, "DOCS", tmp_path)
+    monkeypatch.setattr(d, "ARCHIVE", tmp_path)
     d.main()
-    assert (tmp_path / "03_exposure.md").read_text(encoding="utf-8") == (DOCS / "03_exposure.md").read_text(encoding="utf-8")
+    assert (tmp_path / "03_exposure.md").read_text(encoding="utf-8") == (ARCHIVE / "03_exposure.md").read_text(encoding="utf-8")
 
 
 def test_doc02_phase3b_block_matches_generator():
     from src import s39_growth_doc as d
     block = d.build(pd.read_csv(PROCESSED / "growth_variants_ratios.csv"), pd.read_csv(PROCESSED / "growth_variants_summary.csv"),
                     pd.read_csv(PROCESSED / "growth_variants_bootstrap.csv"), pd.read_csv(PROCESSED / "growth_variants_masks.csv"))
-    text = (DOCS / "02_growth.md").read_text(encoding="utf-8")
+    text = (ARCHIVE / "02_growth.md").read_text(encoding="utf-8")
     i, j = text.index(d.START), text.index(d.END) + len(d.END)
     assert text[i:j] == block
     assert "finding" in block and "conditional" in block

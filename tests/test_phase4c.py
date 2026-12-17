@@ -11,7 +11,7 @@ from src import caveats
 from src import s32_flood_events as fe
 from src import s33_validation as va
 from src import s41_facility_heat_block as hb
-from src.config import DOCS, PROCESSED, ROOT
+from src.config import ARCHIVE, DOCS, PROCESSED, ROOT
 from src.grid import Grid
 from src.s28_exposure import bh_qvalues
 
@@ -190,7 +190,7 @@ def test_threshold_free_outputs_and_figure():
 # ---------------------------------------------------------------- 2, 6, 7. wording carried into the docs
 @pytest.fixture(scope="module")
 def docs():
-    return {n: (DOCS / f).read_text(encoding="utf-8") for n, f in
+    return {n: (ARCHIVE / f).read_text(encoding="utf-8") for n, f in
             (("02", "02_growth.md"), ("03", "03_exposure.md"), ("04", "04_validation.md"))} | \
         {"README": (ROOT / "README.md").read_text(encoding="utf-8")}
 

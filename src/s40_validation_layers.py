@@ -1,7 +1,7 @@
 """Phase 4b (POST-HOC): validate the fluvial and pluvial layers of flood v2 separately against the reported events.
 
 This follow-up was decided AFTER the Phase 4 results were seen, so every result here is post-hoc. The Phase 4 headline
-(flood v2 central, 250 m, tuning places left out) is not changed. Flood v2 is read only (frozen; see docs/04_validation.md).
+(flood v2 central, 250 m, tuning places left out) is not changed. Flood v2 is read only (frozen; see docs/archive/04_validation.md).
 
 Layers (from the frozen 30 m zones written by src/s20_flood_v2.py, NO Aqueduct overlay):
 - fluvial = FABDEM HAND <= 2 / 5 / 10 m (low / central / high);

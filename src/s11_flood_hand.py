@@ -33,7 +33,7 @@ from src.grid import G30, fct_mask, read, to_grid, write
 OUT = INTERIM / "flood"
 THRESHOLDS_KM2 = [1, 5, 25]
 # Chosen after reviewing data/processed/stream_threshold_test.csv: the sparsest network that recovers >= 95 % of OSM
-# river length AND >= 75 % of OSM stream length (1 km2: 96.6 % / 79.5 %; 5 km2: 95.4 % / 52.5 %). See docs/01_hazards.md.
+# river length AND >= 75 % of OSM stream length (1 km2: 96.6 % / 79.5 %; 5 km2: 95.4 % / 52.5 %). See docs/archive/01_hazards.md.
 CHOSEN_KM2 = 1
 GSW_PERMANENT = 75      # % occurrence
 HAND_CUTS = {"low": 2.0, "central": 5.0, "high": 10.0}

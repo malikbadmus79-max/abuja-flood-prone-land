@@ -3,7 +3,7 @@
 Why: GFM's Exclusion Mask contains a HAND-based sub-layer (HAND-EM: HAND >= 10 m, HydroSHEDS/SRTM, marked "not
 flood-prone"), and the DLR and LIST flood algorithms use HAND to remove false alarms (GFM Product Definition Document
 v4.0, 14 Oct 2025, sections 2.2.4, 3.1, 3.2 and 4.4). Flood v2's fluvial zone is itself a HAND threshold (FABDEM HAND
-<= 5 m, central). So part of the agreement in docs/05_satellite_check.md could come from both products using terrain
+<= 5 m, central). So part of the agreement in docs/archive/05_satellite_check.md could come from both products using terrain
 height above drainage, not from flood v2 adding information.
 
 Control: compare like with like in HAND. Same set-up as the pre-registered main run (primary area, JRC GSW > 50 %

@@ -141,7 +141,7 @@ def fig_split():
                        Line2D([], [], color=INK, lw=1, label="range over low / high variants")],
               loc="lower right", frameon=False, fontsize=7)
     note(fig, f"GHS-POP R2023A, c.1986 (GHSL epoch 1985) to 2025 (2025 is a projection); central variant of {SCREEN}. The two parts add up "
-              f"exactly to the change (symmetric split). WorldPop has 2020 and 2025 only: see docs/05_panel.md.", y=-0.04)
+              f"exactly to the change (symmetric split). WorldPop has 2020 and 2025 only: see docs/archive/05_panel.md.", y=-0.04)
     save(fig, "exposure_split_by_council.png")
 
 

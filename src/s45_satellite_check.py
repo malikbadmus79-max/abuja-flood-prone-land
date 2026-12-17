@@ -1,4 +1,4 @@
-"""Phase 5 step 2b: the pre-registered satellite check (docs/05_satellite_check.md, plan committed in 3ccf221).
+"""Phase 5 step 2b: the pre-registered satellite check (docs/archive/05_satellite_check.md, plan committed in 3ccf221).
 
 Observed flooding (GFM, src/s42_gfm.py) against the flood v2 screening layer (frozen, read only), its fluvial zone and
 its pluvial zone, on the 30 m grid.

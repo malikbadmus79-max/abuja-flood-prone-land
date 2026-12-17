@@ -2,7 +2,7 @@
 
 Built 13 Dec 2026. Numbers come from `data/processed/inventory_rasters.csv` and `inventory_vectors.csv`
 (`src/s09_inventory.py`), the Landsat CSVs (`src/s06_landsat_inventory.py`) and `docs/download_log.csv`.
-Quick-looks are in `figures/quicklook/`. Licences and citations are in [sources.md](sources.md).
+Quick-looks are in `figures/quicklook/`. Licences and citations are in [sources.md](../sources.md).
 
 **Study area.** FCT boundary from geoBoundaries ADM1 (GRID3, 2022): **7,621 km²** (in EPSG:32632). Published
 estimates are 7,315–8,000 km². All layers are clipped to the FCT + **5 km** buffer and keep their native CRS and resolution;

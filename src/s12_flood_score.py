@@ -9,7 +9,7 @@ Flood score per variant v in {low, central, high}:
   set to 1 where the Aqueduct overlay is wet.  Saved for each overlay (baseline = headline; 2050 variants for
   sensitivity).
   100 m cells inside the FCT with no HAND value at all are filled from the nearest valid cell (count printed and
-  reported in docs/01_hazards.md).
+  reported in docs/archive/01_hazards.md).
 Outputs: data/interim/flood/aqueduct_rp100_{baseline,2050rcp45,2050rcp85}_g100.tif,
          flood_share_{v}_g100.tif, flood_score_{v}[_2050rcp45|_2050rcp85]_g100.tif
 """

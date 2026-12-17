@@ -1,0 +1,18 @@
+{
+ "bounds": [
+  [
+   8.371778,
+   6.727727
+  ],
+  [
+   9.455959,
+   7.775005
+  ]
+ ],
+ "files": [
+  "flood_prone.png",
+  "heat_hotspots.png",
+  "built_1986.png",
+  "built_2025.png"
+ ]
+}

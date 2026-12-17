@@ -7,6 +7,7 @@ INTERIM = ROOT / "data" / "interim"
 PROCESSED = ROOT / "data" / "processed"
 FIG_QL = ROOT / "figures" / "quicklook"
 DOCS = ROOT / "docs"
+ARCHIVE = DOCS / "archive"  # phase docs (Phase 6a: moved here; docs/methods_annex.md is the readable summary)
 DOWNLOAD_LOG = DOCS / "download_log.csv"
 
 # Study area: FCT boundary buffered by 5 km (buffer computed in a metric CRS).

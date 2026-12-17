@@ -255,7 +255,7 @@ is just rivers inside their own channels.
 expected under the plan: the logged events are mostly urban, where radar cannot see water. It is not evidence that
 those places did not flood.
 
-![Radar-observed flooding over flood-prone terrain](../figures/phase5/satellite_flood_over_v2.png)
+![Radar-observed flooding over flood-prone terrain](../../figures/phase5/satellite_flood_over_v2.png)
 
 ### Post-hoc: terrain (HAND) control (Phase 5b; not pre-registered)
 **Why.** GFM's Product Definition Document (v4.0, 14 Oct 2025, sections 2.2.4 and 4.4) states that the GFM Exclusion

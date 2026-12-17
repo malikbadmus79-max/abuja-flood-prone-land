@@ -237,7 +237,7 @@ Kept rows:
 | all rows | with tuning | 42 | 42 | 21 | 26 | 62 % (47 %–75 %) | 66 % | 0.94 (0.71–1.14) | – | 66 % / 65 % |
 | unique places | with tuning | 30 | 30 | 15 | 20 | 67 % (49 %–81 %) | 65 % | 1.03 (0.75–1.25) | – | 65 % / 63 % |
 
-![hit rate vs baselines](../figures/phase4/hit_rate_vs_baselines.png)
+![hit rate vs baselines](../../figures/phase4/hit_rate_vs_baselines.png)
 
 ### Robustness (without tuning places)
 | unit | measure | variants | min | max | variants_above_1 | variants_lower_bound_above_1 | robust_point_estimate |
@@ -273,7 +273,7 @@ Height above drainage and distance to the zone, with no cut-off (`threshold_free
 | -HAND at point | 12 | 27 | 0.41 (0.31–0.51) | 0.45 |
 | -distance to zone | 12 | 27 | 0.44 (0.32–0.56) | 0.50 |
 
-![threshold-free](../figures/phase4/threshold_free.png)
+![threshold-free](../../figures/phase4/threshold_free.png)
 
 ### Real reach of the radius (`reach.csv`)
 | radius | hits | farthest hit: point to zone cell edge | farthest hit: point to zone cell centre | hits whose nearest zone cell centre is beyond the radius | largest possible centre distance |
@@ -357,7 +357,7 @@ All 6 held-out Gwagwalada rows (from 2 events) are hits.
 | neighbourhood | 22 | 11 | 12 | 55 % (35 %–73 %) | 69 % | 0.79 |  |
 | street | 5 | 4 | 5 | 100 % (57 %–100 %) | 42 % | 2.36 | 0.014 |
 
-![hit rate by precision](../figures/phase4/hit_rate_by_precision.png)
+![hit rate by precision](../../figures/phase4/hit_rate_by_precision.png)
 
 At 250 m (the Phase 4 rule) 5 of 5 street rows are hits; Phase 4 reported 6 of 6 (settled share
 69 %, chance probability ≈ 0.11). Neither version is a finding.
@@ -385,7 +385,7 @@ hits and at 0 of the 10 misses. **This does not show that the fluvial layer has 
 A hit means a flood v2 zone lies within the radius, and flood v2 is built partly from the fluvial layer, so the table
 compares event places only with each other, never with ordinary settled land. Section 4b makes that comparison.
 
-![events map](../figures/phase4/events_hit_miss_map.png)
+![events map](../../figures/phase4/events_hit_miss_map.png)
 
 ## 4b. Fluvial and pluvial layers tested separately (post-hoc)
 
@@ -518,7 +518,7 @@ misses. 7 of 10 held-out misses have a zone cell within 500 m.
 
 `src/s34_kutunku.py`; `kutunku_check.csv`, `kutunku_scenes.csv`, `kutunku_events.csv`.
 
-![Kutunku](../figures/phase4/kutunku_check.jpg)
+![Kutunku](../../figures/phase4/kutunku_check.jpg)
 
 - **Exposure figure under test (Phase 3):** 39 % (GHS-POP) /
   50 % (WorldPop) of the ward's people are in flood zones in the central variant;

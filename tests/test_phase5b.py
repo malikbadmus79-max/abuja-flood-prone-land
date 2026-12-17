@@ -8,7 +8,7 @@ import pytest
 
 from src import caveats
 from src import s48_satellite_hand_control as hc
-from src.config import DOCS, PROCESSED, ROOT
+from src.config import ARCHIVE, DOCS, PROCESSED, ROOT
 
 SAT = PROCESSED / "satellite"
 HEADLINE = ("Did Abuja Grow Onto Flood-Prone Land? Mostly no. Since c.1986 about 23% of the FCT's built-up land has "
@@ -29,7 +29,7 @@ def readme():
 
 @pytest.fixture(scope="module")
 def docs():
-    return {p.name: text(p) for p in DOCS.glob("*.md")}
+    return {p.name: text(p) for p in DOCS.rglob("*.md")}
 
 
 # ---------------------------------------------------------------- 1. headline
@@ -152,7 +152,7 @@ TEXT_SUFFIXES = {".csv", ".md", ".json", ".geojson", ".txt", ".tsv"}
 
 
 def public_files():
-    files = [ROOT / "README.md", *DOCS.glob("*.md"), *ROOT.glob("src/*.py")]
+    files = [ROOT / "README.md", *DOCS.rglob("*.md"), *ROOT.glob("src/*.py")]
     # Phase 5c: every text file under data/processed/ (csv, md, geojson, ...), not only CSVs
     files += [p for p in PROCESSED.rglob("*") if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES]
     return files

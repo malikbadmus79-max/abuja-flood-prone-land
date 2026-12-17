@@ -1,6 +1,6 @@
 # Phase 5: exposure split, planned city vs satellite towns, ward indicator panel
 
-> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See docs/04_validation.md.
+> **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See docs/archive/04_validation.md.
 
 Phase 5 adds an independent satellite check: see [05_satellite_check.md](05_satellite_check.md).
 
@@ -12,7 +12,7 @@ administrations.*
 - **Project plan:** `docs/PROJECT_PLAN.md` now says "ward-level indicator panel (no composite index)" instead of
   "exposure index".
 - **Facility flood tests:** these now have the spatial block test that the heat tests already had. See
-  docs/03_exposure.md, section 4, "Clustering (Phase 5)". Findings with the block test, vs settled land: AMAC all schools, AMAC school: primary. Binomial findings that no longer hold: FCT all schools, FCT school: secondary, Bwari health: primary, Gwagwalada all schools.
+  docs/archive/03_exposure.md, section 4, "Clustering (Phase 5)". Findings with the block test, vs settled land: AMAC all schools, AMAC school: primary. Binomial findings that no longer hold: FCT all schools, FCT school: secondary, Bwari health: primary, Gwagwalada all schools.
 - **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
   `docs/sources.md`. The publisher and "not accessible" are kept. History was rewritten on 17 Dec 2026 (see README).
   A second rewrite the same day (Phase 5c) withheld one event's personal details in every commit.
@@ -80,7 +80,7 @@ WorldPop's 2020 and 2025 maps give almost the same share on flood-prone terrain 
 0.12 points. Its 2020–2025 split is therefore nearly all growth by construction. It is a check on the
 GHS-POP numbers, not independent evidence on where people settled.
 
-![Exposure split by council](../figures/phase5/exposure_split_by_council.png)
+![Exposure split by council](../../figures/phase5/exposure_split_by_council.png)
 
 ## 2. Planned city vs satellite towns
 
@@ -162,7 +162,7 @@ Developable-land ratio by era (central):
 - Low-lying southern councils look hot partly because land surface temperature rises as elevation falls (Phase 3b).
   The heat ranking is therefore not robust to the definition.
 
-![Planned vs satellite towns](../figures/phase5/planned_vs_satellite_towns.png)
+![Planned vs satellite towns](../../figures/phase5/planned_vs_satellite_towns.png)
 
 ## 3. Ward indicator panel (no composite index)
 

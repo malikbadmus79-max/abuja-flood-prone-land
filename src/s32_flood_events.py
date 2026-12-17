@@ -235,7 +235,7 @@ E = [
 
 # ---------------------------------------------------------------- Phase 4c clean-up (second peer review)
 # Every row of E keeps its row_id. Rows removed by a rule stay in flood_events.csv with status "merged" / "removed"
-# and the rule; analyses use kept_events(). The rules are listed in docs/04_validation.md (section 1).
+# and the rule; analyses use kept_events(). The rules are listed in docs/archive/04_validation.md (section 1).
 RULES = {
     "R1": "One source, one event: an undated annual agency tally (FEMA 2022, reported by ThisDay and Peoples Gazette) is "
           "one event, and each place in it appears once.",

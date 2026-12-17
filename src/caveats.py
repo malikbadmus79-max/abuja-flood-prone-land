@@ -35,7 +35,7 @@ def event_counts_sentence():
 
 def flood_caveat_line():
     return (f"> **Flood layer caveat.** The flood zones mark {flood_caveat()}. {event_counts_sentence()} "
-            f"See docs/04_validation.md.")
+            f"See docs/archive/04_validation.md.")
 
 
 def growth_developable():

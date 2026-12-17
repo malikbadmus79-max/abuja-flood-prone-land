@@ -1,4 +1,4 @@
-"""Write docs/04_validation.md from the Phase 4 CSVs (every number in the document is read from a file here).
+"""Write docs/archive/04_validation.md from the Phase 4 CSVs (every number in the document is read from a file here).
 
 Phase 4c: event-level primary analysis, cleaned event log, Wilson intervals, main radius 250 m (street rows 100 m),
 neutral wording on the misses, recoded flood types, sensitivity with places snapped to crossings, threshold-free figure.
@@ -10,7 +10,7 @@ import hashlib
 
 import pandas as pd
 
-from src.config import DOCS, INTERIM, PROCESSED
+from src.config import ARCHIVE, INTERIM, PROCESSED
 
 FLOOD_DIR = INTERIM / "flood"
 FROZEN = [f"flood_score_v2_{v}_g100.tif" for v in ("low", "central", "high")] + \
@@ -381,7 +381,7 @@ Kept rows:
 
 {md(t_head)}
 
-![hit rate vs baselines](../figures/phase4/hit_rate_vs_baselines.png)
+![hit rate vs baselines](../../figures/phase4/hit_rate_vs_baselines.png)
 
 ### Robustness (without tuning places)
 {md(t_rb)}
@@ -397,7 +397,7 @@ show skill. Even a perfect hit rate would give a lift of at most {f2(1 / H.settl
 Height above drainage and distance to the zone, with no cut-off (`threshold_free_*.csv`):
 {md(t_tf)}
 
-![threshold-free](../figures/phase4/threshold_free.png)
+![threshold-free](../../figures/phase4/threshold_free.png)
 
 ### Real reach of the radius (`reach.csv`)
 {md(t_reach)}
@@ -426,7 +426,7 @@ All {len(gw)} held-out Gwagwalada rows (from {gw.event_id.nunique()} events) are
 ### By precision class
 {md(t_bp)}
 
-![hit rate by precision](../figures/phase4/hit_rate_by_precision.png)
+![hit rate by precision](../../figures/phase4/hit_rate_by_precision.png)
 
 At 250 m (the Phase 4 rule) {st250_hits} of {len(st250)} street rows are hits; Phase 4 reported 6 of 6 (settled share
 69 %, chance probability ≈ {pub_street_p:.2f}). Neither version is a finding.
@@ -443,7 +443,7 @@ hits and at {miss_flu} of the {int((~held[hcol]).sum())} misses. **This does not
 A hit means a flood v2 zone lies within the radius, and flood v2 is built partly from the fluvial layer, so the table
 compares event places only with each other, never with ordinary settled land. Section 4b makes that comparison.
 
-![events map](../figures/phase4/events_hit_miss_map.png)
+![events map](../../figures/phase4/events_hit_miss_map.png)
 
 ## 4b. Fluvial and pluvial layers tested separately (post-hoc)
 
@@ -516,7 +516,7 @@ misses. {int(mh.hit_at_500m.sum())} of {len(mh)} held-out misses have a zone cel
 
 `src/s34_kutunku.py`; `kutunku_check.csv`, `kutunku_scenes.csv`, `kutunku_events.csv`.
 
-![Kutunku](../figures/phase4/kutunku_check.jpg)
+![Kutunku](../../figures/phase4/kutunku_check.jpg)
 
 - **Exposure figure under test (Phase 3):** {pct(kp.loc[ghs, 'flood_share_central'], 0)} (GHS-POP) /
   {pct(kp.loc[wp, 'flood_share_central'], 0)} (WorldPop) of the ward's people are in flood zones in the central variant;
@@ -587,8 +587,8 @@ The flood v2 layer validated here is **frozen**: Phase 3b and later revisions re
 | `validation/layers_fluvial_verdict.csv` | Phase 4b: fluvial pass rule |
 | `figures/phase4/*.png` | the figures above |
 """
-    (DOCS / "04_validation.md").write_text(T, encoding="utf-8")
-    print("wrote docs/04_validation.md", len(T))
+    (ARCHIVE / "04_validation.md").write_text(T, encoding="utf-8")
+    print("wrote docs/archive/04_validation.md", len(T))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,138 @@
+{
+ "note": "Counts per council only (no names, no points). A facility counts as on flood-prone terrain when its point falls in a 100 m cell with flood score v2 >= 0.5; [low, central, high] flood variant. Facility points: GRID3 (CC BY 4.0 / CC BY-SA 4.0 per dataset); flood layer FABDEM-derived (CC BY-NC-SA 4.0).",
+ "units": [
+  {
+   "unit": "FCT",
+   "schools": {
+    "total": 1234,
+    "flood_prone": [
+     77,
+     182,
+     444
+    ]
+   },
+   "health": {
+    "total": 676,
+    "flood_prone": [
+     56,
+     124,
+     253
+    ]
+   }
+  },
+  {
+   "unit": "AMAC",
+   "schools": {
+    "total": 390,
+    "flood_prone": [
+     8,
+     31,
+     90
+    ]
+   },
+   "health": {
+    "total": 256,
+    "flood_prone": [
+     13,
+     35,
+     81
+    ]
+   }
+  },
+  {
+   "unit": "Abaji",
+   "schools": {
+    "total": 104,
+    "flood_prone": [
+     10,
+     21,
+     43
+    ]
+   },
+   "health": {
+    "total": 58,
+    "flood_prone": [
+     11,
+     18,
+     23
+    ]
+   }
+  },
+  {
+   "unit": "Bwari",
+   "schools": {
+    "total": 316,
+    "flood_prone": [
+     21,
+     45,
+     115
+    ]
+   },
+   "health": {
+    "total": 121,
+    "flood_prone": [
+     6,
+     14,
+     34
+    ]
+   }
+  },
+  {
+   "unit": "Gwagwalada",
+   "schools": {
+    "total": 171,
+    "flood_prone": [
+     16,
+     33,
+     82
+    ]
+   },
+   "health": {
+    "total": 87,
+    "flood_prone": [
+     17,
+     28,
+     49
+    ]
+   }
+  },
+  {
+   "unit": "Kuje",
+   "schools": {
+    "total": 107,
+    "flood_prone": [
+     1,
+     9,
+     34
+    ]
+   },
+   "health": {
+    "total": 81,
+    "flood_prone": [
+     2,
+     6,
+     23
+    ]
+   }
+  },
+  {
+   "unit": "Kwali",
+   "schools": {
+    "total": 146,
+    "flood_prone": [
+     21,
+     43,
+     80
+    ]
+   },
+   "health": {
+    "total": 73,
+    "flood_prone": [
+     7,
+     23,
+     43
+    ]
+   }
+  }
+ ]
+}

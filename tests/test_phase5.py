@@ -12,7 +12,7 @@ from src import s43_split_towns as st
 from src import s44_ward_panel as wp
 from src import s45_satellite_check as sc
 from src import s47_phase5_doc as doc
-from src.config import DOCS, PROCESSED, ROOT
+from src.config import ARCHIVE, DOCS, PROCESSED, ROOT
 from src.s28_exposure import bh_qvalues
 
 SAT = PROCESSED / "satellite"
@@ -21,7 +21,7 @@ needs_sat = pytest.mark.skipif(not (SAT / "satellite_verdict.csv").exists(), rea
 
 # ---------------------------------------------------------------- 1. pre-registration
 def test_plan_block_unchanged_and_hash_recorded():
-    text = (DOCS / "05_satellite_check.md").read_text(encoding="utf-8")
+    text = (ARCHIVE / "05_satellite_check.md").read_text(encoding="utf-8")
     assert doc.plan_hash(text) == doc.PLAN_SHA256
     for must in ("Pass rule", "block bootstrap", "GSW occurrence > 50 %", "Gwagwalada, Kwali, Abaji and",
                  "2020, 2022, 2024, 2025 and 2026", "built-up areas", "under trees", "flash floods"):
@@ -261,7 +261,7 @@ def test_facility_flood_block():
     base = pd.read_csv(PROCESSED / "exposure_facilities_baseline.csv").set_index(["unit", "group"])
     for _, r in h.iterrows():
         assert r.flood_share_central == pytest.approx(base.loc[(r.unit, r.group), "flood_share_central"], abs=1e-3)
-    d3 = (DOCS / "03_exposure.md").read_text(encoding="utf-8")
+    d3 = (ARCHIVE / "03_exposure.md").read_text(encoding="utf-8")
     assert "Clustering (Phase 5)" in d3 and "exposure_facilities_flood_block.csv" in d3
     assert "still treat facilities as independent" not in d3
 
@@ -271,7 +271,7 @@ def test_leftovers():
     plan = (DOCS / "PROJECT_PLAN.md").read_text(encoding="utf-8")
     assert "exposure index" not in plan.lower() and "ward-level indicator panel (no composite index)" in plan
     bad = "saharareporters.com/2023/06/26"
-    for f in [*ROOT.glob("src/*.py"), *ROOT.glob("docs/*.md"), *ROOT.glob("data/processed/*.csv"),
+    for f in [*ROOT.glob("src/*.py"), *ROOT.glob("docs/**/*.md"), *ROOT.glob("data/processed/*.csv"),
               *ROOT.glob("data/processed/**/*.csv"), ROOT / "README.md"]:
         assert bad not in f.read_text(encoding="utf-8", errors="ignore"), f
     na = pd.read_csv(PROCESSED / "flood_sources_not_accessible.csv", keep_default_na=False)
@@ -281,7 +281,7 @@ def test_leftovers():
 
 def test_phase5_docs_and_figures():
     from src.caveats import flood_caveat
-    panel = (DOCS / "05_panel.md").read_text(encoding="utf-8")
+    panel = (ARCHIVE / "05_panel.md").read_text(encoding="utf-8")
     assert flood_caveat() in panel
     assert "no composite index" in panel.lower() and "not weighted" in panel
     for fig in ("exposure_split_by_council.png", "planned_vs_satellite_towns.png", "ward_high_columns_map.png"):
@@ -300,7 +300,7 @@ def test_phase5_docs_and_figures():
 
 @needs_sat
 def test_satellite_doc():
-    t = (DOCS / "05_satellite_check.md").read_text(encoding="utf-8")
+    t = (ARCHIVE / "05_satellite_check.md").read_text(encoding="utf-8")
     v = pd.read_csv(SAT / "satellite_verdict.csv")
     for _, x in v.iterrows():
         assert f"{x.layer}: {x.verdict}".lower() in t.lower() or x.verdict in t

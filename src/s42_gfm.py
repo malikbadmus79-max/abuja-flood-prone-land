@@ -1,6 +1,6 @@
 """Phase 5 step 2a: observed flood extents from Copernicus EMS Global Flood Monitoring (GFM), Sentinel-1, for the FCT.
 
-Follows the pre-registered plan in docs/05_satellite_check.md (committed alone before this script first ran).
+Follows the pre-registered plan in docs/archive/05_satellite_check.md (committed alone before this script first ran).
 - Catalogue: public STAC https://stac.eodc.eu/api/v1, collection GFM (no login). Equi7 tile E039N060T3 (AF020M, 20 m)
   covers the FCT + 5 km.
 - Items: every acquisition 1 June - 31 October of 2020, 2022, 2024, 2025, 2026, plus day 0 to +3 of every kept logged

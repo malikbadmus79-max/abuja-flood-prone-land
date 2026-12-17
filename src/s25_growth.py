@@ -19,7 +19,7 @@ B. Flood exposure uses flood score v2 (baseline; 0-1 = share of the 100 m cell i
    Cumulative: share of all built-up land in flood zones at each epoch 1975-2030 (5-year steps).
    Population: GHS-POP R2023A epochs (low estimate) and WorldPop R2025A 2020/2025 (high estimate) -> G100 with sum
    resampling, rescaled so the FCT total equals the source total inside the FCT; people in flood zones = sum(pop x score).
-D. Cross-check with Mahmoud et al. (2016) for the Federal Capital City (FCC; see docs/02_growth.md for the extent).
+D. Cross-check with Mahmoud et al. (2016) for the Federal Capital City (FCC; see docs/archive/02_growth.md for the extent).
 Outputs: data/processed/growth_*.csv, data/interim/growth/*.tif.
 """
 import geopandas as gpd

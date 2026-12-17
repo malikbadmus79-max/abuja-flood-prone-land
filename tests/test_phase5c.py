@@ -9,7 +9,7 @@ import pytest
 
 from src import caveats
 from src import s47_phase5_doc as doc
-from src.config import DOCS, PROCESSED, ROOT
+from src.config import ARCHIVE, DOCS, PROCESSED, ROOT
 
 TITLE = "Did Abuja Grow Onto Flood-Prone Land?"
 SUBTITLE = "Urban growth, flood and heat exposure in the FCT, c.1986–2025"
@@ -26,7 +26,7 @@ def readme():
 
 @pytest.fixture(scope="module")
 def docs():
-    return {p.name: text(p) for p in DOCS.glob("*.md")}
+    return {p.name: text(p) for p in DOCS.rglob("*.md")}
 
 
 def public_text(readme, docs):

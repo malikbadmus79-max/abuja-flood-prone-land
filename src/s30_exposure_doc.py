@@ -1,10 +1,10 @@
-"""Write docs/03_exposure.md from the Phase 3 CSVs (every number in the document is read from data/processed/)."""
+"""Write docs/archive/03_exposure.md from the Phase 3 CSVs (every number in the document is read from data/processed/)."""
 from src.caveats import flood_caveat, flood_caveat_line
 from src.s41_facility_heat_block import N_PERM as N_PERM_HEAT
 import numpy as np
 import pandas as pd
 
-from src.config import DOCS, PROCESSED
+from src.config import ARCHIVE, PROCESSED
 from src.s28_exposure import SECTION_GAP_M as SECTION_GAP
 
 D = PROCESSED
@@ -430,7 +430,7 @@ Wards with the most people in flood zones (central; ranked by GHS-POP):
 Wards consistently and materially above the FCT flood share: {', '.join(f"{r.unit} ({r.council})" for _, r in above_w.iterrows())}.
 
 **Kutunku** (Gwagwalada town): the high exposure is **real in kind, probably overstated in size** (Phase 4 check,
-docs/04_validation.md section 6). On the cautious (low) flood variant, {pct(kut.loc[GHS, 'flood_share_low'], 0)}
+docs/archive/04_validation.md section 6). On the cautious (low) flood variant, {pct(kut.loc[GHS, 'flood_share_low'], 0)}
 (GHS-POP) to {pct(kut.loc[WP, 'flood_share_low'], 0)} (WorldPop) of its people live on flood-prone terrain: use this
 as the cautious figure. The central
 variant ({pct(kut.loc[GHS, 'flood_share_central'], 0)} / {pct(kut.loc[WP, 'flood_share_central'], 0)}) is an upper-range estimate:
@@ -730,8 +730,8 @@ Landsat / MODIS / GHSL terms (`docs/sources.md`).
 | `exposure_roads_km.csv`, `exposure_roads_excluded_classes.csv` | road km by class and council |
 | `exposure_major_roads_flood_summary.csv` | trunk / primary stretches on flood-prone terrain by council and class (centreline km headline, carriageway km reference) |
 """
-    (DOCS / "03_exposure.md").write_text(T, encoding="utf-8")
-    print("wrote docs/03_exposure.md", len(T))
+    (ARCHIVE / "03_exposure.md").write_text(T, encoding="utf-8")
+    print("wrote docs/archive/03_exposure.md", len(T))
 
 
 if __name__ == "__main__":
