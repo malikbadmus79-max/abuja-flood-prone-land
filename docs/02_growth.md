@@ -1,11 +1,11 @@
 # Phase 2: Urban growth by decade, and growth into flood zones
 
-*Did Abuja grow into risk? This phase measures where the FCT built up, era by era, and whether new building went
+*Did Abuja grow onto flood-prone land? This phase measures where the FCT built up, era by era, and whether new building went
 disproportionately onto flood-prone land. Every number comes from a CSV in `data/processed/` named in each section. Scripts:
 `src/s24_ndvi.py`, `src/s25_growth.py`, `src/s26_green_cover.py`, `src/s27_phase2_figures.py`. Tests: `tests/test_phase2.py`.*
 
 **Design rule:**
-- **Flood:** the historical "growth into risk" analysis uses only the **flood v2** layer (Phase 1b). It is built from terrain
+- **Flood:** the historical growth analysis (growth ratio on flood-prone terrain) uses only the **flood v2** layer (Phase 1b). It is built from terrain
   (bare-earth HAND and pluvial wetness), which changes little over decades, so it can be applied to past growth.
 - **Heat:** heat is **not** back-cast. The heat layers measure present-day land cover (2014–2026), so they are used only for
   present-day exposure (Phase 3).
@@ -15,7 +15,7 @@ disproportionately onto flood-prone land. Every number comes from a CSV in `data
 <!-- phase4c:start -->
 > **Flood layer caveat.** The flood zones mark flood-prone terrain; not validated against reported floods (lift 0.91, 0.50–1.25; 12 events). 21 events kept; 12 held-out events tested; 17 checked against radar. See docs/04_validation.md.
 
-**Main growth result (Phase 4c wording).** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See Section 3b.
+**Main growth result (Phase 4c wording).** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio on flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00. See Section 3b.
 <!-- phase4c:end -->
 
 ## 1. Method
@@ -32,7 +32,7 @@ disproportionately onto flood-prone land. Every number comes from a CSV in `data
 ### 1.2 Growth into flood zones
 - **Flood exposure of a set of cells** = mean flood score v2 (baseline): the area-weighted share of their land that is
   flood-prone, with Aqueduct RP100-wet cells counting as fully flood-prone. Variants: low / central / high.
-- **Growth-into-risk ratio** = (share of NEW built-up land in flood v2 zones) ÷ (share of ALL land in flood v2 zones),
+- **Growth ratio on flood-prone terrain** = (share of NEW built-up land in flood v2 zones) ÷ (share of ALL land in flood v2 zones),
   within the same unit.
   - **> 1:** new building went disproportionately onto flood-prone land.
   - **< 1:** it avoided flood-prone land.
@@ -101,7 +101,7 @@ By area council (km², 10 % threshold):
 - **AMAC took 53–63 % of new built-up land** in every era.
 - **The 2015–2025 drop (92 km²) partly reflects GHSL's 2025 projection, not only a slowdown.** Treat that era with caution.
 
-### 2.2 Growth-into-risk ratio by era (`growth_into_risk_ratio.csv`, `growth_into_risk_robustness.csv`)
+### 2.2 Growth ratio on flood-prone terrain by era (`growth_into_risk_ratio.csv`, `growth_into_risk_robustness.csv`)
 Each cell shows the central ratio (10 % built-up, flood v2 central) and, in brackets, the range across the 9 variant
 combinations. **Bold** = consistent direction across all 9; † = also material (all 9 outside 0.9–1.1).
 
@@ -201,7 +201,8 @@ By area council, c.1986 vs 2025 (central, with the low–high flood-variant rang
 - **Range:** the low and high flood variants bracket the central estimate (table above). The high variant counts all land up to
   10 m above the nearest stream (HAND ≤ 10 m), so it is an upper bound, not a headline.
 - **The number grew about 10-fold** (GHS-POP, c.1986 → 2025), because the population grew. Only one product covers
-  c.1986, so the multiple is quoted on GHS-POP alone.
+  c.1986, so the multiple is quoted on GHS-POP alone, and it rests on GHS-POP's modelled 1985 estimate (census totals
+  distributed onto GHSL built-up land). Public summaries give the two ends instead: from about 73,000 to 0.77–1.19 million.
 - **The share stayed about the same, but that is not independent evidence.** GHS-POP distributes census totals onto
   GHS-BUILT-S, so its people follow built-up land by construction; a flat population share mostly restates the flat
   built-up share (Section 2.3). The built-up result is the evidence; the population share adds no separate check.
@@ -342,14 +343,15 @@ a land-cover class that includes roads, compounds and mixed pixels, and correspo
 surface fraction.
 
 ## 3. Robustness, in brief
-- **FCT-wide "growth into risk":** not supported. The ratio is about 1 (0.93–1.00), with no consistent direction in any
+- **FCT-wide growth onto flood-prone terrain:** not supported. The ratio is about 1 (0.93–1.00), with no consistent direction in any
   era. The cumulative share of built-up land in flood zones is flat at 23–24 % (central) from c.1986 to 2025.
-- **Council-level "growth into risk" is conditional.** Consistent direction on all land in **Kwali** (three eras, also
+- **Council-level growth onto flood-prone terrain is conditional.** Consistent direction on all land in **Kwali** (three eras, also
   material), **Gwagwalada** (three eras, reversing after 2015), **Bwari** (c.1986–1995) and **Kuje** (2015–2025, material).
   None holds under every denominator variant (Section 3b), so none is reported as a finding.
 - **Growth away from flood land:** consistent in **Abaji** (two eras) and **Gwagwalada** in 2015–2025; not material.
 - **The number of people living on flood-prone terrain grew about 10-fold** (GHS-POP, 73k → 0.77 million, central;
-  WorldPop gives 1.19 million for 2025) because the population grew, not because the share rose.
+  WorldPop gives 1.19 million for 2025) because the population grew, not because the share rose. The multiple rests on
+  GHS-POP's modelled 1985 estimate.
 
 <!-- phase3b:start -->
 ## 3b. Phase 3b: alternative denominators, materiality and spatial bootstrap
@@ -474,7 +476,7 @@ exclusions do most of the work. Denominator size:
   c.1986–1995, developable, slope < 15 %, within 1 km of built-up, without Aqueduct, low flood, 20% built-up).
   Kwali's excess holds on the high flood definition and on almost every central combination; on the narrowest one (low variant: HAND ≤ 2 m and the
   wettest TWI cells), especially without the Aqueduct riverine overlay, it does not.
-- **FCT-wide, developable land:** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00.
+- **FCT-wide, developable land:** On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio on flood-prone terrain is 0.81–0.89 in every era, and the 2 km block-bootstrap interval excludes 1 in every era (lowest lower bound 0.75, highest upper bound 0.94): on buildable land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, which is rarely flood-prone, raises the denominator's flood share (from 24 % to 28 %); with a 20 % slope mask the ratio is 0.84–0.91, and on all land 0.93–1.00.
 
 | era | FCT ratio, developable < 15 % (central) | 2 km block bootstrap 95 % | excludes 1 |
 |---|---|---|---|
@@ -510,7 +512,8 @@ Outputs: `growth_variants_ratios.csv` (every unit × era × threshold × flood v
 ## 5. Figures (`figures/phase2/`)
 - `built_up_by_decade.png`: built-up cells at c.1986, 1995, 2005, 2015, 2025 (small multiples)
 - `growth_new_by_era_flood.png`: new built-up per era, coloured by flood-proneness
-- `growth_into_risk_ratio.png`: ratio by era for the FCT and each council, with the variant range
+- `growth_ratio_flood_prone.png`: growth ratio on flood-prone terrain by era: the FCT on developable land (main result,
+  with the 2 km block-bootstrap interval), then the FCT and each council on all land, with the variant range
 - `population_in_flood_zones.png`: people in flood v2 zones over time (GHS-POP low estimate with variant band; WorldPop high
   estimate)
 - `ndvi_change.png`: vegetation change c.1986→c.2001 and c.2014→c.2024 (same-sensor pairs only)

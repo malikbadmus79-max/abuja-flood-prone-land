@@ -328,33 +328,33 @@ worthwhile. They are not observed closures.
 ## 4. Baseline: are services more or less exposed than where people live?
 
 FCT, all groups:
-| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status |
+| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status (binomial, superseded by block test) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FCT | all schools | 1234 | 6.2 % / 14.8 % / 36.0 % | 8.6 % / 18.5 % / 40.9 % | 0.72 / 0.80 / 0.88 | under-exposed | yes | 0.005 | 0.124–0.175 | **finding** |
+| FCT | all schools | 1234 | 6.2 % / 14.8 % / 36.0 % | 8.6 % / 18.5 % / 40.9 % | 0.72 / 0.80 / 0.88 | under-exposed | yes | 0.005 | 0.124–0.175 | finding |
 | FCT | all health facilities | 676 | 8.3 % / 18.3 % / 37.4 % | 8.6 % / 18.5 % / 40.9 % | 0.96 / 0.99 / 0.92 | not consistent | no | 1.000 | 0.149–0.224 | no finding |
 | FCT | health: primary | 516 | 9.1 % / 19.0 % / 37.8 % | 8.6 % / 18.5 % / 40.9 % | 1.06 / 1.03 / 0.92 | not consistent | no | 1.000 | 0.150–0.237 | no finding |
 | FCT | health: secondary | 99 | 7.1 % / 19.2 % / 43.4 % | 8.6 % / 18.5 % / 40.9 % | 0.82 / 1.04 / 1.06 | not consistent | no | 1.000 | 0.112–0.310 | no finding |
 | FCT | health: tertiary | 8 | 0.0 % / 12.5 % / 12.5 % | 8.6 % / 18.5 % / 40.9 % | 0.00 / 0.68 / 0.31 | under-exposed | yes | 1.000 | 0.015–0.570 | indicative only (n < 30) |
 | FCT | school: primary | 871 | 7.2 % / 15.5 % / 35.9 % | 8.6 % / 18.5 % / 40.9 % | 0.84 / 0.84 / 0.88 | under-exposed | yes | 0.095 | 0.126–0.189 | no finding |
-| FCT | school: secondary | 329 | 4.0 % / 12.8 % / 35.3 % | 8.6 % / 18.5 % / 40.9 % | 0.46 / 0.69 / 0.86 | under-exposed | yes | 0.031 | 0.088–0.182 | **finding** |
+| FCT | school: secondary | 329 | 4.0 % / 12.8 % / 35.3 % | 8.6 % / 18.5 % / 40.9 % | 0.46 / 0.69 / 0.86 | under-exposed | yes | 0.031 | 0.088–0.182 | finding |
 
 Councils, all schools / all health facilities:
-| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status |
+| unit | group | n | facilities in flood (low / central / high) | settled land in flood (low / central / high) | ratio (low / central / high) | direction | material | q (BH) | FCR interval (central) | status (binomial, superseded by block test) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AMAC | all schools | 390 | 2.1 % / 8.0 % / 23.1 % | 7.2 % / 16.5 % / 37.9 % | 0.28 / 0.48 / 0.61 | under-exposed | yes | 0.000 | 0.051–0.121 | **finding** |
+| AMAC | all schools | 390 | 2.1 % / 8.0 % / 23.1 % | 7.2 % / 16.5 % / 37.9 % | 0.28 / 0.48 / 0.61 | under-exposed | yes | 0.000 | 0.051–0.121 | finding |
 | AMAC | all health facilities | 256 | 5.1 % / 13.7 % / 31.6 % | 7.2 % / 16.5 % / 37.9 % | 0.70 / 0.83 / 0.84 | under-exposed | yes | 0.449 | 0.091–0.200 | no finding |
 | Abaji | all schools | 104 | 9.6 % / 20.2 % / 41.3 % | 10.2 % / 21.5 % / 44.6 % | 0.95 / 0.94 / 0.93 | not consistent | no | 1.000 | 0.121–0.318 | no finding |
 | Abaji | all health facilities | 58 | 19.0 % / 31.0 % / 39.7 % | 10.2 % / 21.5 % / 44.6 % | 1.86 / 1.44 / 0.89 | not consistent | no | 0.216 | 0.182–0.477 | no finding |
 | Bwari | all schools | 316 | 6.7 % / 14.2 % / 36.4 % | 7.3 % / 17.0 % / 37.3 % | 0.91 / 0.84 / 0.98 | not consistent | no | 0.398 | 0.100–0.199 | no finding |
 | Bwari | all health facilities | 121 | 5.0 % / 11.6 % / 28.1 % | 7.3 % / 17.0 % / 37.3 % | 0.68 / 0.68 / 0.75 | under-exposed | yes | 0.263 | 0.061–0.210 | no finding |
-| Gwagwalada | all schools | 171 | 9.4 % / 19.3 % / 47.9 % | 17.1 % / 28.5 % / 56.4 % | 0.55 / 0.68 / 0.85 | under-exposed | yes | 0.031 | 0.128–0.280 | **finding** |
+| Gwagwalada | all schools | 171 | 9.4 % / 19.3 % / 47.9 % | 17.1 % / 28.5 % / 56.4 % | 0.55 / 0.68 / 0.85 | under-exposed | yes | 0.031 | 0.128–0.280 | finding |
 | Gwagwalada | all health facilities | 87 | 19.5 % / 32.2 % / 56.3 % | 17.1 % / 28.5 % / 56.4 % | 1.14 / 1.13 / 1.00 | not consistent | no | 0.710 | 0.211–0.457 | no finding |
 | Kuje | all schools | 107 | 0.9 % / 8.4 % / 31.8 % | 6.5 % / 14.3 % / 36.6 % | 0.14 / 0.59 / 0.87 | under-exposed | yes | 0.228 | 0.037–0.178 | no finding |
 | Kuje | all health facilities | 81 | 2.5 % / 7.4 % / 28.4 % | 6.5 % / 14.3 % / 36.6 % | 0.38 / 0.52 / 0.78 | under-exposed | yes | 0.216 | 0.028–0.183 | no finding |
 | Kwali | all schools | 146 | 14.4 % / 29.4 % / 54.8 % | 15.6 % / 32.6 % / 64.6 % | 0.92 / 0.90 / 0.85 | under-exposed | no | 0.710 | 0.209–0.397 | no finding |
 | Kwali | all health facilities | 73 | 9.6 % / 31.5 % / 58.9 % | 15.6 % / 32.6 % / 64.6 % | 0.61 / 0.97 / 0.91 | under-exposed | no | 1.000 | 0.197–0.463 | no finding |
 
-Other findings within councils (by level or category): AMAC school: primary (under, n = 241), Bwari health: primary (under, n = 81).
+Other binomial flags within councils (by level or category; superseded by the block test): AMAC school: primary (under, n = 241), Bwari health: primary (under, n = 81).
 All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 
 **Findings.**
@@ -372,7 +372,8 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   All are *under*-exposure. The FCT-wide school
   finding does not hold with the block test.
 - **Health facilities overall track settled land** (18.3 % vs 18.5 %; no finding).
-  Bwari's primary health facilities are under-exposed (4.9 % vs 17.0 %; finding).
+  Bwari's primary health facilities: fewer in flood zones than settled land (4.9 % vs
+  17.0 %); binomial finding; does not hold with the block test (q 0.010 → 0.099).
 - **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
   Bwari health: secondary (ratio 2.04, n = 26).
   Bwari's secondary health facilities (called "the clearest case" in the first release) are 35 %

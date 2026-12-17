@@ -116,20 +116,22 @@ non-commercial and share-alike.
 
 ## Results (generated from `data/processed/satellite/`; follows the plan above)
 
-**Plan:** committed alone as `3ccf221` ("Phase 5 plan: satellite flood check", full hash `3ccf221d44218edc9cb23b44e10da1016359cef7`),
+**Plan:** committed alone as `1d47b25` ("Phase 5 plan: satellite flood check", full hash `1d47b254b871d799a13ff39521db62ceb3751a70`),
 before any flood pixel was downloaded. SHA-256 of the plan block above (line endings normalised):
 `e8269c22f6962e2abd6755ff88f9a2c94d58d10856f2c353052ff8b2d47b1487`. `tests/test_phase5.py` checks it is unchanged.
 
-**History rewrite.** On 17 Dec 2026, git history was rewritten to remove a source URL that named a flood victim. Commit hashes from Phase 4 onward changed (plan commit b0a7e2a is now 3ccf221); the final file tree is byte-identical and the plan commit still contains only the plan file.
+**History rewrite.** Git history was rewritten twice on 17 Dec 2026, before the first push. First rewrite: a source URL that named a flood victim was removed. Second rewrite (Phase 5c): one missing person's personal details, a street and a nearby landmark were replaced by "one person missing" and "(withheld)" in every commit. Commit hashes from Phase 4 onward changed (plan commit b0a7e2a, then 3ccf221, is now 1d47b25); the plan commit still contains only the plan file, and the plan block is byte-identical.
 
-| Commit | Old hash | New hash |
-|---|---|---|
-| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` |
-| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` |
-| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` |
-| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` |
-| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` |
-| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` |
+| Commit | Original hash | After first rewrite | Current hash |
+|---|---|---|---|
+| Phase 4: validation against reported flood events | `4b85da9` | `30b4f2d` | `7cd4b5c` |
+| Phase 3b: peer-review revisions | `b64cc0c` | `6a10338` | `9b9857c` |
+| Phase 4b: post-hoc layer validation | `ad6dec6` | `6757805` | `bb60442` |
+| Phase 4c: second peer-review fixes | `4bc654e` | `9acb7cd` | `da16c92` |
+| Phase 5 plan: satellite flood check | `b0a7e2a` | `3ccf221` | `1d47b25` |
+| Phase 5: satellite check, exposure split, ward panel | `f5fee55` | `33adcf2` | `98be3fc` |
+| Record history rewrite, confirm GFM licence, add CEMS caveat | — | `b558084` | `4cdac57` |
+| Phase 5b: pre-publication fixes | — | `83f2551` | `388c99e` |
 
 **Licence (update to the plan).** The plan above says the GFM terms-of-service page could not be read by a script. It
 was read in a browser on 17 Dec 2026 (https://global-flood.emergency.copernicus.eu/terms-of-service/): it allows
@@ -147,9 +149,10 @@ property in modified outputs belongs to their creator. Every output here that us
 ### Headline
 In the primary area (Gwagwalada, Kwali, Abaji, Kuje), pooled over five rainy seasons, radar saw
 **5.19 km²** of flooding (cell-seasons) in 72 of the 2 km blocks.
-- **Flood v2 (fluvial or pluvial): agrees with observed flooding.** Observed flooding falls inside it more often than its share of the land (enrichment 1.66, 2 km interval 1.58–1.71).
-- **Fluvial zone alone: agrees with observed flooding.** Observed flooding falls inside it more often than its share of the land (enrichment 1.83, 2 km interval 1.74–1.89).
-- **Pluvial zone alone: agrees with observed flooding.** Observed flooding falls inside it more often than its share of the land (enrichment 2.32, 2 km interval 2.01–2.56).
+- **Flood v2 (fluvial or pluvial): agrees with observed flooding (consistent with; not separable from terrain).** Observed flooding falls inside it more often than its share of the land (enrichment 1.66, 2 km interval 1.58–1.71).
+- **Fluvial zone alone: agrees with observed flooding (consistent with; not separable from terrain).** Observed flooding falls inside it more often than its share of the land (enrichment 1.83, 2 km interval 1.74–1.89).
+- **Pluvial zone alone: agrees with observed flooding.** Observed flooding falls inside it more often than its share of the land (enrichment 2.32, 2 km interval 2.01–2.56). (After the post-hoc terrain control
+  it still agrees; see below.)
 - **Fluvial vs pluvial:** the pluvial zone's enrichment is higher than the fluvial zone's (difference -0.49, interval -0.72 to -0.21).
 
 **How to read the enrichment.**
@@ -172,21 +175,22 @@ In the primary area (Gwagwalada, Kwali, Abaji, Kuje), pooled over five rainy sea
   below.
 - It says nothing about flooding in Abuja city:
   - GFM's exclusion mask removes most built-up land;
-  - 21 events kept; 12 held-out events tested; 17 checked against radar. Across the 17 events checked against radar (the logged events with a full date
-    from 2015 onward), radar saw 0 flooded cells within 2 km. 4 events had
-    no acquisition in their window, and around the rest little land was observable (events table). Most logged events
-    are urban, and many are short. Radar cannot tell whether they flooded.
+  - across the 17 events checked against radar (the logged events with a full date from 2015 onward), radar
+    saw 0 flooded cells within 2 km. 4 events had no acquisition in their window, and around the rest
+    little land was observable (events table). Most logged events are urban, and many are short. Radar cannot tell
+    whether they flooded.
+- Event counts across the project: 21 events kept; 12 held-out events tested; 17 checked against radar.
 - Radar misses floods in built-up areas, under trees and tall crops, and short flash floods. Over the FCT the
   exclusion mask hides most of the land on a typical pass.
 
 ### Seasons
 | season | GFM items | items skipped (no exclusion mask) | acquisition days | days observing the FCT | FCT land observed at least once (km²) | FCT land (km²) | FCT flooded (km²) | primary area observed (km²) | primary area flooded (km²) | primary flooded ≥ 2 days (km²) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2020.0 | 97.0 | 0.0 | 39.0 | 23.0 | 1306.9 | 7612.1 | 2.312 | 1050.9 | 2.312 | 0.852 |
-| 2022.0 | 91.0 | 0.0 | 35.0 | 22.0 | 1306.5 | 7612.1 | 0.877 | 1050.5 | 0.877 | 0.077 |
-| 2024.0 | 95.0 | 0.0 | 36.0 | 23.0 | 1306.2 | 7612.1 | 0.185 | 1050.2 | 0.185 | 0.077 |
-| 2025.0 | 98.0 | 2.0 | 37.0 | 23.0 | 1306.4 | 7612.1 | 0.585 | 1050.4 | 0.356 | 0.233 |
-| 2026.0 | 183.0 | 2.0 | 71.0 | 48.0 | 1306.4 | 7612.1 | 1.869 | 1050.4 | 1.462 | 0.81 |
+| 2020 | 97 | 0 | 39 | 23 | 1306.9 | 7612.1 | 2.312 | 1050.9 | 2.312 | 0.852 |
+| 2022 | 91 | 0 | 35 | 22 | 1306.5 | 7612.1 | 0.877 | 1050.5 | 0.877 | 0.077 |
+| 2024 | 95 | 0 | 36 | 23 | 1306.2 | 7612.1 | 0.185 | 1050.2 | 0.185 | 0.077 |
+| 2025 | 98 | 2 | 37 | 23 | 1306.4 | 7612.1 | 0.585 | 1050.4 | 0.356 | 0.233 |
+| 2026 | 183 | 2 | 71 | 48 | 1306.4 | 7612.1 | 1.869 | 1050.4 | 1.462 | 0.81 |
 
 The primary area had 5.19 km² flooded in total over the five seasons (sum of season extents). The
 best-observed single day was **2020-09-05**: 1.31 km² flooded in the primary area, with
@@ -195,8 +199,8 @@ best-observed single day was **2020-09-05**: 1.31 km² flooded in the primary ar
 ### Test (primary area, pooled, central variant, flooded on ≥ 1 day, GSW > 50 % removed)
 | layer | flooded cells (km²) | blocks with flooding | flooded cells in layer | observed land in layer | enrichment | highest possible | 2 km bootstrap 95 % | 5 km bootstrap | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| flood v2 (fluvial or pluvial) | 5,768 (5.19) | 72 | 97.1 % | 58.6 % | 1.66 | 1.71 | 1.58–1.71 | 1.57–1.72 | **agrees with observed flooding** |
-| fluvial alone | 5,768 (5.19) | 72 | 96.9 % | 53.1 % | 1.83 | 1.88 | 1.74–1.89 | 1.72–1.90 | **agrees with observed flooding** |
+| flood v2 (fluvial or pluvial) | 5,768 (5.19) | 72 | 97.1 % | 58.6 % | 1.66 | 1.71 | 1.58–1.71 | 1.57–1.72 | **agrees with observed flooding** (consistent with; not separable from terrain) |
+| fluvial alone | 5,768 (5.19) | 72 | 96.9 % | 53.1 % | 1.83 | 1.88 | 1.74–1.89 | 1.72–1.90 | **agrees with observed flooding** (consistent with; not separable from terrain) |
 | pluvial alone | 5,768 (5.19) | 72 | 47.0 % | 20.3 % | 2.32 | 4.93 | 2.01–2.56 | 1.97–2.58 | **agrees with observed flooding** |
 
 **Robustness** (enrichment; the verdict uses the main run only):
@@ -267,10 +271,10 @@ expected if, within each HAND bin, flooding fell on layer and non-layer land in 
 where the layer covers 5–95 % of the observable land are informative. 1 = the layer adds nothing beyond HAND. Verdict
 rule as in the plan, applied post hoc. Script: `src/s48_satellite_hand_control.py`.
 
-| layer | pre-registered enrichment | HAND bins compared (layer covers 5–95 %) | flooded cells in those bins | HAND-stratified enrichment (2 km interval) | enrichment within those bins | post-hoc verdict |
+| layer | pre-registered enrichment (test above) | HAND bins compared (layer covers 5–95 %) | flooded cells in those bins | HAND-stratified enrichment, post-hoc (2 km interval) | enrichment within those bins | post-hoc verdict |
 |---|---|---|---|---|---|---|
 | flood v2 (fluvial or pluvial) | 1.66 | 5–inf m | 175 (3 %) | 0.43 (0.00–0.61) | 0.44 (0.00–0.61) | not testable (too little detected) |
-| fluvial alone | 1.82 | none | 0 (0 %) | — | — | not testable (the layer is a HAND threshold: no HAND-matched comparison exists) |
+| fluvial alone | 1.83 | none | 0 (0 %) | — | — | not testable (the layer is a HAND threshold: no HAND-matched comparison exists) |
 | pluvial alone | 2.32 | 0–inf m | 5,766 (100 %) | 1.83 (1.52–2.16) | 2.32 (2.01–2.56) | agrees with observed flooding |
 
 **Result.**
@@ -278,12 +282,19 @@ rule as in the plan, applied post hoc. Script: `src/s48_satellite_hand_control.p
   of radar-flooded cells lie at FABDEM HAND < 5 m, where flood v2 covers all land, so there is no like-for-like
   comparison there. The fluvial zone is a pure HAND threshold, so no HAND-matched comparison exists at all. Above 5 m,
   where flood v2 is only the pluvial extension, 175 flooded cells fall: too few to test
-  (the plan's minimum is 1,111). Read the pre-registered "agrees" for these two layers as *consistent with* the
-  radar, not as an independent test.
+  (the plan's minimum is 1,111). Descriptively, those few cells fall in flood v2 *less* often than expected
+  (HAND-stratified enrichment 0.43, 0.00–0.61).
+  Read the pre-registered "agrees" (consistent with; not separable from terrain) for these two layers as *consistent with* the radar, not as an
+  independent test.
 - **Pluvial zone: agrees after the HAND control** (HAND-stratified enrichment 1.83,
-  1.52–2.16, down from 2.32). Within the same
-  height above drainage, radar-flooded cells fall more often in the pluvial zone (flat, wet, low-lying cells) than on
-  other land.
+  1.52–2.16, against its pre-registered 2.32). Within
+  the same height above drainage, radar-flooded cells fall more often in the pluvial zone (flat, wet, low-lying cells)
+  than on other land. **This is a different test** from the pre-registered enrichments: the
+  1.83 here is not comparable with the fluvial zone's pre-registered
+  1.83, even though the two numbers may look alike.
+- The control's own reproduction of the main run leaves out 7,070 observed
+  cell-seasons without a HAND value, so its unstratified enrichments can differ from the test above in the second
+  decimal; the table shows the pre-registered values.
 - Limits: GFM's HAND-EM uses HydroSHEDS HAND, not FABDEM HAND (14 % of the
   observed land has FABDEM HAND ≥ 10 m), so the control matches on the project's HAND, not on GFM's.
 

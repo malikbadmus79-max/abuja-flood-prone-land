@@ -11,12 +11,11 @@ from src import s48_satellite_hand_control as hc
 from src.config import DOCS, PROCESSED, ROOT
 
 SAT = PROCESSED / "satellite"
-HEADLINE = ("Abuja did not build disproportionately onto flood-prone terrain: about 23% of its built-up land has sat on "
-            "such terrain since the 1980s. But because the city grew, about ten times as many people now live on it, "
-            "roughly 0.77–1.19 million in 2025 (modelled). The share is highest in Gwagwalada and Kwali, about one in "
-            "three residents. Kwali is the one council where new building between the late 1980s and 2015 leaned toward "
-            "flood-prone terrain under most definitions. Radar imagery of the southern river valleys is consistent with "
-            "the flood map; in the city it could not be checked against reported floods.")
+HEADLINE = ("Did Abuja Grow Onto Flood-Prone Land? Mostly no. Since c.1986 about 23% of the FCT's built-up land has "
+            "sat on flood-prone terrain, and on buildable land new growth slightly avoided it. But the population grew, "
+            "so people living on such terrain rose from about 73,000 to 0.77–1.19 million (2025, modelled). Shares are "
+            "highest in Kwali (about 38%) and Gwagwalada (32–35%); by count, the planned city has the most. The terrain "
+            "map did no better than settled land at locating reported floods.")  # Phase 5c headline
 
 
 def text(p):
@@ -50,7 +49,8 @@ def test_headline_numbers_match_outputs():
     g = pd.read_csv(PROCESSED / "growth_population_in_flood.csv")
     fct = g[g.unit == "FCT"].set_index(["product", "year"]).pop_in_flood_central
     ratio = fct[("GHS-POP (low)", 2025)] / fct[("GHS-POP (low)", 1985)]
-    assert 9.5 <= ratio <= 11.5  # "about ten times as many"
+    assert 9.5 <= ratio <= 11.5  # the multiple (technical docs only)
+    assert round(fct[("GHS-POP (low)", 1985)], -3) == 73_000  # "from about 73,000"
     assert round(fct[("GHS-POP (low)", 2025)] / 1e6, 2) == 0.77
     assert round(fct[("WorldPop R2025A (high)", 2025)] / 1e6, 2) == 1.19
     c = pd.read_csv(PROCESSED / "growth_cumulative_built_in_flood.csv")
@@ -123,7 +123,7 @@ def test_kutunku_and_schools(docs):
 
 def test_growth_figure_wording():
     src = text(ROOT / "src" / "s27_phase2_figures.py")
-    assert "growth ratio for flood-prone terrain" in src and "growth-into-risk ratio\\n" not in src
+    assert "growth ratio on flood-prone terrain" in src and "growth-into-risk ratio\\n" not in src
     legend = [ln for ln in src.split("def fig_ratio")[1].split("\ndef ")[0].splitlines() if "ax.text(" in ln]
     assert any("consistent direction across 9 variants" in ln for ln in legend)
     assert not any("robust" in ln.lower() for ln in legend)
@@ -148,11 +148,13 @@ AGE = re.compile(r"(?i)\b(boy|girl|man|woman|child|son|daughter|teen(ager)?|pupi
                  r"\s*[,(]?\s*(aged\s*)?\d{1,2}\b|\b\d{1,2}[- ](year|yr)s?[- ]old\b|\baged\s+\d{1,2}\b"
                  r"|\(\s*(boy|girl)\b")
 TITLE = re.compile(r"\b(Mr|Mrs|Ms|Miss|Master|Alhaji|Mallam|Dr|Pastor|Chief)\.?\s+[A-Z][a-z]+")
+TEXT_SUFFIXES = {".csv", ".md", ".json", ".geojson", ".txt", ".tsv"}
 
 
 def public_files():
     files = [ROOT / "README.md", *DOCS.glob("*.md"), *ROOT.glob("src/*.py")]
-    files += [p for p in PROCESSED.rglob("*.csv") if p.name != "gfm_items.csv"]
+    # Phase 5c: every text file under data/processed/ (csv, md, geojson, ...), not only CSVs
+    files += [p for p in PROCESSED.rglob("*") if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES]
     return files
 
 

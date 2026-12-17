@@ -1,4 +1,4 @@
-"""Phase 3b: growth-into-risk ratio under alternative denominators, materiality and a spatial block bootstrap.
+"""Phase 3b: growth ratio on flood-prone terrain under alternative denominators, materiality and a spatial block bootstrap.
 
 Phase 2 ratio = share of NEW built-up land in flood zones / share of ALL land in flood zones (same unit). Peer review:
 "all land" includes land nobody could build on. Variants (flood v2 is read only: frozen):

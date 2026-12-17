@@ -1,6 +1,6 @@
 """Phase 2: urban growth by decade and growth into flood zones (FCT and area councils).
 
-Design rule: the historical "growth into risk" analysis uses the FLOOD v2 layer only (terrain-based, largely static).
+Design rule: the historical growth analysis (growth ratio on flood-prone terrain) uses the FLOOD v2 layer only (terrain-based, largely static).
 Heat reflects present-day land cover and is used only for present-day exposure (Phase 3), never back-cast.
 
 A. Built-up: GHS-BUILT-S R2023A (m2 of built surface per 100 m Mollweide cell) -> G100 (average resampling, so values
@@ -11,7 +11,7 @@ A. Built-up: GHS-BUILT-S R2023A (m2 of built surface per 100 m Mollweide cell) -
 B. Flood exposure uses flood score v2 (baseline; 0-1 = share of the 100 m cell in the fluvial-or-pluvial zone, 1 where
    Aqueduct RP100 is wet), variants low / central / high. For a set of cells, "share in flood zones" = mean flood score
    (area-weighted share of their land that is flood-prone).
-   Growth-into-risk ratio = share of NEW built-up land in flood zones / share of ALL land in flood zones, both within the
+   Growth ratio on flood-prone terrain = share of NEW built-up land in flood zones / share of ALL land in flood zones, both within the
    same unit (FCT or council). > 1 = new building disproportionately on flood-prone land.
    Consistent direction (called "robust" before Phase 3b) = the ratio is on the same side of 1 for all 9 combinations
    (3 built-up thresholds x 3 flood variants). Material = all 9 ratios outside 0.9-1.1. Alternative denominators,

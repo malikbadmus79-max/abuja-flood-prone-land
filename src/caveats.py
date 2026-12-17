@@ -39,7 +39,7 @@ def flood_caveat_line():
 
 
 def growth_developable():
-    """FCT growth-into-risk on developable land (slope < 15 %): central ratio range over eras, 2 km block bootstrap."""
+    """FCT growth ratio on flood-prone terrain, developable land (slope < 15 %): central ratio range over eras, 2 km block bootstrap."""
     b = pd.read_csv(PROCESSED / "growth_variants_bootstrap.csv")
     d = b[(b.unit == "FCT") & (b.denominator == "developable, slope < 15 %") & (b.block_km == 2)]
     r = pd.read_csv(PROCESSED / "growth_variants_ratios.csv")
@@ -56,10 +56,15 @@ def growth_developable():
 
 def growth_sentence():
     g = growth_developable()
-    return (f"On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio for flood-prone terrain "
+    return (f"On developable land (slope < 15 %, not water, not protected, not yet built) the FCT growth ratio on flood-prone terrain "
             f"is {g['ratio_min']:.2f}–{g['ratio_max']:.2f} in every era, and the 2 km block-bootstrap interval excludes 1 in "
             f"every era (lowest lower bound {g['boot_lo_min']:.2f}, highest upper bound {g['boot_hi_max']:.2f}): on buildable "
             f"land, growth slightly avoided flood-prone terrain. This partly reflects the slope mask: removing steep land, "
             f"which is rarely flood-prone, raises the denominator's flood share (from {100 * g['flood_share_all_land']:.0f} % "
             f"to {100 * g['flood_share_dev15']:.0f} %); with a 20 % slope mask the ratio is {g['dev20_min']:.2f}–"
             f"{g['dev20_max']:.2f}, and on all land {g['all_min']:.2f}–{g['all_max']:.2f}.")
+
+
+# Phase 5c: the one missing-person report is cited in public docs by publisher, date and headline only (no URL; the
+# article names the person). The URL stays in the internal event data (docs/sources.md, section 16f).
+MISSING_PERSON_CITATION = 'Daily Trust, 10 Sep 2026, "report on flooding in Abuja and Abia"'

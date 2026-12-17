@@ -229,7 +229,10 @@ def fig_kutunku(w, imgs, sc, evk, bbox_m):
         # Phase 5b licence fix: no GRID3 ward outline (CC BY-SA geometry) over the FABDEM-derived zone; one ward point.
         wp = w.representative_point()
         ax.scatter([wp.x], [wp.y], s=160, marker="P", facecolor="white", edgecolor="black", lw=1.0, zorder=6)
-        ax.scatter(evk.x, evk.y, s=70, marker="o", facecolor="#30d158", edgecolor="black", lw=1.2, zorder=5)
+        # Phase 5c: event markers drawn at coordinates rounded to 3 decimals of a degree (about 100 m) in this public
+        # figure; the analysis uses the geocoded points.
+        pub = gpd.GeoSeries(gpd.points_from_xy(evk.lon.round(3), evk.lat.round(3)), crs="EPSG:4326").to_crs(CRS_METRIC)
+        ax.scatter(pub.x, pub.y, s=70, marker="o", facecolor="#30d158", edgecolor="black", lw=1.2, zorder=5)
         ax.set_xlim(bbox_m[0], bbox_m[2]); ax.set_ylim(bbox_m[1], bbox_m[3])
         ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
         r = sc[sc.season == tag].iloc[0]
@@ -243,7 +246,7 @@ def fig_kutunku(w, imgs, sc, evk, bbox_m):
                Line2D([], [], marker="P", ls="", markerfacecolor="white", markeredgecolor="black", ms=11,
                       label="Kutunku ward (a point inside it; outline not drawn)"),
                Line2D([], [], marker="o", ls="", markerfacecolor="#30d158", markeredgecolor="black", ms=9,
-                      label="Reported flood event (within 2 km of the ward)")]
+                      label="Reported flood event (within 2 km of the ward; position rounded to ~100 m)")]
     leg = fig.legend(handles=handles, loc="lower center", ncol=3, frameon=True, fontsize=9, bbox_to_anchor=(0.5, 0.0))
     leg.get_frame().set_facecolor("#f0f0f0")
     fig.suptitle("Kutunku ward, Gwagwalada: flood zone over recent satellite imagery", x=0.01, ha="left", fontsize=13)

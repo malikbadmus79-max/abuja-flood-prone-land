@@ -296,7 +296,7 @@ Sources read (access date 2026-12-14):
 | Daily Trust | 2026-08-17 | https://dailytrust.com/?p=1941241 | 2026-12-14 | event rows |
 | Daily Trust (via AllAfrica) | 2026-08-18 | https://allafrica.com/stories/202608190065.html | 2026-12-14 | read; supports or duplicates kept rows (see rejected list) |
 | Vanguard (via AllAfrica) | 2026-08-23 | https://allafrica.com/stories/202608240811.html | 2026-12-14 | event rows |
-| Daily Trust | 2026-09-10 | Daily Trust, 10 Sep 2026 (URL held privately; the article names a person) | 2026-12-14 | event rows |
+| Daily Trust | 2026-09-10 | headline: "report on flooding in Abuja and Abia" (URL withheld here; see section 16f) | 2026-12-14 | event rows |
 | Daily Trust (via AllAfrica) | — | https://allafrica.com/stories/202604010024.html | 2026-12-14 | read; item rejected (not a flood) |
 | Daily Trust | — | https://dailytrust.com/?p=129695 | 2026-12-14 | read; item rejected (too vague) |
 | Daily Trust | — | https://dailytrust.com/?p=1714023 | 2026-12-14 | read; item rejected (not a flood) |
@@ -414,12 +414,23 @@ GRID3 NGA Operational Wards v4.0 are CC BY-SA 4.0; FABDEM-derived values (flood 
 cannot meet both. **Decision:** no published output combines them.
 - Public ward-level outputs are **tables without geometry** (ward rows of `exposure_people*.csv`, `ward_panel.csv`) or
   **maps with one point per ward** (a point inside each GRID3 ward) over geoBoundaries council outlines (CC BY 4.0,
-  section 1): `figures/phase3/wards_people_in_flood_zones.png`, `figures/phase5/ward_high_columns_map.png` (also
-  internal only: a count of "high" columns acts as a composite index), and `figures/phase4/kutunku_check.jpg` (ward
-  outline replaced by a point).
+  section 1): `figures/phase3/wards_people_in_flood_zones.png` and `figures/phase4/kutunku_check.jpg` (ward outline
+  replaced by a point).
+- **Ward points are label positions only:** one point guaranteed to fall inside each ward polygon, used to place a
+  symbol. They are not the location of people, facilities or events, and not ward centres.
+- **Internal only, not public (Phase 5c):** `figures/phase5/ward_high_columns_map.png`. It also draws one point per
+  ward, but a count of "high" columns acts as a composite index, so it is not part of the public outputs.
 - **CC BY ward boundaries:** none found. geoBoundaries gbOpen has no Nigeria ADM3 (API `gbOpen/NGA/ADM3/`: "Boundary
   not found", 17 Dec 2026). The OCHA COD-AB for Nigeria was not checked.
 - `data/processed/boundaries/fct_wards.geojson` (GRID3 geometry alone, no flood values) stays under CC BY-SA 4.0.
+
+## 16f. One missing-person report: citation without URL (Phase 5c, 17 Dec 2026)
+The Daily Trust article of 10 Sep 2026 on a flood in Gwagwalada that left one person missing names that person. In
+public docs and outputs it is cited by **publisher, date and headline only** (Daily Trust, 10 Sep 2026, "report on flooding in Abuja and Abia"), without its URL. The URL is kept only in the internal event data
+(`src/s32_flood_events.py`, `data/processed/flood_events.csv`, `flood_events_rejected.csv`,
+`validation/event_hits.csv`, `validation/kutunku_events.csv`) so the event can be checked. The event's street and
+landmark are withheld (Phase 5b). Its geocoded point stays exact in the internal data, because rounding it changes the
+threshold-free validation results; public figures draw event points rounded to 3 decimals of a degree (about 100 m).
 
 ## 17. Planned, not yet downloaded
 - 2026 FCT budget and Ecological Fund figures (context only).

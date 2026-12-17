@@ -267,7 +267,7 @@ def fig_wards():
     w = gpd.read_file(FCT_WARDS).to_crs(G100.crs)
     w["council"] = w["lga"].map(short)
     scales = {"count": ("flood_central", [0, 5e3, 10e3, 20e3, 40e3, 80e3, 1e7],
-                        ["< 5k", "5–10k", "10–20k", "20–40k", "40–80k", "≥ 80k"], "people in flood zones"),
+                        ["< 5k", "5–10k", "10–20k", "20–40k", "40–80k", "≥ 80k"], "people on flood-prone terrain"),
               "share": ("flood_share_central", [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1.01],
                         ["< 10 %", "10–20 %", "20–30 %", "30–40 %", "40–50 %", "≥ 50 %"], "share of ward population")}
     # Phase 5b licence fix: one point per ward (inside the ward), no GRID3 ward polygons, so GRID3's share-alike
@@ -289,17 +289,18 @@ def fig_wards():
             if kind == "share":  # circle size: people in flood zones (count); colour: share
                 ckey = ax.legend(handles=[Line2D([], [], marker="o", ls="", markerfacecolor="none", markeredgecolor=INK,
                                                  markersize=np.sqrt(circle_size(v)), label=f"{v / 1000:.0f}k")
-                                          for v in CIRCLE_KEYS], title="circles: people in flood zones (central)",
+                                          for v in CIRCLE_KEYS], title="circles: people on flood-prone terrain (central)",
                                  title_fontsize=7, loc="upper left", fontsize=7, ncol=3, frameon=False,
                                  columnspacing=2.2, handletextpad=1.1, borderaxespad=0.2)
                 ax.add_artist(ckey)
             leg = ax.legend(handles=handles, title=ltitle, title_fontsize=7, loc="lower right", fontsize=7, frameon=True,
                             framealpha=1, edgecolor=GRID_C)
-            what = "people in flood zones per ward" if kind == "count" else "share of each ward's people in flood zones"
-            furniture(ax, f"{prod}: {what} (central)", legend_box(ax, leg), drawn=fct_shape,
+            what = ("people on flood-prone terrain (screening layer), per ward" if kind == "count"
+                    else "share of each ward's people on flood-prone terrain (screening layer)")
+            furniture(ax, f"{prod}: {what}, central", legend_box(ax, leg), drawn=fct_shape,
                       avoid_extra=[legend_box(ax, ckey)] if kind == "share" else [])
-    note(fig, "People in flood zones = Σ population × flood score v2 (central) over the ward's 100 m cells; share = that ÷ ward population. "
-              "One point per ward (a point inside each GRID3 operational ward v4.0); no ward polygons are drawn, so GRID3's "
+    note(fig, "People on flood-prone terrain = Σ population × flood score v2 (central) over the ward's 100 m cells; share = that ÷ ward population. "
+              "One point per ward (a label position inside each GRID3 operational ward v4.0, not a location); no ward polygons are drawn, so GRID3's "
               "share-alike (CC BY-SA 4.0) geometry is not combined with FABDEM-derived (CC BY-NC-SA 4.0) values. Council "
               "outlines: geoBoundaries (CC BY 4.0). FCT cells outside every ward polygon (edge slivers) take the nearest ward. "
               "EPSG:32632.", y=0.06)

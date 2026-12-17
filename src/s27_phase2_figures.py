@@ -79,36 +79,63 @@ def fig_new_growth_flood():
 
 
 def fig_ratio():
+    """Growth ratio on flood-prone terrain by era. Panel 1 is the main result (FCT, developable land, Phase 3b, with
+    the 2 km block-bootstrap interval); the other panels are all land, per unit, with the 9-variant range."""
     r = pd.read_csv(PROCESSED / "growth_into_risk_ratio.csv")
     rob = pd.read_csv(PROCESSED / "growth_into_risk_robustness.csv")
+    dev = pd.read_csv(PROCESSED / "growth_variants_summary.csv")
     unit_order = ["FCT", "AMAC", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Abaji"]
     eras = [era_label(a, b) for a, b in ERAS]
-    fig, axes = plt.subplots(2, 4, figsize=(13, 7.2), sharey=True)
-    fig.subplots_adjust(hspace=0.55, wspace=0.18)
+    x = np.arange(len(eras))
+    ticks = [e.replace("–", "–\n") for e in eras]  # "c.1986–1995" on two lines
+    fig, axes = plt.subplots(3, 3, figsize=(11.5, 10.2), sharey=True)
+    fig.subplots_adjust(hspace=0.6, wspace=0.18)
     ymax = float(np.nanmax(r.growth_into_risk_ratio)) * 1.08
-    for ax, u in zip(axes.flat, unit_order):
-        g = rob[rob.unit == u].set_index("era").loc[eras]
-        x = np.arange(len(eras))
+
+    def style(ax, title):
         ax.axhline(1, color=INK2, lw=0.8, ls="--")
+        ax.set_xticks(x, ticks, fontsize=7)
+        ax.set_title(title, loc="left")
+        ax.set_ylim(0, ymax)
+        ax.grid(axis="y", color="#eeeeee")
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+
+    # panel 1: main result, FCT developable land (slope < 15 %, not water, not protected, not yet built)
+    ax = axes.flat[0]
+    d = dev[dev.unit == "FCT"].set_index("era").loc[eras]
+    rng = np.array([[float(v) for v in str(t).split("–")] for t in d.dev15_range])
+    bt = np.array([[float(v) for v in str(t).split("–")] for t in d.boot2km_dev15])
+    ax.vlines(x, rng[:, 0], rng[:, 1], color=ORANGE, lw=2, alpha=0.45)
+    ax.errorbar(x, d.dev15_central, yerr=[d.dev15_central - bt[:, 0], bt[:, 1] - d.dev15_central], fmt="none",
+                ecolor=INK, elinewidth=1, capsize=3, zorder=4)
+    ax.scatter(x, d.dev15_central, s=46, marker="D", color=ORANGE, edgecolor=INK, lw=0.6, zorder=5)
+    style(ax, "FCT, developable land (main result)")
+    ax.set_ylabel("growth ratio on flood-prone terrain\n(share of new built-up on flood-prone terrain\n÷ share of the reference land)")
+
+    for ax, u in zip(axes.flat[1:8], unit_order):
+        g = rob[rob.unit == u].set_index("era").loc[eras]
         ax.vlines(x, g.ratio_min, g.ratio_max, color=BLUE, lw=2, alpha=0.45)
         filled = g.consistent_direction.values
         ax.scatter(x[filled], g.ratio_central.values[filled], s=46, color=BLUE, zorder=3)
         ax.scatter(x[~filled], g.ratio_central.values[~filled], s=46, facecolor="white", edgecolor=BLUE, lw=1.6, zorder=3)
-        ax.set_xticks(x, [e.replace("c.", "").replace("–", "–\n") for e in eras], fontsize=7)
-        ax.set_title(u, loc="left")
-        ax.set_ylim(0, ymax)
-        ax.grid(axis="y", color="#eeeeee")
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-    axes.flat[0].set_ylabel("growth ratio for flood-prone terrain\n(share of new built-up on flood-prone terrain ÷ share of all land)")
-    ax = axes.flat[7]
+        style(ax, f"{u}, all land")
+    for ax in axes[1:, 0]:
+        ax.set_ylabel("growth ratio on flood-prone terrain\n(all land)")
+    ax = axes.flat[8]
     ax.axis("off")
-    ax.text(0, 0.98, "● central (10 % built, flood v2 central),\n    consistent direction across 9 variants", fontsize=7.5, color=INK, va="top")
-    ax.text(0, 0.70, "○ central, direction not consistent", fontsize=7.5, color=INK, va="top")
-    ax.text(0, 0.50, "│ range across built-up 5/10/20 %\n   × flood v2 low/central/high", fontsize=7.5, color=INK, va="top")
-    ax.text(0, 0.22, "- - ratio = 1: new building on flood-prone\n    land in proportion to the land", fontsize=7.5, color=INK, va="top")
-    note(fig, "GHS-BUILT-S R2023A (2025 projected) and flood score v2; data in data/processed/growth_into_risk_ratio.csv.")
-    save(fig, "growth_into_risk_ratio.png")
+    ax.text(0, 1.0, "Developable land (panel 1, main result):", fontsize=7.5, color=INK, va="top", weight="bold", transform=ax.transAxes)
+    ax.text(0, 0.90, "◆ central (10 % built, flood v2 central)\n│ 2 km block-bootstrap 95 % interval (black)\n"
+                     "│ range across built-up 5/10/20 % × flood v2\n   low/central/high (orange band)", fontsize=7.5, color=INK, va="top", transform=ax.transAxes)
+    ax.text(0, 0.55, "All land (other panels):", fontsize=7.5, color=INK, va="top", weight="bold", transform=ax.transAxes)
+    ax.text(0, 0.45, "● central, consistent direction across 9 variants\n○ central, direction not consistent\n"
+                     "│ range across the 9 variants", fontsize=7.5, color=INK, va="top", transform=ax.transAxes)
+    ax.text(0, 0.17, "- - ratio = 1: new building on flood-prone terrain\n    in proportion to the reference land",
+            fontsize=7.5, color=INK, va="top", transform=ax.transAxes)
+    note(fig, "GHS-BUILT-S R2023A (2025 projected) and flood score v2; data in data/processed/growth_into_risk_ratio.csv "
+              "(all land) and growth_variants_summary.csv (developable land). Flood layer: FABDEM-derived, CC BY-NC-SA 4.0; "
+              "screening layer.")
+    save(fig, "growth_ratio_flood_prone.png")
 
 
 def fig_population():

@@ -286,7 +286,8 @@ def test_phase5_docs_and_figures():
     assert "no composite index" in panel.lower() and "not weighted" in panel
     for fig in ("exposure_split_by_council.png", "planned_vs_satellite_towns.png", "ward_high_columns_map.png"):
         assert (ROOT / "figures" / "phase5" / fig).stat().st_size > 20_000, fig
-        assert f"../figures/phase5/{fig}" in panel
+        # Phase 5c: the "high" column-count map is internal only and is not embedded in the public doc
+        assert (f"../figures/phase5/{fig}" in panel) == (fig != "ward_high_columns_map.png"), fig
     src = (ROOT / "src" / "s46_phase5_figures.py").read_text(encoding="utf-8")
     assert 'SCREEN = "flood-prone terrain (screening layer)"' in src
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -310,10 +311,11 @@ def test_satellite_doc():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for text in (t, readme):
         assert doc.REWRITE_NOTE in text and doc.CEMS_NOT_WARNING in text and doc.GFM_NOTICE in text
-        for _, old, new in doc.REWRITE_HASHES:
-            assert f"| `{old}` | `{new}` |" in text, old
+        for _, orig, first, current in doc.REWRITE_HASHES:
+            assert f"| `{first}` | `{current}` |" in text, first
+            assert orig == "—" or f"| `{orig}` |" in text, orig
     assert "read in a browser on 17 Dec 2026" in t
-    assert doc.PLAN_COMMIT.startswith(doc.REWRITE_HASHES[4][2])
+    assert doc.PLAN_COMMIT.startswith(doc.REWRITE_HASHES[4][3])
     # the GFM notice on every output that uses GFM
     assert gfm.ATTRIBUTION == doc.GFM_NOTICE
     notice = (SAT / "NOTICE.md").read_text(encoding="utf-8")

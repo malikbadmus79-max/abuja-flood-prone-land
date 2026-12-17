@@ -164,7 +164,8 @@ def main():
                 "material": "yes" if r.flood_material else "no",
                 "q (BH)": f"{r.flood_q:.3f}",
                 "FCR interval (central)": r.flood_ci_fcr.replace("-", "–"),
-                "status": f"**{r.flood_status}**" if r.flood_status == "finding" else r.flood_status}
+                # Phase 5c: binomial statuses are superseded by the 2 km block test (below), so none is bolded here
+                "status (binomial, superseded by block test)": r.flood_status}
 
     t_base_fct = pd.DataFrame([base_row(r) for _, r in base[base.unit == "FCT"].iterrows()])
     t_base_c = pd.DataFrame([base_row(r) for _, r in base[(base.unit != "FCT") & base.group.isin(["all schools", "all health facilities"])].iterrows()])
@@ -228,6 +229,10 @@ def main():
     am = base[(base.unit == "AMAC") & (base.group == "all schools")].iloc[0]
     bwsec = base[(base.unit == "Bwari") & (base.group == "health: secondary")].iloc[0]
     bwpri = base[(base.unit == "Bwari") & (base.group == "health: primary")].iloc[0]
+    bwb = fblk[(fblk.unit == "Bwari") & (fblk.group == "health: primary")].iloc[0]
+    bwpri_status = (f"binomial {bwpri.flood_status}; "
+                    + ("holds with the block test" if bwb.status_vs_settled == "finding" else "does not hold with the block test")
+                    + f" (q {bwpri.flood_q:.3f} → {bwb.q_block_vs_settled:.3f})")
     am_h = hblk[(hblk.unit == "AMAC") & (hblk.group == "all schools")].iloc[0]
     nf = cnt[cnt.group.isin(["all schools", "all health facilities"])].groupby("unit").n.sum()
     dens = ", ".join(f"{u} {nf[u] / bl.loc[u, 'settled_km2']:.1f}" for u in COUNCILS)
@@ -530,7 +535,7 @@ FCT, all groups:
 Councils, all schools / all health facilities:
 {md(t_base_c)}
 
-Other findings within councils (by level or category): {', '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}, n = {r.n})" for _, r in rob_extra.iterrows()) or 'none'}.
+Other binomial flags within councils (by level or category; superseded by the block test): {', '.join(f"{r.unit} {r.group} ({'over' if r.direction_vs_settled == 'above' else 'under'}, n = {r.n})" for _, r in rob_extra.iterrows()) or 'none'}.
 All 45 unit × group rows: `exposure_facilities_baseline.csv`.
 
 **Findings.**
@@ -548,7 +553,8 @@ All 45 unit × group rows: `exposure_facilities_baseline.csv`.
   {'All are *under*-exposure.' if (flood_findings.direction_vs_settled == 'below').all() else ''} The FCT-wide school
   finding does not hold with the block test.
 - **Health facilities overall track settled land** ({pct(fh.flood_share_central)} vs {pct(fh.settled_flood_share_central)}; {fh.flood_status}).
-  Bwari's primary health facilities are under-exposed ({pct(bwpri.flood_share_central)} vs {pct(bwpri.settled_flood_share_central)}; {bwpri.flood_status}).
+  Bwari's primary health facilities: fewer in flood zones than settled land ({pct(bwpri.flood_share_central)} vs
+  {pct(bwpri.settled_flood_share_central)}); {bwpri_status}.
 - **Over-exposure is indicative only.** Groups with a consistent "over" direction all have n < 30:
   {', '.join(f"{r.unit} {r.group} (ratio {r.ratio_vs_settled_central:.2f}, n = {r.n})" for _, r in ind_over.iterrows()) or 'none'}.
   Bwari's secondary health facilities (called "the clearest case" in the first release) are {pct(bwsec.flood_share_central, 0)}

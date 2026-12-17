@@ -106,7 +106,8 @@ def fig_satellite():
     m = v[v.layer.str.startswith("flood v2")].iloc[0]
     note(fig, f"Best-observed day in Gwagwalada, Kwali, Abaji and Kuje: {bd.primary_flooded_km2:.2f} km² flooded. "
               f"Pooled over five rainy seasons (2020, 2022, 2024-26) the enrichment of flooding in {SCREEN} is "
-              f"{m.enrichment:.2f} (2 km block bootstrap {m.boot_lo:.2f}-{m.boot_hi:.2f}); verdict: {m.verdict}. Radar "
+              f"{m.enrichment:.2f} (2 km block bootstrap {m.boot_lo:.2f}-{m.boot_hi:.2f}); pre-registered verdict: {m.verdict.split()[0]}; "
+              f"post-hoc terrain control: not separable from terrain. Radar "
               f"misses floods in built-up areas, under trees and short flash floods. {GFM_ATTRIBUTION}; "
               f"flood layer from FABDEM (CC BY-NC-SA 4.0).", y=-0.06)
     save(fig, "satellite_flood_over_v2.png")
@@ -223,10 +224,11 @@ def fig_wards():
     leg.append(Line2D([], [], color=INK2, lw=0.8, label="area council boundary"))
     ax.legend(handles=leg, title="columns classed 'high' (of 10)", loc="upper left", bbox_to_anchor=(1.0, 1.0),
               frameon=False, fontsize=7, title_fontsize=7)
-    ax.set_title("INTERNAL ONLY. Ward panel: on how many columns is a ward 'high'?", loc="left")
+    ax.set_title("INTERNAL ONLY. Ward panel: on how many columns is a ward 'high'?\n"
+                 f"(columns on people on {SCREEN} and relative heat)", loc="left")
     note(fig, f"INTERNAL ONLY, not for public outputs: counting 'high' columns acts as a composite index. 'High' = in the "
               f"top fifth of the 62 wards in at least 80 % of the variant combinations of that column. Columns: 4 heat (no "
-              f"flood input) and 6 using {SCREEN}. One point per ward (inside each GRID3 v4.0 ward; no ward polygons drawn); "
+              f"flood input) and 6 using {SCREEN}. One point per ward (a label position inside each GRID3 v4.0 ward, not a location; no ward polygons drawn); "
               f"council outlines: geoBoundaries (CC BY 4.0); flood columns: FABDEM-derived (CC BY-NC-SA 4.0).",
          y=0.02)
     save(fig, "ward_high_columns_map.png")

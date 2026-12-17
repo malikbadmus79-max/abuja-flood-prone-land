@@ -15,6 +15,7 @@ administrations.*
   docs/03_exposure.md, section 4, "Clustering (Phase 5)". Findings with the block test, vs settled land: AMAC all schools, AMAC school: primary. Binomial findings that no longer hold: FCT all schools, FCT school: secondary, Bwari health: primary, Gwagwalada all schools.
 - **Victim-naming URL:** a Sahara Reporters URL whose address named a victim was removed from the code, the CSV and
   `docs/sources.md`. The publisher and "not accessible" are kept. History was rewritten on 17 Dec 2026 (see README).
+  A second rewrite the same day (Phase 5c) withheld one event's personal details in every commit.
 - **Kutunku check:** `src/s34_kutunku.py` was re-run, because Planetary Computer was reachable on 2026-12-16. Its
   outputs (`validation/kutunku_*.csv`, `figures/phase4/kutunku_check.jpg`) came out byte-identical. (Phase 5b later
   withheld one event's personal details and replaced the ward outline in the figure by a ward point; see the README.)
@@ -84,9 +85,9 @@ GHS-POP numbers, not independent evidence on where people settled.
 ## 2. Planned city vs satellite towns
 
 Units:
-- the **Federal Capital City** = FCC-A of Phase 2, the GRID3 wards City Center 1, Garki 1, Wuse and Gwarinpa
-  (334.2 km², polygon area clipped to the FCT). It approximates the planned core and is a cross-check extent,
-  not an official boundary;
+- the **Federal Capital City (FCC-A), an approximate planned city** = FCC-A of Phase 2, the GRID3 wards City Center 1,
+  Garki 1, Wuse and Gwarinpa (334.2 km², polygon area clipped to the FCT). It approximates the planned
+  core and is a cross-check extent, not an official boundary. "Planned city" below means this approximate extent;
 - the **rest of AMAC**;
 - each **other council**.
 
@@ -171,7 +172,8 @@ every column. **The columns are not weighted, added or ranked into a score.** Ea
 - a class;
 - the share of variant combinations in which the ward is in the top fifth.
 
-`summary_high_columns` only counts how many columns a ward is "high" on, to show breadth.
+`summary_high_columns` (how many columns a ward is "high" on) is kept in the CSV for checking only. It is not reported
+or ranked here, because counting "high" columns acts as a composite index.
 
 **Classes.**
 - **High:** in the top fifth of wards (at most 20 % of wards have a value ≥ the ward's) in at least
@@ -202,29 +204,24 @@ Variant combinations:
 | major road km on flood-prone terrain | 9 | 22 | 23 | 8 | 0 |
 | growth ratio on developable land | 5 | 10 | 12 | 32 | 3 |
 
-**Wards that are "high" on the most columns.** The percentages give the share of variant combinations in the top
-fifth: 100 % means every combination agrees.
-| ward | council | columns 'high' (of 10) | high on (share of variant combinations in the top fifth) | uncertain on |
-|---|---|---|---|---|
-| Dutse | Bwari | 6 | schools in heat hotspots (100 %); health facilities in heat hotspots (100 %); people on flood-prone terrain (100 %); schools on flood-prone terrain (100 %); major road km on flood-prone terrain (100 %); growth ratio on developable land (89 %) | people in heat hotspots, elevation-adjusted (share); people on flood-prone terrain (share); health facilities on flood-prone terrain |
-| Kubwa | Bwari | 6 | people in heat hotspots (share) (100 %); people in heat hotspots, elevation-adjusted (share) (100 %); schools in heat hotspots (100 %); health facilities in heat hotspots (100 %); people on flood-prone terrain (100 %); schools on flood-prone terrain (83 %) | health facilities on flood-prone terrain |
-| Kutunku | Gwagwalada | 5 | people in heat hotspots (share) (100 %); people in heat hotspots, elevation-adjusted (share) (100 %); health facilities in heat hotspots (100 %); people on flood-prone terrain (100 %); people on flood-prone terrain (share) (100 %) | schools in heat hotspots; health facilities on flood-prone terrain |
-| Kwali | Kwali | 5 | people in heat hotspots (share) (100 %); people in heat hotspots, elevation-adjusted (share) (100 %); schools in heat hotspots (100 %); people on flood-prone terrain (share) (100 %); growth ratio on developable land (100 %) | people on flood-prone terrain; schools on flood-prone terrain; health facilities on flood-prone terrain |
-| Gwarinpa | AMAC | 4 | people on flood-prone terrain (100 %); schools on flood-prone terrain (100 %); health facilities on flood-prone terrain (100 %); major road km on flood-prone terrain (100 %) | schools in heat hotspots; health facilities in heat hotspots; growth ratio on developable land |
-| Pai | Kwali | 4 | schools in heat hotspots (100 %); people on flood-prone terrain (share) (100 %); schools on flood-prone terrain (100 %); growth ratio on developable land (100 %) | people in heat hotspots (share); people in heat hotspots, elevation-adjusted (share); health facilities on flood-prone terrain |
-| Zuba | Gwagwalada | 4 | people in heat hotspots (share) (100 %); people in heat hotspots, elevation-adjusted (share) (100 %); schools in heat hotspots (100 %); health facilities in heat hotspots (100 %) | people on flood-prone terrain |
-| Nyanya 1 | AMAC | 4 | people in heat hotspots (share) (83 %); people in heat hotspots, elevation-adjusted (share) (100 %); schools in heat hotspots (100 %); health facilities in heat hotspots (100 %) | schools on flood-prone terrain; health facilities on flood-prone terrain |
-| Usuma | Bwari | 3 | people on flood-prone terrain (100 %); schools on flood-prone terrain (100 %); health facilities on flood-prone terrain (100 %) | health facilities in heat hotspots; people on flood-prone terrain (share); growth ratio on developable land |
-| Dobi | Gwagwalada | 3 | schools on flood-prone terrain (100 %); health facilities on flood-prone terrain (100 %); major road km on flood-prone terrain (100 %) | people in heat hotspots (share); schools in heat hotspots; health facilities in heat hotspots; people on flood-prone terrain (share) |
-| City Center 1 | AMAC | 3 | people on flood-prone terrain (100 %); health facilities on flood-prone terrain (100 %); major road km on flood-prone terrain (100 %) | people in heat hotspots (share); schools in heat hotspots; schools on flood-prone terrain |
-| Kabusa | AMAC | 3 | schools in heat hotspots (100 %); people on flood-prone terrain (100 %); major road km on flood-prone terrain (100 %) | health facilities in heat hotspots; people on flood-prone terrain (share); schools on flood-prone terrain; health facilities on flood-prone terrain |
-| Central-Gwa | Gwagwalada | 3 | people in heat hotspots (share) (100 %); people in heat hotspots, elevation-adjusted (share) (100 %); people on flood-prone terrain (share) (100 %) | schools in heat hotspots; health facilities in heat hotspots; people on flood-prone terrain; schools on flood-prone terrain; health facilities on flood-prone terrain; major road km on flood-prone terrain; growth ratio on developable land |
-| Byazhin | Bwari | 3 | people in heat hotspots (share) (83 %); people in heat hotspots, elevation-adjusted (share) (100 %); schools in heat hotspots (100 %) | health facilities in heat hotspots; schools on flood-prone terrain |
+**"High" wards, column by column.** Each column is read on its own; wards are listed alphabetically, not ranked, and
+no count across columns is given. The percentages give the share of variant combinations in the top fifth: 100 %
+means every combination puts the ward there.
+| column | indicator | wards 'high' | wards 'high' (share of variant combinations in the top fifth) |
+|---|---|---|---|
+| `heat_people_share` | people in heat hotspots (share) | 9 | Byazhin (83 %); Central-Gwa (100 %); Ikwa (83 %); Kubwa (100 %); Kutunku (100 %); Kwali (100 %); Nyanya 1 (83 %); Quarters (100 %); Zuba (100 %) |
+| `heat_people_share_elevadj` | people in heat hotspots, elevation-adjusted (share) | 9 | Byazhin (100 %); Central-Gwa (100 %); Ikwa (100 %); Karu (100 %); Kubwa (100 %); Kutunku (100 %); Kwali (100 %); Nyanya 1 (100 %); Zuba (100 %) |
+| `heat_schools` | schools in heat hotspots | 9 | Byazhin (100 %); Dutse (100 %); Kabusa (100 %); Kubwa (100 %); Kwali (100 %); Nyanya 1 (100 %); Pai (100 %); Quarters (100 %); Zuba (100 %) |
+| `heat_health` | health facilities in heat hotspots | 6 | Dutse (100 %); Kubwa (100 %); Kuje (100 %); Kutunku (100 %); Nyanya 1 (100 %); Zuba (100 %) |
+| `flood_people` | people on flood-prone terrain | 9 | City Center 1 (100 %); Dutse (100 %); Garki 1 (100 %); Gwarinpa (100 %); Kabusa (100 %); Kubwa (100 %); Kutunku (100 %); Usuma (100 %); Wuse (100 %) |
+| `flood_people_share` | people on flood-prone terrain (share) | 8 | Central-Gwa (100 %); Gurdi (100 %); Gwako (100 %); Kundu 1 (100 %); Kutunku (100 %); Kwali (100 %); Pai (100 %); Paiko (83 %) |
+| `flood_schools` | schools on flood-prone terrain | 6 | Dobi (100 %); Dutse (100 %); Gwarinpa (100 %); Kubwa (83 %); Pai (100 %); Usuma (100 %) |
+| `flood_health` | health facilities on flood-prone terrain | 4 | City Center 1 (100 %); Dobi (100 %); Gwarinpa (100 %); Usuma (100 %) |
+| `flood_major_road_km` | major road km on flood-prone terrain | 9 | City Center 1 (100 %); Dobi (100 %); Dutse (100 %); Garki 1 (100 %); Gawu (100 %); Gui (100 %); Gumbo (100 %); Gwarinpa (100 %); Kabusa (100 %) |
+| `flood_growth_ratio_dev` | growth ratio on developable land | 5 | Dutse (89 %); Gwako (100 %); Kwali (100 %); Pai (100 %); Yangoji (100 %) |
 
-34 of 62 wards are "high" on no column. Among the wards above:
-- **"High" mainly on counts** (people, facilities, road km): Dutse, Kubwa, Gwarinpa, Usuma, Dobi, City Center 1, Kabusa. Counts favour wards
-  with many people and facilities.
-- **"High" mainly on shares or ratios:** Kutunku, Kwali, Pai, Zuba, Nyanya 1, Central-Gwa, Byazhin.
+- **Counts vs shares.** Count columns (people, facilities, road km) favour wards with many people and facilities;
+  share and ratio columns do not.
 - **Heat:** 8 of the 9 wards that are "high" on the original heat share are also "high"
   on the elevation-adjusted share (Byazhin, Kubwa, Central-Gwa, Ikwa, Kutunku, Zuba, Kwali, Nyanya 1). For the rest, elevation is a candidate
   explanation.
@@ -253,8 +250,9 @@ fifth: 100 % means every combination agrees.
 
 Because the ward geometry is share-alike (GRID3) and the flood columns are non-commercial share-alike (FABDEM), the
 table is published as a summary table without geometry. GRID3 ward polygons and FABDEM-derived values are not combined
-in one published map: ward maps show one point per ward (Phase 5b). The map below is **internal only, not for public
-outputs**: counting "high" columns acts as a composite index.
+in one published map: ward maps show one point per ward (Phase 5b). The map of "high" column counts
+(`figures/phase5/ward_high_columns_map.png`) is **internal only** and is not shown here: counting "high" columns acts
+as a composite index (Phase 5c).
 
 Column blocks:
 - ward: `ward_id`, `ward_name`, `ward_council`, `ward_area_km2`
@@ -263,7 +261,6 @@ Column blocks:
 - flood: `flood_people`, `flood_people_wp`, `flood_people_range`, `flood_people_class`, `flood_people_top_fifth_share`, `flood_people_share`, `flood_people_share_wp`, `flood_people_share_range`, `flood_people_share_class`, `flood_people_share_top_fifth_share`, `flood_schools`, `flood_schools_range`, `flood_schools_class`, `flood_schools_top_fifth_share`, `flood_health`, `flood_health_range`, `flood_health_class`, `flood_health_top_fifth_share`, `flood_major_road_km`, `flood_major_road_km_range`, `flood_major_road_km_class`, `flood_major_road_km_top_fifth_share`, `flood_growth_ratio_dev`, `flood_growth_ratio_dev_range`, `flood_growth_ratio_dev_class`, `flood_growth_ratio_dev_top_fifth_share`, `flood_major_road_km_total`, `flood_growth_new_dev_km2`, `flood_growth_computable`
 - summary: `summary_high_heat_columns`, `summary_high_flood_columns`, `summary_high_columns`, `summary_high_list`
 
-![INTERNAL ONLY. Ward map: number of 'high' columns](../figures/phase5/ward_high_columns_map.png)
 
 ## 4. Limitations
 - **Screening layer.** Flood-prone terrain is a terrain-based screening layer. It is not validated against reported
